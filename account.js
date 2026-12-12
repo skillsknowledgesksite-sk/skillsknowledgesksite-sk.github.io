@@ -997,6 +997,8 @@
       '<div class="ac-theme" role="radiogroup" aria-label="Colour theme"><b>Appearance</b><div>'+[['light','Light'],['dark','Dark'],['system','System']].map(function(o){return '<label><input type="radio" name="s-theme" value="'+o[0]+'"'+((p.theme||'light')===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div><small>Dark and light mode. System follows your device.</small></div>'+
       '<label class="ac-sw"><input type="checkbox" id="s-motion"'+(p.reduceMotion?' checked':'')+'><i></i><span><b>Reduce motion</b><small>Turns off snow and page animations on this site.</small></span></label>'+
       '<label class="ac-sw"><input type="checkbox" id="s-big"'+(p.bigText?' checked':'')+'><i></i><span><b>Larger text</b><small>Makes the writing on every page bigger.</small></span></label>'+
+      '<label class="ac-sw"><input type="checkbox" id="s-intro"'+(p.noIntro?'':' checked')+'><i></i><span><b>Intro video</b><small>A short video that plays when you reload a page or sign in. Turn it off to never see it on this device.</small></span></label>'+
+      '<label class="ac-sw"><input type="checkbox" id="s-introre"'+(p.noIntroReload?'':' checked')+'><i></i><span><b>Intro video on reload</b><small>Plays it every time you reload a page. Turn off to only see it after you sign in.</small></span></label>'+
       '<label class="ac-sw"><input type="checkbox" id="s-news"'+(p.updates?' checked':'')+'><i></i><span><b>Email updates</b><small>Occasional news about new work. Off by default. Security emails (codes, password reset) are always sent and cannot be turned off.</small></span></label></section>'+
     '<section class="card"><h2>Account</h2><dl class="ac-dl"><dt>Signed in with</dt><dd>'+methodIcons(u)+'</dd><dt>Member since</dt><dd>'+esc(fmt(u.created))+'</dd><dt>Last sign-in</dt><dd>'+esc(fmt(u.last))+'</dd></dl>'+
       '<div class="ac-row"><button class="btn btn-solid btn-sm" type="button" id="a-out">Log out</button><button class="btn btn-ghost btn-sm" type="button" id="a-all">Log out everywhere</button></div>'+linkBox(u)+'</section>'+
@@ -1091,9 +1093,9 @@
         saveMeta({custom_avatar:c.toDataURL('image/jpeg',.85)}).then(function(x){done(x,'Photo updated.')},function(er){msg(er.message,true)})};
         im.onerror=function(){msg('That image could not be read.',true)};im.src=r.result};r.readAsDataURL(f)});
     var rs=$('#p-reset');if(rs)rs.addEventListener('click',function(){saveMeta({custom_avatar:''}).then(function(x){done(x,'Photo removed.')},function(er){msg(er.message,true)})});
-    function prefs(){var th=document.querySelector('input[name=s-theme]:checked');var v={theme:th?th.value:'light',reduceMotion:$('#s-motion').checked,bigText:$('#s-big').checked,updates:$('#s-news').checked};wr(PKEY,v);applyPrefs(v);
+    function prefs(){var th=document.querySelector('input[name=s-theme]:checked');var v={theme:th?th.value:'light',reduceMotion:$('#s-motion').checked,bigText:$('#s-big').checked,updates:$('#s-news').checked,noIntro:!$('#s-intro').checked,noIntroReload:!$('#s-introre').checked};wr(PKEY,v);applyPrefs(v);
       saveMeta({prefs:v}).then(function(){msg('Preferences saved.')},function(er){msg(er.message,true)})}
-    ['#s-motion','#s-big','#s-news'].forEach(function(s){$(s).addEventListener('change',prefs)});[].forEach.call(document.querySelectorAll('input[name=s-theme]'),function(r){r.addEventListener('change',prefs)});
+    ['#s-motion','#s-big','#s-news','#s-intro','#s-introre'].forEach(function(s){$(s).addEventListener('change',prefs)});[].forEach.call(document.querySelectorAll('input[name=s-theme]'),function(r){r.addEventListener('change',prefs)});
     var po=$('#pw-open');if(po){po.addEventListener('click',function(){$('#f-pw').hidden=false;po.hidden=true;$('#n-pw1').focus()});$('#pw-cancel').addEventListener('click',function(){$('#f-pw').hidden=true;po.hidden=false})}
     $('#f-pw').addEventListener('submit',function(e){e.preventDefault();var a=$('#n-pw1').value,b=$('#n-pw2').value;
       if(a.length<8){msg('Use at least 8 characters.','bad');return}if(a!==b){msg('The two passwords do not match.','bad');return}
