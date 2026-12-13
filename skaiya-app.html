@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skaiya dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z' fill='%233ecf8e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="skaiya.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="skaiya.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z" fill="#3ecf8e"/><path d="M14.8 9.2c-.5-.9-1.5-1.3-2.8-1.3-1.6 0-2.7.8-2.7 2 0 3 5.5 1.5 5.5 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.5-3-1.5" fill="none" stroke="#0b2a1d" stroke-width="1.6" stroke-linecap="round"/></svg>Skaiya</a>
+  <span class="crumb">/ <b>Dashboard</b></span><span class="sp"></span>
+  <span class="pill" id="who">Loading…</span>
+  <button class="btn" type="button" id="out">Log out</button>
+</header>
+<div class="shell">
+<aside class="side" aria-label="Dashboard">
+  <h6>Your profile</h6>
+  <a href="#overview" data-v="overview">Overview</a>
+  <a href="#profile" data-v="profile">Profile details</a>
+  <a href="#security" data-v="security">Login &amp; security</a>
+  <h6>More</h6>
+  <a href="#soon" data-v="soon">Coming soon</a>
+  <a href="skaiya-info.html">Help &amp; privacy</a>
+</aside>
+<main>
+  <div class="msg" id="msg" hidden role="status"></div>
+  <div class="view" id="v-overview">
+    <div class="eyebrow">OVERVIEW</div><h1 id="hi" style="font-size:2rem">Welcome</h1>
+    <p class="lead">This is the basic version of your Skaiya profile. More tools are coming.</p>
+    <section style="padding-top:1.6rem"><h2>SkillsKnowledge link</h2><p class="sub">Skaiya checks whether your email also has a SkillsKnowledge account.</p><div id="link"></div></section>
+  </div>
+  <div class="view" id="v-profile" hidden>
+    <div class="eyebrow">PROFILE DETAILS</div><h1 style="font-size:2rem">Your Skaiya profile</h1>
+    <form class="panel" id="pf" novalidate style="margin-top:1rem">
+      <div class="fld"><label for="p-nm">Name</label><input class="in" id="p-nm" maxlength="60"></div>
+      <div class="fld"><label for="p-hd">Handle</label><input class="in" id="p-hd" maxlength="24" placeholder="for example sara.k" autocapitalize="none"><small>3 to 24 letters, numbers, dots or underscores. Leave empty for none.</small></div>
+      <div class="fld"><label for="p-bio">About you</label><textarea class="in" id="p-bio" maxlength="300"></textarea></div>
+      <button class="btn pr" type="submit" id="p-save">Save changes</button>
+    </form>
+  </div>
+  <div class="view" id="v-security" hidden>
+    <div class="eyebrow">LOGIN &amp; SECURITY</div><h1 style="font-size:2rem">Login and security</h1>
+    <div class="kv" style="margin:1rem 0"><span>Email</span><b id="s-em">-</b><span>Sign in method</span><b>Email and password</b></div>
+    <form class="panel" id="pw" novalidate>
+      <h3>Change password</h3><p>This is the password for this email. If the same email has a SkillsKnowledge account, it changes there too, because both use the same login.</p>
+      <div class="fld"><label for="n-pw">New password</label><input class="in" id="n-pw" type="password" autocomplete="new-password" minlength="8"></div>
+      <button class="btn pr" type="submit" id="n-save">Change password</button>
+    </form>
+  </div>
+  <div class="view" id="v-soon" hidden>
+    <div class="eyebrow">COMING SOON</div><h1 style="font-size:2rem">Advanced tools</h1>
+    <p class="lead">These are planned and do not work yet.</p>
+    <div class="grid g3" style="margin-top:1rem">
+      <div class="card"><h3>Accounts centre</h3><p>Link and switch between profiles.</p><div class="foot"><span class="tag">coming soon</span></div></div>
+      <div class="card"><h3>Verification &amp; badges</h3><p>Ask for a verified badge.</p><div class="foot"><span class="tag">coming soon</span></div></div>
+      <div class="card"><h3>Privacy centre</h3><p>Choose who sees your profile.</p><div class="foot"><span class="tag">coming soon</span></div></div>
+      <div class="card"><h3>Insights</h3><p>Views, followers and activity.</p><div class="foot"><span class="tag">coming soon</span></div></div>
+      <div class="card"><h3>Sign in with Skaiya</h3><p>Use Skaiya to log in on SkillsKnowledge.</p><div class="foot"><span class="tag">coming soon</span></div></div>
+      <div class="card"><h3>Download my data</h3><p>A copy of everything stored.</p><div class="foot"><span class="tag">coming soon</span></div></div>
+    </div>
+  </div>
+</main>
+</div>
+<script src="config.js"></script>
+<script src="skaiya.js?v=1"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},msg=$('msg'),st=null;
+  function say(t,k){msg.textContent=t;msg.className='msg'+(k?' '+k:'');msg.hidden=!t;if(t)window.scrollTo(0,0)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  if(!Skaiya.signedIn()){location.replace('skaiya-login.html');return}
+  function view(){var h=(location.hash||'#overview').slice(1);if(!$('v-'+h))h='overview';
+    ['overview','profile','security','soon'].forEach(function(k){$('v-'+k).hidden=k!==h});
+    [].forEach.call(document.querySelectorAll('.side a[data-v]'),function(a){a.classList.toggle('on',a.dataset.v===h)});say('')}
+  window.addEventListener('hashchange',view);view();
+  function paint(){
+    var s=st.skaiya||{},k=st.sk||{};
+    $('who').textContent=st.email;$('s-em').textContent=st.email;
+    $('hi').textContent='Welcome'+(s.name?', '+s.name:'');
+    $('p-nm').value=s.name||'';$('p-hd').value=s.handle||'';$('p-bio').value=s.bio||'';
+    if(k.registered){
+      $('link').innerHTML='<p><span class="badge g">Linked to SkillsKnowledge</span>'+(k.blocked?' <span class="badge w">Blocked on SkillsKnowledge</span>':'')+'</p><div class="kv" style="margin-top:.8rem"><span>Username</span><b>@'+esc(k.username)+'</b><span>Name there</span><b>'+esc(k.name||'-')+'</b><span>Email confirmed</span><b>'+(k.email_verified?'Yes':'Not yet')+'</b></div><p class="sub" style="margin-top:.8rem">Skaiya only reads this. Change it on the SkillsKnowledge website.</p>'
+    }else{
+      $('link').innerHTML='<div class="msg"><b>No SkillsKnowledge account found for '+esc(st.email)+'.</b><br>Register on SkillsKnowledge with this same email to link it. Your Skaiya profile works in the meantime.</div><p style="margin-top:.8rem"><a class="btn pr" href="login.html#signup">Register on SkillsKnowledge</a></p>'
+    }
+  }
+  Skaiya.state().then(function(r){st=r;paint()},function(e){
+    if(e.status===401||e.status===403){Skaiya.logout().then(function(){location.replace('skaiya-login.html')});return}
+    $('who').textContent='Not connected';say(/skaiya_state|404|function/i.test(e.message)?'Skaiya is not set up in the database yet. The owner needs to run the Skaiya SQL.':e.message,'err')});
+  $('pf').addEventListener('submit',function(e){e.preventDefault();var b=$('p-save');b.disabled=true;
+    Skaiya.save($('p-nm').value.trim(),$('p-hd').value.trim().toLowerCase(),$('p-bio').value.trim()).then(function(){say('Saved.','ok');return Skaiya.state().then(function(r){st=r;paint()})},function(er){say(/duplicate|unique|taken/i.test(er.message)?'That handle is taken.':/handle/i.test(er.message)?'Handle: 3 to 24 letters, numbers, dots or underscores.':er.message,'err')}).then(function(){b.disabled=false})});
+  $('pw').addEventListener('submit',function(e){e.preventDefault();var b=$('n-save'),v=$('n-pw').value;
+    if(v.length<8){say('Use at least 8 characters.','err');return}
+    b.disabled=true;Skaiya.password(v).then(function(){$('n-pw').value='';say('Password changed.','ok')},function(er){say(er.message,'err')}).then(function(){b.disabled=false})});
+  $('out').addEventListener('click',function(){Skaiya.logout().then(function(){location.replace('skaiya-login.html')})});
+})();
+</script>
+</body>
+</html>
