@@ -1,4 +1,4 @@
-/* After Google / Microsoft: full-screen "Connecting... Verifying..." screen, then
+/* After Google / Microsoft: the ticks screen (circle, SK logo, green ticks) comes over the home page, then
    - a brand-new person -> create-account flow at the password step (no code)
    - a returning person -> must type their SK password (not the Google password)
    Needs supabase-auth.js (holds the pending sign-in in sessionStorage 'sk_pend') and signup.js. */
@@ -24,28 +24,70 @@
     try{sessionStorage.removeItem('sk_pend')}catch(e){}
     fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+pend.access}}).catch(function(){});
   }
-  var ov=document.createElement('div');ov.className='so';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Signing in with '+NAME);
-  ov.innerHTML='<div class="so-box"><div class="so-logo"><i class="so-ring"></i><i class="so-ring r2"></i><span class="so-ic">'+ICON+'</span></div><h2 id="so-t">Connecting…</h2><p id="so-s">Talking to '+NAME+'.</p><div class="so-bar"><i></i></div></div>';
-  document.body.appendChild(ov);document.body.style.overflow='hidden';
-  function status(t,s){var a=ov.querySelector('#so-t'),b=ov.querySelector('#so-s');if(a)a.textContent=t;if(b)b.textContent=s||''}
+  var onLogin=!!document.querySelector('.auth'),quick=false,ov=null;
+  try{quick=sessionStorage.getItem('sk_pend_go')==='1';sessionStorage.removeItem('sk_pend_go')}catch(e){}
   function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-  function fail(m){status('Could not sign in',m||'Please try again.');var b=ov.querySelector('.so-bar');if(b)b.remove();
-    var x=document.createElement('button');x.type='button';x.className='btn btn-solid';x.textContent='Back to log in';x.onclick=function(){drop();ov.remove();document.body.style.overflow=''};ov.querySelector('.so-box').appendChild(x)}
+  /* the home page does not carry the sign-in styles, so they are loaded only when someone comes back from Google / Microsoft */
+  function need(){
+    if(window.skSx)return Promise.resolve();
+    ['sx.css?v=2'].concat(onLogin?[]:['auth.css?v=17']).forEach(function(h){var l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)});
+    return new Promise(function(ok,no){var s=document.createElement('script');s.src='sx.js?v=1';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  }
+  function state(){
+    return Promise.all([api('/rest/v1/rpc/my_account_state',{}),api('/auth/v1/user',null,null,'GET')]).then(function(r){
+      var st=r[0]||{},u=r[1]||{},m=u.user_metadata||{};
+      st.id=u.id;st.name=m.full_name||m.name||'';
+      if(st.email_source!=='manual')st.email_source=prov;
+      return st;
+    });
+  }
+  /* a brand-new person finishes sign-up on the log in page (the home page does not carry that form) */
+  function newPerson(st){
+    if(window.skSignupSocial){window.skSignupSocial(st,pend);return}
+    try{sessionStorage.setItem('sk_pend_go','1')}catch(e){}
+    location.replace(web?'login':'login.html');
+  }
+  /* the newest database update is not installed yet: behave like before (log in straight away) instead of blocking everyone */
+  function legacy(e){
+    if(e&&(e.status===404||e.status===400)&&/my_account_state|function|schema cache/i.test(e.message||'')){
+      try{localStorage.setItem('sk_sess',JSON.stringify(pend));sessionStorage.removeItem('sk_pend')}catch(x){}
+      home();return true}
+    return false;
+  }
+  function plainOverlay(){var d=document.createElement('div');d.className='so';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Signing in with '+NAME);document.body.appendChild(d);document.body.style.overflow='hidden';return d}
 
-  wait(900).then(function(){status('Verifying…','Checking your SK account.');return Promise.all([api('/rest/v1/rpc/my_account_state',{}),api('/auth/v1/user',null,null,'GET'),wait(1100)])}).then(function(r){
-    var st=r[0]||{},u=r[1]||{},m=u.user_metadata||{};
-    st.id=u.id;st.name=m.full_name||m.name||'';
-    var idp=((u.app_metadata&&u.app_metadata.providers)||[]);
-    if(st.email_source!=='manual')st.email_source=prov;
-    if(!st.pw_set){ov.classList.add('out');setTimeout(function(){ov.remove()},260);window.skSignupSocial(st,pend);return}
-    gate(st);
-  },function(e){fail(/banned|blocked/i.test(e.message)?'This account has been terminated.':e.message)});
+  if(quick){
+    /* coming from the home page: the ticks were already shown there */
+    state().then(function(st){if(!st.pw_set){newPerson(st);return}ov=plainOverlay();gate(st)},function(e){if(legacy(e))return;ov=plainOverlay();ov.innerHTML='<div class="so-box"><h2>Could not sign in</h2><p>'+esc(e.message)+'</p></div>'});
+  }else{
+    var res={st:null,err:null};
+    var hold=state().then(function(st){res.st=st},function(e){res.err=e});
+    /* the website shows first, then the ticks screen comes over it */
+    (onLogin?Promise.resolve():wait(1100)).then(need).then(function(){
+      var ctl=window.skSx.run({name:NAME,icon:ICON,steps:['Account selected','Checking your SK account','Verified and trusted'],hold:hold,label:'Signing in with '+NAME});
+      ov=ctl.ov;
+      return ctl.done.then(function(){
+        if(res.err){
+          if(legacy(res.err)){ctl.close();return}
+          var m=/banned|blocked/i.test(res.err.message)?'This account has been terminated.':res.err.message;
+          window.skSx.fail(ctl,'Could not sign in',m,'Back to log in',drop);return;
+        }
+        var st=res.st;
+        if(!st.pw_set){ov.classList.add('out');setTimeout(function(){ctl.close()},260);newPerson(st);return}
+        ctl.keep();ov.classList.remove('sx','b1','b2');ov.innerHTML='';gate(st);
+      });
+    },function(){
+      /* the styles could not load: still finish the sign-in */
+      hold.then(function(){if(res.err){legacy(res.err);return}if(!res.st.pw_set)newPerson(res.st);else{ov=plainOverlay();gate(res.st)}});
+    });
+  }
 
   /* returning person: the SK password is required, the Google / Microsoft password is never used */
+  var SKLOGO='<svg class="sx-logo" viewBox="1.1 1.5 131.8 97.0" aria-hidden="true"><polyline pathLength="1" points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline pathLength="1" points="84.4,8 67.6,92"/><polyline pathLength="1" points="126.4,8 87.8,41"/><polyline pathLength="1" points="76.8,51 107.6,92"/></svg>';
   function gate(st){
     var src=st.email_source==='google'?G:st.email_source==='azure'?M:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>';
     ov.classList.add('gate');
-    ov.innerHTML='<div class="so-box so-gate"><div class="so-mini"><span class="so-ic">'+ICON+'</span></div><h2>Enter your SK password</h2>'+
+    ov.innerHTML='<div class="so-box so-gate"><div class="so-brand">'+SKLOGO+'<span>SkillsKnowledge</span></div><h2>Enter your SK password</h2>'+
       '<div class="su-chip"><span class="su-chip-ic">'+src+'</span><span class="su-chip-em">'+esc(st.email)+'</span></div>'+
       '<p>This is the password you made on SkillsKnowledge, not your '+NAME+' password.</p>'+
       '<form id="so-f" novalidate><div class="af"><label for="so-pw">SK password</label><div class="pwrap"><input id="so-pw" type="password" placeholder=" " autocomplete="current-password"></div></div>'+

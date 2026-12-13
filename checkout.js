@@ -64,7 +64,7 @@
     if(!(C.url&&C.anon)){done('');return}
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/create_order',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})
-      .then(pay,function(x){go.disabled=false;go.textContent='Place order';err('Could not place the order. '+(x&&x.message||'')+' Please try again.')});
+      .then(pay,function(x){go.disabled=false;go.textContent='Place order';(function(m){var b=/ORDERS_BLOCKED\|([^|]*)\|(.*)/.exec(m||'');err(b?'Orders are blocked on your account. '+(b[2]?b[2]+' ':'')+(b[1]?'Code: '+b[1]+'. ':'')+'You can send an appeal from the log in page.':'Could not place the order. '+(m||'')+' Please try again.')})(x&&x.message)});
   });
   window.addEventListener('sk-rates',function(){try{plans();sum()}catch(e){}});
   /* only logged-in people can buy */

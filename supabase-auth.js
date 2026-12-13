@@ -29,7 +29,7 @@
       var ns={access:p.get('access_token'),refresh:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000,provider:go&&go!=='link'?go:'email'};
       history.replaceState(null,'',location.pathname);
       if(p.get('type')==='recovery'){try{localStorage.setItem('sk_sess',JSON.stringify(ns));sessionStorage.setItem('sk_recovery','1')}catch(e){}home();return}
-      if(go&&go!=='link'){try{sessionStorage.setItem('sk_pend',JSON.stringify(ns))}catch(e){}location.replace(web?'login':'login.html');return}
+      if(go&&go!=='link'){try{sessionStorage.setItem('sk_pend',JSON.stringify(ns))}catch(e){}home();return}
       try{localStorage.setItem('sk_sess',JSON.stringify(ns));if(go==='link')sessionStorage.setItem('sk_linked','1')}catch(e){}
       home();return}
   }

@@ -45,17 +45,11 @@
       var bk=S.blocked,msg,dimmed=top+'<section class="card pt-way"><h2><span>1</span> Share your reference code</h2><p>Points are not available on this account right now.</p></section>';
 
       if(bk.kind==='temp')msg="You can't use Points features right now. Code:"+esc(bk.code);
-      else if(bk.kind==='policy')msg=esc(bk.reason||"You can't use Points features right now.");
+      else if(bk.kind==='policy')msg=(bk.reason?(window.skRich?'<span class="pt-rich">'+window.skRich(bk.reason)+'</span>':esc(bk.reason)):"You can't use Points features right now.")+(bk.code?'<br><small>Code:'+esc(bk.code)+'</small>':'');
       else if(bk.kind==='ban')msg='Your Points access was removed for good and your account was terminated. Code:'+esc(bk.code)+(bk.reason?'<br><small>'+esc(bk.reason)+'</small>':'');
       else msg='You are blocked to use this feature Code:'+esc(bk.code)+(bk.until?'<br><small>The block was lifted. You can use Points again on '+day(bk.until)+'.</small>':'');
-      shell('<section class="card pt-block" role="alert"><div class="pt-blk-row"><p class="pt-blk-msg">'+msg+'</p><button class="btn btn-solid btn-sm" type="button" id="pt-ap">Appeal</button></div>'+
-        '<form class="pt-apf" id="pt-apf" hidden novalidate><label>Why should this be reviewed?<textarea id="pt-apm" rows="5" maxlength="1000" placeholder="Explain what happened (at least 5 characters)"></textarea></label><p class="pt-apst" id="pt-aps" role="status"></p><button class="btn btn-solid btn-sm" type="submit" id="pt-apg">Send appeal</button></form></section><div class="pt-dim" aria-hidden="true">'+dimmed+'</div>');
-      var apb=document.getElementById('pt-ap'),apf=document.getElementById('pt-apf'),aps=document.getElementById('pt-aps');
-      apb.onclick=function(){apf.hidden=!apf.hidden;if(!apf.hidden)document.getElementById('pt-apm').focus()};
-      apf.onsubmit=function(e){e.preventDefault();var m=document.getElementById('pt-apm').value.trim(),g=document.getElementById('pt-apg');
-        if(m.length<5){aps.textContent='Please write a few words.';aps.className='pt-apst bad';return}
-        g.disabled=true;aps.textContent='Sending…';aps.className='pt-apst';
-        call('/rest/v1/rpc/submit_appeal2',{p_kind:'points',p_identifier:'',p_message:m},tok).then(function(r){apf.innerHTML=r==='wait'?'<p class="pt-apst bad">You already sent an appeal. Please wait 24 hours before sending another one.</p>':'<p class="pt-apst ok">Appeal sent. We will reply within 2 to 3 days.</p>'},function(){g.disabled=false;aps.textContent='Could not send. Please try again.';aps.className='pt-apst bad'})};
+      var apq='?k=points&c='+encodeURIComponent(bk.code||'');
+      shell('<section class="card pt-block" role="alert"><div class="pt-blk-row"><p class="pt-blk-msg">'+msg+'</p><a class="btn btn-solid btn-sm" id="pt-ap" href="'+(location.protocol==='file:'?'appeal.html':'appeal')+apq+'">Appeal</a></div></section><div class="pt-dim" aria-hidden="true">'+dimmed+'</div>');
       return}
     if(S.verify){
       var V=S.verify;

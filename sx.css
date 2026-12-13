@@ -1,0 +1,66 @@
+/* Google / Microsoft sign-in: the button becomes a circle, the SK logo and name appear, then green ticks. Also holds the "enter your SK password" card. */
+.so{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:1rem;overflow:auto;color:var(--s-ink,#1c2542)}
+.so::before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradient(900px 600px at 88% -4%,rgba(79,110,247,.2),transparent 62%),radial-gradient(800px 560px at -4% 100%,rgba(180,120,220,.18),transparent 62%),var(--s-bg,#eef3fe);animation:soIn .6s ease both}
+.so>*{position:relative;z-index:1}
+.so.out{opacity:0;transition:opacity .25s}
+@keyframes soIn{from{opacity:0}to{opacity:1}}
+.so-box{display:grid;justify-items:center;gap:.9rem;text-align:center;width:min(92vw,440px)}
+.so-box h2{margin:0;font:800 1.7rem/1.15 var(--f-display);color:var(--s-head,#141c38)}
+.so-box p{margin:0;color:var(--muted);line-height:1.5}
+.so-ic{display:grid;place-items:center;width:92px;height:92px;border-radius:28px;background:#fff;box-shadow:0 14px 40px rgba(40,60,130,.22)}
+.so-ic svg{width:52px;height:52px}
+.so.gate .so-box{background:var(--s-surface,#fff);padding:clamp(1.6rem,4vw,2.4rem);border-radius:28px;box-shadow:0 20px 60px rgba(40,60,130,.16);text-align:left;justify-items:stretch;width:min(94vw,460px)}
+.so-gate h2,.so-gate p{text-align:center}
+.so-brand{display:flex;align-items:center;justify-content:center;gap:.7rem;color:var(--s-head,#141c38);font:800 1.35rem var(--f-display)}.so-brand .sx-logo{width:46px;stroke-dashoffset:0}.so-brand .sx-logo polyline{stroke-dashoffset:0}
+.so-gate .su-chip{justify-self:center;padding-right:.9rem}
+.so-gate .af input{background:var(--s-soft,#eef3fe);color:var(--s-ink,#1c2542)}
+.so-go{width:100%;border-radius:99px;margin-top:.3rem}
+.so-more{text-align:center;font:700 .9rem var(--f-body);color:var(--muted)}
+.so-more a{color:#2f6bff}
+.so-note{font:700 .9rem var(--f-body);text-align:center}.so-note.ok{color:#15803d}.so-note.bad{color:#dc2626}
+.so-warn{border:1.5px solid #fca5a5;background:rgba(239,68,68,.07);border-radius:16px;padding:.9rem 1rem;display:grid;gap:.6rem}
+.so-warn b{color:#b91c1c}.so-acts{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.so-danger{color:#dc2626!important;border-color:#fca5a5!important}
+.so-warn input{border:1.5px solid #fca5a5;border-radius:10px;padding:.4rem .6rem;background:transparent;color:inherit;max-width:120px}
+
+/* ---- the circle, logo and ticks ---- */
+.so.sx{place-items:start center;padding-top:clamp(26px,8vh,88px)}
+.sx-col{display:grid;justify-items:center;gap:1.2rem;width:min(92vw,420px)}
+.sx-brand{display:flex;align-items:center;gap:.85rem;color:var(--s-head,#141c38)}
+.sx-logo{width:58px;height:auto;overflow:visible;filter:drop-shadow(0 0 10px rgba(47,107,255,.35))}
+.sx-logo polyline{fill:none;stroke:currentColor;stroke-width:7.8;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.sx.b1 .sx-logo polyline{animation:skdraw1 .9s cubic-bezier(.5,0,.2,1) forwards}
+.sx.b1 .sx-logo polyline:nth-child(2){animation-delay:.12s}.sx.b1 .sx-logo polyline:nth-child(3){animation-delay:.24s}.sx.b1 .sx-logo polyline:nth-child(4){animation-delay:.36s}
+@keyframes skdraw1{to{stroke-dashoffset:0}}
+.sx-name{font:800 clamp(1.45rem,5vw,1.9rem)/1 var(--f-display);letter-spacing:-.01em;opacity:0;transform:translateX(-10px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1)}
+.sx.b2 .sx-name{opacity:1;transform:none}
+.sx-slot{width:92px;height:92px}
+.sx-orb{position:fixed;z-index:3;display:flex;align-items:center;justify-content:center;gap:.55rem;overflow:hidden;box-sizing:border-box;background:#fff;color:#1c2542;border:1.5px solid rgba(47,107,255,.22);box-shadow:0 10px 30px rgba(40,60,130,.16);font:700 .95rem var(--f-body);
+  transition:left .8s cubic-bezier(.65,0,.2,1),top .8s cubic-bezier(.65,0,.2,1),width .8s cubic-bezier(.65,0,.2,1),height .8s cubic-bezier(.65,0,.2,1),border-radius .8s cubic-bezier(.65,0,.2,1),box-shadow .6s ease}
+.sx-orb .sx-ic{display:grid;place-items:center;flex:none}
+.sx-orb .sx-ic svg{width:22px;height:22px;transition:width .8s cubic-bezier(.65,0,.2,1),height .8s cubic-bezier(.65,0,.2,1)}
+.sx-orb .sx-lb{white-space:nowrap;transition:opacity .35s ease,max-width .8s ease;max-width:140px}
+.sx-orb.go .sx-lb{opacity:0;max-width:0;margin:0}
+.sx-orb.go .sx-ic svg{width:46px;height:46px}
+.sx-orb.pop{animation:sxPop .55s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes sxPop{from{transform:scale(.5);opacity:0}}
+.sx-orb.ok{box-shadow:0 0 0 7px rgba(22,163,74,.16),0 16px 44px rgba(22,163,74,.35);border-color:rgba(22,163,74,.55)}
+.sx-badge{position:fixed;z-index:4;width:30px;height:30px;border-radius:50%;background:#16a34a;display:grid;place-items:center;box-shadow:0 6px 16px rgba(22,163,74,.5);transform:scale(0);transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.sx-badge.on{transform:scale(1)}
+.sx-badge svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sx-steps{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.8rem;justify-self:center;min-width:min(86vw,300px)}
+.sx-steps li{display:flex;align-items:center;gap:.8rem;font:700 1.02rem var(--f-body);color:var(--muted);opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s cubic-bezier(.2,.9,.3,1),color .3s ease}
+.sx-steps li.in{opacity:1;transform:none}
+.sx-steps li.done{color:var(--s-ink,#1c2542)}
+.sx-tk{position:relative;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid rgba(148,163,184,.55);display:grid;place-items:center;transition:background .3s ease,border-color .3s ease,box-shadow .4s ease}
+.sx-tk svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sx-tk path{stroke-dasharray:22;stroke-dashoffset:22}
+.sx-steps li.done .sx-tk{background:#16a34a;border-color:#16a34a;box-shadow:0 0 0 5px rgba(22,163,74,.15),0 6px 16px rgba(22,163,74,.4)}
+.sx-steps li.done .sx-tk path{animation:sxTick .4s .05s ease forwards}
+@keyframes sxTick{to{stroke-dashoffset:0}}
+.sx-steps li.trust.done{color:#15803d;font-weight:800}
+:root[data-theme=dark] .sx-steps li.trust.done{color:#4ade80}
+.sx-steps li.trust svg.sx-sh{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-left:-.25rem}
+.sx-err{display:grid;gap:.8rem;justify-items:center;text-align:center;margin-top:.6rem}
+.sx-err b{font:800 1.2rem var(--f-display)}.sx-err p{margin:0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.sx-orb,.sx-orb .sx-lb,.sx-orb .sx-ic svg,.sx-steps li,.sx-name{transition:none}.sx-orb.pop{animation:none}.sx-logo polyline{stroke-dashoffset:0!important;animation:none!important}.sx-steps li.done .sx-tk path{animation:none;stroke-dashoffset:0}}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 
-<link rel="stylesheet" href="appeal.css?v=3">
+<link rel="stylesheet" href="appeal.css?v=4">
 <link rel="stylesheet" href="theme2.css?v=13">
 <link rel="stylesheet" href="site.css?v=12">
 </head>
@@ -34,8 +34,9 @@
   <h1>Submit an appeal</h1>
   <p class="ap-sub">Tell us what is wrong with your account and we will review it.</p>
   <form class="ap-card" id="ap-form" novalidate>
-    <label class="ap-f"><span>What is the problem?</span><select id="ap-kind"><option value="account">My account is blocked</option><option value="points">My Points access is blocked</option><option value="email">My email is not verified</option></select></label>
+    <label class="ap-f"><span>What is the problem?</span><select id="ap-kind"><option value="account">My account is blocked</option><option value="points">My Points access is blocked</option><option value="orders">My orders are blocked</option><option value="email">My email is not verified</option></select></label>
     <label class="ap-f"><span>Email, username or phone</span><input id="ap-id" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Enter the details for the blocked account"></label>
+    <label class="ap-f"><span>Ticket ID or code <em>(optional)</em></span><input id="ap-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="For example 2XC5T. It is shown on the block message."></label>
     <label class="ap-f"><span>What would you like us to review?</span><textarea id="ap-msg" rows="9" maxlength="1000" placeholder="Explain what happened and include any details that may help us review your request."></textarea></label>
     <p class="ap-st" id="ap-st" role="status"></p>
     <button class="btn btn-solid" type="submit" id="ap-go">Submit</button>
@@ -55,7 +56,7 @@
 <script src="track.js" defer></script>
 <script src="a11y.js" defer></script>
 <script src="bgmove.js?v=1" defer></script>
-<script src="appeal.js?v=3" defer></script>
+<script src="appeal.js?v=4" defer></script>
 <script src="maint.js?v=1" defer></script>
 <script src="intro.js?v=11" defer></script>
 </body>

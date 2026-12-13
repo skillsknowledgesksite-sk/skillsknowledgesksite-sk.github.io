@@ -43,7 +43,14 @@
   }
   [].forEach.call(document.querySelectorAll('[data-view-to]'),function(a){a.addEventListener('click',function(e){e.preventDefault();var v=a.dataset.viewTo;if(forms[v]){history.replaceState(null,'','#'+v);show(v)}})});
   [].forEach.call(document.querySelectorAll('[data-eye]'),function(b){b.addEventListener('click',function(){var i=b.parentNode.querySelector('input'),s=i.type==='password';i.type=s?'text':'password';b.setAttribute('aria-label',s?'Hide password':'Show password')})});
-  [].forEach.call(document.querySelectorAll('[data-provider]'),function(b){b.addEventListener('click',function(){var f=b.closest('form');clear(f);call('social',[b.dataset.provider],f,'Signed in.')})});
+  [].forEach.call(document.querySelectorAll('[data-provider]'),function(b){b.addEventListener('click',function(){
+    var f=b.closest('form');clear(f);
+    if(!(window.skAuth&&window.skAuth.social)){call('social',[b.dataset.provider],f,'Signed in.');return}
+    if(!window.skSx){call('social',[b.dataset.provider],f,'Signed in.');return}
+    var p=b.dataset.provider,nm=p==='azure'?'Microsoft':'Google',ic=b.querySelector('svg');
+    var r=window.skSx.run({name:nm,icon:ic?ic.outerHTML:'',from:b,steps:['Authenticating','Establishing a secure connection','Trusted connection','Connecting to '+nm],trustAt:2});
+    r.done.then(function(){window.skAuth.social(p)});
+  })});
   var forgot=document.querySelector('[data-forgot]');
   if(forgot)forgot.addEventListener('click',function(e){
     e.preventDefault();var f=forms.login;clear(f);var em=document.getElementById('li-email').value.trim();
