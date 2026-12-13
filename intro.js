@@ -36,7 +36,7 @@
     '.sk-never{cursor:pointer;text-decoration:underline;text-underline-offset:3px;transition:color .2s}.sk-never:hover{color:#fff}'+
     '.sk-intro video{width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .8s ease;pointer-events:none}'+
     '.sk-intro video.show{opacity:1}.sk-intro.out video{transition-duration:.4s;opacity:0}'+
-    'html.sk-introing,html.sk-introing body{overflow:hidden!important}';
+    'html.sk-introing,html.sk-introing body{overflow:hidden!important}html.sk-introing *,html.sk-introing *::before,html.sk-introing *::after{animation-play-state:paused!important}.sk-intro,.sk-intro *{animation-play-state:running!important}';
   document.head.appendChild(css);
 
   function run(S){
@@ -54,6 +54,8 @@
     ov.appendChild(v);ov.appendChild(hint);if(seen){ov.appendChild(pill);try{var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap';document.head.appendChild(fl)}catch(e){}}document.documentElement.appendChild(ov);   /* on <html>, so nothing on the page can crop it */document.documentElement.classList.add('sk-introing');
     function end(){
       if(done)return;done=true;
+      document.body.style.visibility='';document.documentElement.classList.remove('sk-introing');
+      document.removeEventListener('pointerdown',early1,true);document.removeEventListener('keydown',early1,true);
       ov.classList.add('out');ov.classList.remove('on');
       try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}
       document.removeEventListener('keydown',key,true);
@@ -67,7 +69,9 @@
     }
     document.addEventListener('keydown',key,true);
     /* Browsers only allow sound and real full screen after a click, tap or key press, so the first one does both. */
-    var gest=false,waiting=false;
+    var gest=false,waiting=false,early=false;
+    function early1(){early=true}
+    document.addEventListener('pointerdown',early1,true);document.addEventListener('keydown',early1,true);
     function engage(){
       var first=!gest;
       if(first){gest=true;hint.classList.remove('show');v.muted=false}
@@ -123,9 +127,11 @@
     var covered=false,black=false;
     function cover(){
       if(covered)return;covered=true;if(done)return;
-      hint.classList.add('show');
-      if(seen){setTimeout(function(){hint.classList.remove('show')},9000);play()}   /* watched before: it starts by itself */
-      else waiting=true;                                                            /* new: black screen and the message stay until a click */
+      /* while the video plays the website underneath is hidden and its animations are paused, so nothing competes with the video (this removes the stutter) */
+      document.documentElement.classList.add('sk-introing');document.body.style.visibility='hidden';
+      if(seen){hint.classList.add('show');setTimeout(function(){hint.classList.remove('show')},9000);play()}   /* watched before: it starts by itself */
+      else if(early||gest){gest=gest||false;play()}                                  /* new, but already clicked while it loaded: start now (the next click makes it full screen) */
+      else{hint.classList.add('show');waiting=true}                                  /* new: black screen and the message stay until a click */
     }
     function maybeCover(){if(black&&ready)cover()}                                  /* the message waits until the video is loaded too */
     ov.addEventListener('transitionend',function(e){if(e.target===ov&&ov.classList.contains('on')){black=true;maybeCover()}});
