@@ -31,11 +31,12 @@
   var S=window.Skaiya={
     signedIn:function(){return !!rd()},
     login:function(em,pw){return api('/auth/v1/token?grant_type=password',{body:{email:String(em).trim().toLowerCase(),password:pw}}).then(keep)},
-    signup:function(name,em,pw){return api('/auth/v1/signup',{body:{email:String(em).trim().toLowerCase(),password:pw,data:{full_name:name||'',skaiya:true}}}).then(function(j){if(j&&j.access_token){keep(j);return 'in'}return 'confirm'})},
+    signup:function(name,em,pw){var rt=/^https?:$/.test(location.protocol)?'?redirect_to='+encodeURIComponent(location.origin+'/skaiya-login'):'';return api('/auth/v1/signup'+rt,{body:{email:String(em).trim().toLowerCase(),password:pw,data:{full_name:name||'',skaiya:true}}}).then(function(j){if(j&&j.access_token){keep(j);return 'in'}return 'confirm'})},
+    resend:function(em){return api('/auth/v1/resend',{body:{type:'signup',email:String(em).trim().toLowerCase()}})},
     recover:function(em){return api('/auth/v1/recover',{body:{email:String(em).trim().toLowerCase()}})},
     logout:function(){return token().then(function(t){if(t)return api('/auth/v1/logout',{token:t}).catch(function(){})}).then(function(){wr(null)})},
     state:function(){return authed('/rest/v1/rpc/skaiya_state',{body:{}})},
-    save:function(n,h,b){return authed('/rest/v1/rpc/skaiya_save',{body:{p_name:n,p_handle:h,p_bio:b}})},
+    save:function(n,h,b,av){return authed('/rest/v1/rpc/skaiya_save',{body:{p_name:n,p_handle:h,p_bio:b,p_avatar:av==null?null:av}})},
     password:function(pw){return authed('/auth/v1/user',{method:'PUT',body:{password:pw}})}
   };
   /* the top buttons change when someone is signed in */

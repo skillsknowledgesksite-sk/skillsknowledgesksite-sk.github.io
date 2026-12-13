@@ -6,7 +6,7 @@
 <title>Skaiya dashboard</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z' fill='%233ecf8e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="skaiya.css?v=1">
+<link rel="stylesheet" href="skaiya.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -36,7 +36,8 @@
     <div class="eyebrow">PROFILE DETAILS</div><h1 style="font-size:2rem">Your Skaiya profile</h1>
     <form class="panel" id="pf" novalidate style="margin-top:1rem">
       <div class="fld"><label for="p-nm">Name</label><input class="in" id="p-nm" maxlength="60"></div>
-      <div class="fld"><label for="p-hd">Handle</label><input class="in" id="p-hd" maxlength="24" placeholder="for example sara.k" autocapitalize="none"><small>3 to 24 letters, numbers, dots or underscores. Leave empty for none.</small></div>
+      <div class="fld"><label>Profile picture</label><div class="avrow"><span class="avbig" id="p-av"><b id="p-ini">?</b></span><span><button type="button" class="btn" id="p-pick">Choose picture</button> <button type="button" class="btn gh" id="p-rm" hidden>Remove</button><input type="file" id="p-file" accept="image/*" hidden><small style="display:block;margin-top:.3rem">Any photo. It is cropped to a square and made small.</small></span></div></div>
+      <div class="fld"><label for="p-hd">Username</label><input class="in" id="p-hd" maxlength="24" placeholder="for example sara.k" autocapitalize="none"><small>3 to 24 letters, numbers, dots or underscores. Leave empty for none.</small></div>
       <div class="fld"><label for="p-bio">About you</label><textarea class="in" id="p-bio" maxlength="300"></textarea></div>
       <button class="btn pr" type="submit" id="p-save">Save changes</button>
     </form>
@@ -65,10 +66,10 @@
 </main>
 </div>
 <script src="config.js"></script>
-<script src="skaiya.js?v=1"></script>
+<script src="skaiya.js?v=2"></script>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)},msg=$('msg'),st=null;
+  var $=function(i){return document.getElementById(i)},msg=$('msg'),st=null,av=null;
   function say(t,k){msg.textContent=t;msg.className='msg'+(k?' '+k:'');msg.hidden=!t;if(t)window.scrollTo(0,0)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   if(!Skaiya.signedIn()){location.replace('skaiya-login.html');return}
@@ -78,20 +79,30 @@
   window.addEventListener('hashchange',view);view();
   function paint(){
     var s=st.skaiya||{},k=st.sk||{};
-    $('who').textContent=st.email;$('s-em').textContent=st.email;
+    $('who').textContent=s.handle?'@'+s.handle:st.email;$('s-em').textContent=st.email;
     $('hi').textContent='Welcome'+(s.name?', '+s.name:'');
-    $('p-nm').value=s.name||'';$('p-hd').value=s.handle||'';$('p-bio').value=s.bio||'';
+    $('p-nm').value=s.name||'';$('p-hd').value=s.handle||'';$('p-bio').value=s.bio||'';av=null;showAv(s.avatar||'');
     if(k.registered){
       $('link').innerHTML='<p><span class="badge g">Linked to SkillsKnowledge</span>'+(k.blocked?' <span class="badge w">Blocked on SkillsKnowledge</span>':'')+'</p><div class="kv" style="margin-top:.8rem"><span>Username</span><b>@'+esc(k.username)+'</b><span>Name there</span><b>'+esc(k.name||'-')+'</b><span>Email confirmed</span><b>'+(k.email_verified?'Yes':'Not yet')+'</b></div><p class="sub" style="margin-top:.8rem">Skaiya only reads this. Change it on the SkillsKnowledge website.</p>'
     }else{
       $('link').innerHTML='<div class="msg"><b>No SkillsKnowledge account found for '+esc(st.email)+'.</b><br>Register on SkillsKnowledge with this same email to link it. Your Skaiya profile works in the meantime.</div><p style="margin-top:.8rem"><a class="btn pr" href="login.html#signup">Register on SkillsKnowledge</a></p>'
     }
   }
-  Skaiya.state().then(function(r){st=r;paint()},function(e){
+  function showAv(src){var b=$('p-av');b.style.backgroundImage=src?'url('+src+')':'';b.classList.toggle('has',!!src);$('p-ini').textContent=(($('p-nm').value||st&&st.email||'?').trim().charAt(0)||'?').toUpperCase();$('p-rm').hidden=!src}
+  $('p-pick').onclick=function(){$('p-file').click()};
+  $('p-rm').onclick=function(){av='';showAv('')};
+  $('p-file').onchange=function(){var f=this.files&&this.files[0];if(!f)return;if(!/^image\//.test(f.type)){say('Please choose an image file.','err');return}
+    var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var S=256,c=document.createElement('canvas');c.width=c.height=S;var m=Math.min(im.width,im.height),x=(im.width-m)/2,y=(im.height-m)/2;c.getContext('2d').drawImage(im,x,y,m,m,0,0,S,S);URL.revokeObjectURL(u);av=c.toDataURL('image/jpeg',.85);showAv(av);say('')};im.onerror=function(){URL.revokeObjectURL(u);say('That image could not be read.','err')};im.src=u};
+  function pending(r){/* a username typed while signing up, saved once the account can sign in */
+    var p=null;try{p=JSON.parse(localStorage.getItem('skaiya_pending')||'null')}catch(e){}
+    if(!p)return Promise.resolve(r);try{localStorage.removeItem('skaiya_pending')}catch(e){}
+    var s=r.skaiya||{};if(s.handle||!p.handle)return Promise.resolve(r);
+    return Skaiya.save(s.name||p.name||'',p.handle,s.bio||'').then(function(){return Skaiya.state()},function(){return r})}
+  Skaiya.state().then(pending).then(function(r){st=r;paint()},function(e){
     if(e.status===401||e.status===403){Skaiya.logout().then(function(){location.replace('skaiya-login.html')});return}
     $('who').textContent='Not connected';say(/skaiya_state|404|function/i.test(e.message)?'Skaiya is not set up in the database yet. The owner needs to run the Skaiya SQL.':e.message,'err')});
   $('pf').addEventListener('submit',function(e){e.preventDefault();var b=$('p-save');b.disabled=true;
-    Skaiya.save($('p-nm').value.trim(),$('p-hd').value.trim().toLowerCase(),$('p-bio').value.trim()).then(function(){say('Saved.','ok');return Skaiya.state().then(function(r){st=r;paint()})},function(er){say(/duplicate|unique|taken/i.test(er.message)?'That handle is taken.':/handle/i.test(er.message)?'Handle: 3 to 24 letters, numbers, dots or underscores.':er.message,'err')}).then(function(){b.disabled=false})});
+    Skaiya.save($('p-nm').value.trim(),$('p-hd').value.trim().toLowerCase(),$('p-bio').value.trim(),av).then(function(){say('Saved.','ok');return Skaiya.state().then(function(r){st=r;paint()})},function(er){say(/duplicate|unique|taken/i.test(er.message)?'That username is taken.':/handle/i.test(er.message)?'Username: 3 to 24 letters, numbers, dots or underscores.':/avatar/i.test(er.message)?'That picture is too large. Try a different one.':er.message,'err')}).then(function(){b.disabled=false})});
   $('pw').addEventListener('submit',function(e){e.preventDefault();var b=$('n-save'),v=$('n-pw').value;
     if(v.length<8){say('Use at least 8 characters.','err');return}
     b.disabled=true;Skaiya.password(v).then(function(){$('n-pw').value='';say('Password changed.','ok')},function(er){say(er.message,'err')}).then(function(){b.disabled=false})});

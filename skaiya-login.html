@@ -6,7 +6,7 @@
 <title>Sign in to Skaiya</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z' fill='%233ecf8e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="skaiya.css?v=1">
+<link rel="stylesheet" href="skaiya.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -27,9 +27,11 @@
     </form>
     <form class="view" id="v-up" novalidate hidden>
       <div class="fld"><label for="u-nm">Name</label><input class="in" id="u-nm" type="text" autocomplete="name" maxlength="60"></div>
+      <div class="fld" style="margin-top:.8rem"><label for="u-hd">Username</label><input class="in" id="u-hd" type="text" maxlength="24" autocapitalize="none" autocomplete="username" placeholder="for example sara.k"><small>3 to 24 letters, numbers, dots or underscores. You can add a profile picture after signing in.</small></div>
       <div class="fld" style="margin-top:.8rem"><label for="u-em">Email</label><input class="in" id="u-em" type="email" autocomplete="email" required></div>
       <div class="fld" style="margin-top:.8rem"><label for="u-pw">Password</label><input class="in" id="u-pw" type="password" autocomplete="new-password" required minlength="8"><small>At least 8 characters.</small></div>
       <button class="btn pr full" type="submit" id="b-up" style="margin-top:.9rem">Create Skaiya profile</button>
+      <button class="btn full" type="button" id="b-rs" hidden style="margin-top:.6rem">Resend confirmation email</button>
       <p style="margin-top:.8rem">Already have a SkillsKnowledge account with this email? It is found automatically after you sign in. No Google or Microsoft sign-in is used here.</p>
     </form>
     <form class="view" id="v-fp" novalidate hidden>
@@ -42,7 +44,7 @@
   <p style="text-align:center;color:var(--dim);font-size:12.5px"><a href="skaiya-info.html">Help, privacy and terms</a></p>
 </div></div>
 <script src="config.js"></script>
-<script src="skaiya.js?v=1"></script>
+<script src="skaiya.js?v=2"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},msg=$('msg');
@@ -51,6 +53,8 @@
   function show(v){['in','up','fp'].forEach(function(k){$('v-'+k).hidden=k!==v});$('t-in').classList.toggle('on',v==='in');$('t-up').classList.toggle('on',v==='up');$('t-in').setAttribute('aria-selected',v==='in');$('t-up').setAttribute('aria-selected',v==='up');say('')}
   $('t-in').onclick=function(){show('in')};$('t-up').onclick=function(){show('up')};$('go-fp').onclick=function(){show('fp');$('f-em').value=$('i-em').value};$('go-in').onclick=function(){show('in')};
   if(location.hash==='#register')show('up');
+  var lastEm='',rs=$('b-rs');
+  rs.onclick=function(){rs.disabled=true;Skaiya.resend(lastEm).then(function(){say('Sent again. Check your inbox and Spam. Please wait a minute before pressing it again.','ok')},function(er){say(er.message,'err')}).then(function(){setTimeout(function(){rs.disabled=false},30000)})};
   function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
   $('v-in').addEventListener('submit',function(e){e.preventDefault();var b=$('b-in');
     if(!$('i-em').value.trim()||!$('i-pw').value){say('Type your email and password.','err');return}
@@ -59,9 +63,12 @@
   $('v-up').addEventListener('submit',function(e){e.preventDefault();var b=$('b-up');
     if(!$('u-em').value.trim()||$('u-pw').value.length<8){say('Type a valid email and a password of at least 8 characters.','err');return}
     busy(b,true,'Creating…');say('');
+    var hd=$('u-hd').value.trim().toLowerCase();
+    if(hd&&!/^[a-z0-9_.]{3,24}$/.test(hd)){say('Username: 3 to 24 letters, numbers, dots or underscores.','err');busy(b,false,'Create Skaiya profile');return}
+    try{localStorage.setItem('skaiya_pending',JSON.stringify({name:$('u-nm').value.trim(),handle:hd}))}catch(x){}
     Skaiya.signup($('u-nm').value.trim(),$('u-em').value,$('u-pw').value).then(function(r){
       if(r==='in'){location.replace('skaiya-app.html#profile');return}
-      say('Almost done. If this email is new, check your inbox and confirm it, then sign in. If it already has an account, sign in with that account’s password.','ok');busy(b,false,'Create Skaiya profile')},
+      lastEm=$('u-em').value;say('Almost done. We asked the email service to send a confirmation link to '+lastEm.trim()+'. It can take a few minutes. Check Spam or Promotions too. If it never comes, press Resend below. If this email already has a SkillsKnowledge account, no new email is sent: just sign in with that account\u2019s password.','ok');rs.hidden=false;busy(b,false,'Create Skaiya profile')},
       function(er){say(er.message,'err');busy(b,false,'Create Skaiya profile')})});
   $('v-fp').addEventListener('submit',function(e){e.preventDefault();var b=$('b-fp');
     if(!$('f-em').value.trim()){say('Type your email.','err');return}
