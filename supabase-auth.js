@@ -84,7 +84,7 @@
       return chk.then(function(free){if(free===false)throw new Error('That username is already taken.');
       return api('/auth/v1/signup',{email:em,password:pw,data:{full_name:name,username:un||'',phone:(ph||'').replace(/[^0-9+]/g,'')}})}).then(function(j){return j}).then(function(j){
         if(j&&j.access_token){saveSession(j);setTimeout(home,600);return 'Account created.'}
-        return 'Almost done. Check your email and click the link to confirm.';
+        return 'Almost done. Check your email and click the link to confirm. This also creates your Skaiya account with the same email.';
       });
     };
   window.skAuth.verifyEmailChange=function(em,code){

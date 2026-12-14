@@ -23,7 +23,7 @@
       <div class="fld" style="margin-top:.8rem"><label for="i-pw">Password</label><input class="in" id="i-pw" type="password" autocomplete="current-password" required></div>
       <p style="margin:.6rem 0"><button type="button" class="link" id="go-fp">Forgot password?</button></p>
       <button class="btn pr full" type="submit" id="b-in">Sign in</button>
-      <p style="margin-top:.8rem">Have a SkillsKnowledge account? Use the same email and password here.</p>
+      <p style="margin-top:.8rem">Signed up on SkillsKnowledge already? That created your Skaiya account too. Sign in here with the same email and password.</p>
     </form>
     <form class="view" id="v-up" novalidate hidden>
       <div class="fld"><label for="u-nm">Name</label><input class="in" id="u-nm" type="text" autocomplete="name" maxlength="60"></div>
@@ -32,7 +32,7 @@
       <div class="fld" style="margin-top:.8rem"><label for="u-pw">Password</label><input class="in" id="u-pw" type="password" autocomplete="new-password" required minlength="8"><small>At least 8 characters.</small></div>
       <button class="btn pr full" type="submit" id="b-up" style="margin-top:.9rem">Create Skaiya profile</button>
       <button class="btn full" type="button" id="b-rs" hidden style="margin-top:.6rem">Resend confirmation email</button>
-      <p style="margin-top:.8rem">Already have a SkillsKnowledge account with this email? It is found automatically after you sign in. No Google or Microsoft sign-in is used here.</p>
+      <p style="margin-top:.8rem">Already signed up on SkillsKnowledge with this email? Then you already have a Skaiya account: use Sign in. No Google or Microsoft sign-in is used here.</p>
     </form>
     <form class="view" id="v-fp" novalidate hidden>
       <p>Type your email and we will send a reset link.</p>
@@ -68,7 +68,7 @@
     try{localStorage.setItem('skaiya_pending',JSON.stringify({name:$('u-nm').value.trim(),handle:hd}))}catch(x){}
     Skaiya.signup($('u-nm').value.trim(),$('u-em').value,$('u-pw').value).then(function(r){
       if(r==='in'){location.replace('skaiya-app.html#profile');return}
-      lastEm=$('u-em').value;say('Almost done. We asked the email service to send a confirmation link to '+lastEm.trim()+'. It can take a few minutes. Check Spam or Promotions too. If it never comes, press Resend below. If this email already has a SkillsKnowledge account, no new email is sent: just sign in with that account\u2019s password.','ok');rs.hidden=false;busy(b,false,'Create Skaiya profile')},
+      lastEm=$('u-em').value;say('Almost done. We asked the email service to send a confirmation link to '+lastEm.trim()+'. It can take a few minutes. Check Spam or Promotions too. If it never comes, press Resend below. If this email was already used on SkillsKnowledge, it already has a Skaiya account and no new email is sent: just sign in with the same password.','ok');rs.hidden=false;busy(b,false,'Create Skaiya profile')},
       function(er){say(er.message,'err');busy(b,false,'Create Skaiya profile')})});
   $('v-fp').addEventListener('submit',function(e){e.preventDefault();var b=$('b-fp');
     if(!$('f-em').value.trim()){say('Type your email.','err');return}

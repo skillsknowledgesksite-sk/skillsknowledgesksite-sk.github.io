@@ -30,7 +30,7 @@
   <div class="view" id="v-overview">
     <div class="eyebrow">OVERVIEW</div><h1 id="hi" style="font-size:2rem">Welcome</h1>
     <p class="lead">This is the basic version of your Skaiya profile. More tools are coming.</p>
-    <section style="padding-top:1.6rem"><h2>SkillsKnowledge link</h2><p class="sub">Skaiya checks whether your email also has a SkillsKnowledge account.</p><div id="link"></div></section>
+    <section style="padding-top:1.6rem"><h2>SkillsKnowledge</h2><p class="sub">Skaiya is your main account. SkillsKnowledge uses it, so the same email and password work on both.</p><div id="link"></div></section>
   </div>
   <div class="view" id="v-profile" hidden>
     <div class="eyebrow">PROFILE DETAILS</div><h1 style="font-size:2rem">Your Skaiya profile</h1>
@@ -83,9 +83,9 @@
     $('hi').textContent='Welcome'+(s.name?', '+s.name:'');
     $('p-nm').value=s.name||'';$('p-hd').value=s.handle||'';$('p-bio').value=s.bio||'';av=null;showAv(s.avatar||'');
     if(k.registered){
-      $('link').innerHTML='<p><span class="badge g">Linked to SkillsKnowledge</span>'+(k.blocked?' <span class="badge w">Blocked on SkillsKnowledge</span>':'')+'</p><div class="kv" style="margin-top:.8rem"><span>Username</span><b>@'+esc(k.username)+'</b><span>Name there</span><b>'+esc(k.name||'-')+'</b><span>Email confirmed</span><b>'+(k.email_verified?'Yes':'Not yet')+'</b></div><p class="sub" style="margin-top:.8rem">Skaiya only reads this. Change it on the SkillsKnowledge website.</p>'
+      $('link').innerHTML='<p><span class="badge g">Joined SkillsKnowledge</span>'+(k.blocked?' <span class="badge w">Blocked on SkillsKnowledge</span>':'')+'</p><div class="kv" style="margin-top:.8rem"><span>Username</span><b>@'+esc(k.username)+'</b><span>Name there</span><b>'+esc(k.name||'-')+'</b><span>Email confirmed</span><b>'+(k.email_verified?'Yes':'Not yet')+'</b></div><p class="sub" style="margin-top:.8rem">Skaiya only reads this. Change it on the SkillsKnowledge website.</p>'
     }else{
-      $('link').innerHTML='<div class="msg"><b>No SkillsKnowledge account found for '+esc(st.email)+'.</b><br>Register on SkillsKnowledge with this same email to link it. Your Skaiya profile works in the meantime.</div><p style="margin-top:.8rem"><a class="btn pr" href="login.html#signup">Register on SkillsKnowledge</a></p>'
+      $('link').innerHTML='<div class="msg"><b>You have not joined SkillsKnowledge yet.</b><br>Register there with '+esc(st.email)+' to use the website. Your Skaiya account works in the meantime.</div><p style="margin-top:.8rem"><a class="btn pr" href="login.html#signup">Register on SkillsKnowledge</a></p>'
     }
   }
   function showAv(src){var b=$('p-av');b.style.backgroundImage=src?'url('+src+')':'';b.classList.toggle('has',!!src);$('p-ini').textContent=(($('p-nm').value||st&&st.email||'?').trim().charAt(0)||'?').toUpperCase();$('p-rm').hidden=!src}
