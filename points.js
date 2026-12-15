@@ -27,7 +27,7 @@
     clearInterval(tick);
     var worth=S.balance*S.usd_per_point*S.usd_to_pkr,one=S.usd_per_point*S.usd_to_pkr,M=function(n){return window.SKM?SKM.fmt(n):''};
     var ico=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
-    var lock=!!S.verify,eligible=(S.level||0)>=10,top='<div class="pt-bal card'+(lock?' lock':'')+'" id="pt-bal"'+(lock?' aria-disabled="true"':'')+'><a class="pb-why" href="terms.html#why-withdraw">Why we offer you to use points as withdraw money?</a><canvas class="pb-orb" aria-hidden="true"></canvas><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
+    var lock=!!S.verify,eligible=(S.level||0)>=10,top='<div class="pt-bal card'+(lock?' lock':'')+'" id="pt-bal"'+(lock?' aria-disabled="true"':'')+'><canvas class="pb-orb" aria-hidden="true"></canvas><div class="pb-pane pb-main"><div class="pb-h"><span class="pb-ic">'+ico('<rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18M16.5 14.5h.01"/>')+'</span><div><b>Points wallet</b><small>Level '+(S.level||0)+'</small></div>'+
       '<button type="button" class="pb-hb" id="pb-hist" aria-controls="pb-hpane" aria-label="History" title="History">'+ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'</button></div>'+
       '<span class="pb-l">Your points</span><b class="pb-n">'+S.balance+'</b>'+
       '<p class="pb-p">Worth <b>'+M(worth)+'</b> &middot; 1 point = '+M(one)+'</p>'+
@@ -39,7 +39,7 @@
       '<div class="pb-pane pb-hp" id="pb-hpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-back" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>History</b><small>Points you earned and used</small></div></div>'+histList()+'</div>'+
       '<div class="pb-pane pb-wp" id="pb-wpane" aria-hidden="true"><div class="pb-h"><button type="button" class="pb-back" id="pb-wback" aria-label="Back to points">'+ico('<path d="M15 6l-6 6 6 6"/>')+'</button><div><b>Withdraw</b><small>Turn your points into money</small></div></div>'+
       '<ol class="pb-wl"><li>Yes, you can withdraw your points into your wallet or bank account and use them as money. If you are eligible, you can withdraw without tax, or invest them. It is completely free and safe, and it can\'t be demanded back from us.</li><li>Use or withdraw your points before they expire.</li></ol>'+
-      '<p class="pb-werr" id="pb-werr" role="alert" aria-live="polite"></p><button type="button" class="pb-wbtn" id="pb-wgo">Withdraw</button><a class="pb-how" href="terms.html#eligible">How to Eligible?</a></div></div>';
+      '<p class="pb-werr" id="pb-werr" role="alert" aria-live="polite"></p><button type="button" class="pb-wbtn" id="pb-wgo">Withdraw</button><a class="pb-how" href="terms.html#eligible">How to Eligible?</a><a class="pb-how pb-why" href="terms.html#why-withdraw">Why we offer you to use points as withdraw money?</a></div></div>';
     var L=S.limit,lv='';
     if(S.blocked){
       var bk=S.blocked,msg,dimmed=top+'<section class="card pt-way"><h2><span>1</span> Share your reference code</h2><p>Points are not available on this account right now.</p></section>';
@@ -49,7 +49,7 @@
       else if(bk.kind==='ban')msg='Your Points access was removed for good and your account was terminated. Code:'+esc(bk.code)+(bk.reason?'<br><small>'+esc(bk.reason)+'</small>':'');
       else msg='You are blocked to use this feature Code:'+esc(bk.code)+(bk.until?'<br><small>The block was lifted. You can use Points again on '+day(bk.until)+'.</small>':'');
       var apq='?k=points&c='+encodeURIComponent(bk.code||'');
-      shell('<section class="card pt-block" role="alert"><div class="pt-blk-row"><p class="pt-blk-msg">'+msg+'</p><a class="btn btn-solid btn-sm" id="pt-ap" href="'+(location.protocol==='file:'?'appeal.html':'appeal')+apq+'">Appeal</a></div></section><div class="pt-dim" aria-hidden="true">'+dimmed+'</div>');
+      shell('<section class="card pt-block" role="alert"><div class="pt-blk-row"><span class="pt-ban" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg></span><p class="pt-blk-msg">'+msg+'</p><a class="btn btn-solid btn-sm" id="pt-ap" href="'+(location.protocol==='file:'?'appeal.html':'appeal')+apq+'">Appeal</a></div></section><div class="pt-dim" aria-hidden="true">'+dimmed+'</div>');
       return}
     if(S.verify){
       var V=S.verify;
@@ -70,7 +70,7 @@
         '<div class="pt-meter"><div class="pt-prog"><div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="'+c.used+' of '+c.max+' people joined"><i style="width:'+pct+'%"></i></div><em class="pt-pct">'+pct+'%</em><b>'+c.used+' of '+c.max+' people joined</b></div><span>This code ends in <b id="pt-left"></b></span></div>'+
         (people?'<ul class="pt-list">'+people+'</ul>':'<p class="pt-none">Nobody has joined with this code yet.</p>'):
         '<div class="pt-code none"><p>'+(S.referrals.length?'Your last code has ended. You can make a fresh one.':'You have not made a code yet. Press the button to start earning points.')+'</p><button class="btn btn-solid btn-sm" type="button" id="pt-gen">'+(S.referrals.length?'Generate new code':'Activate my points')+'</button></div>')+
-      (L?'<p class="pt-warn bad" role="alert">You reached your limit. You cannot make more codes until '+day(L.resets_at)+'. If you try to make a code before that day, your Points will be blocked.</p>':'')+
+      '<div class="pt-warn bad pt-ask" id="pt-ask" role="alert" hidden><p><b>Caution:</b><br>Generating new code can block your access of points and code generate. You nearly hit your limit. If you want to continue then press continue or cancel</p><div class="pt-ask-b"><button type="button" class="btn btn-solid btn-sm" id="pt-ask-go">Continue</button><button type="button" class="btn btn-ghost btn-sm" id="pt-ask-no">Cancel</button></div></div>'+
       '<h3>Step 2: How the code works</h3>'+
       '<ul class="pt-rules"><li>One code can be used by <b>3 people</b> only (1 code = 3 people = 3 points = '+(window.SKM?SKM.fmt(S.usd_per_point*S.usd_to_pkr*3):'')+').</li>'+
       '<li>A code lasts <b>24 hours</b>, counted from the moment you activate it. When the time is over you can generate a new code, and it follows the same rules.</li>'+
@@ -88,11 +88,13 @@
     if(cp){document.getElementById('pt-link').onclick=function(){var b=document.getElementById('pt-link');copy(new URL('login.html?ref='+encodeURIComponent(c.code),location.href).href,b,'Copy link')};
       var end2=new Date(c.expires_at).getTime();var el=document.getElementById('pt-left');
       var t=function(){var l=end2-Date.now();if(l<=0){load();return}el.textContent=left(l)};t();tick=setInterval(t,1000)}
-    var g=document.getElementById('pt-gen');if(g)g.onclick=function(){g.disabled=true;g.textContent='Please wait…';
+    var g=document.getElementById('pt-gen'),ask=document.getElementById('pt-ask');
+    function gen(){g.disabled=true;g.textContent='Please wait…';if(ask)ask.hidden=true;
       call('/rest/v1/rpc/points_generate_code',{},tok).then(function(r){
-        if(r&&r.error==='limit'){load();return}
-        if(r&&r.error==='blocked'){load();return}
-        S=r;render()},function(e){g.disabled=false;g.textContent='Try again';if(/blocked/.test(e.message)){load();return}say(/locked/.test(e.message)?'Points are not open yet.':'Could not make a code. Please try again.')})};
+        if(r&&(r.error==='limit'||r.error==='blocked')){load();return}
+        S=r;render()},function(e){g.disabled=false;g.textContent='Try again';if(/blocked/.test(e.message)){load();return}say(/locked/.test(e.message)?'Points are not open yet.':'Could not make a code. Please try again.')})}
+    if(g)g.onclick=function(){if(L&&ask){ask.hidden=false;g.hidden=true;ask.scrollIntoView({behavior:'smooth',block:'center'})}else gen()};
+    if(ask){document.getElementById('pt-ask-go').onclick=gen;document.getElementById('pt-ask-no').onclick=function(){ask.hidden=true;if(g)g.hidden=false}}
   }
   function copy(text,b,label){var ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent=label},1500)};
     if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,function(){fallback(text);ok()});else{fallback(text);ok()}}
