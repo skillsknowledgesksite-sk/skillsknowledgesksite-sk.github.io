@@ -1,6 +1,19 @@
 /* Checkout: package, details, payment method, then an order is saved. No card numbers are collected here.
    To go live later, replace the "pay" step of each method with the provider's hosted page (Stripe, JazzCash, Easypaisa). */
 (function(){
+  var UPQ=new URLSearchParams(location.search);
+  /* a slot made in the admin page (Uploads): wait for the live settings, find the slot, then start the checkout with its price */
+  if(UPQ.get('item')==='upload'&&!window.__ckUp){
+    var rdy=window.SK_LIVE_READY;
+    (rdy&&rdy.then?rdy:Promise.resolve(null)).then(function(d){
+      var sl=((d&&d.uploads&&d.uploads.slots)||[]).filter(function(x){return x&&x.id===UPQ.get('plan')&&x.on!==false&&x.buyOn&&+x.price>0})[0];
+      if(!sl){location.replace('index.html');return}
+      window.__ckUp=sl;start();
+    });
+    return;
+  }
+  start();
+  function start(){
   var C=window.SK_CFG||{},$=function(s){return document.querySelector(s)};
   var ITEMS={
     video:{name:'Video editing',plans:[{id:'reel',n:'Reel / short',p:3000},{id:'long',n:'YouTube video',p:8000},{id:'promo',n:'Ad / promo',p:12000}]},
@@ -17,6 +30,7 @@
     {id:'cod',n:'Pay after delivery',d:'Pay when the first draft is approved',f:[]}
   ];
   var ACCOUNT={sadapay:'SadaPay: 03XX XXXXXXX (SkillsKnowledge)',jazzcash:'JazzCash: 03XX XXXXXXX (SkillsKnowledge)',easypaisa:'Easypaisa: 03XX XXXXXXX (SkillsKnowledge)',bank:'Bank: XXXX | IBAN PK00 XXXX 0000 0000 0000 0000'};
+  if(window.__ckUp){ITEMS.upload={name:String(window.__ckUp.title||'Project').slice(0,60),plans:[{id:window.__ckUp.id,n:String(window.__ckUp.title||'Project').slice(0,60),p:Math.round(+window.__ckUp.price)}]}}
   var q=new URLSearchParams(location.search),key=ITEMS[q.get('item')]?q.get('item'):'video',it=ITEMS[key];
   var plan=it.plans[0],method=null;
   function pkr(n){return window.SKM?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
@@ -73,4 +87,5 @@
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/points_status',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'})
       .then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||!s.balance)return;P.bal=s.balance;P.rate=s.usd_per_point*s.usd_to_pkr;$('#pt-bal').textContent=s.balance+' point'+(s.balance>1?'s':'')+' ('+pkr(Math.floor(s.balance*P.rate))+')';$('#co-pts').hidden=false;$('#pt-use').addEventListener('change',sum)}).catch(function(){})}
   document.title='Checkout - '+it.name+' | SkillsKnowledge';plans();methods();sum();loadPts();
+  }
 })();
