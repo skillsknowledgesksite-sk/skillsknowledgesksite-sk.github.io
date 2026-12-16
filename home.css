@@ -65,7 +65,9 @@ section{padding-block:clamp(34px,5.8vw,70px)}
 .top nav a:hover,.top nav a:focus-visible,.top nav a[aria-current],.top nav a.on{color:var(--blue-t);background:var(--blue-bg)}
 
 /* ---------- header ---------- */
-.top{background:var(--hd);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(60,80,150,.08)}
+/* header: a floating pill, rounded at both ends */
+.top{background:none!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:10px;pointer-events:none}
+.top .bar{width:calc(100% - 24px);margin-inline:auto;pointer-events:auto;background:var(--hd,rgba(var(--bg-rgb),.9));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(60,80,150,.1);border-radius:999px;padding-inline:1.2rem;box-shadow:0 8px 24px rgba(20,30,80,.08)}
 
 /* ---------- cards: glass, no pastel fills ---------- */
 .card,.tile,.classic,.svc,
@@ -182,25 +184,25 @@ dialog.fbx[open]{animation:none}
 dialog.fbx[open]::backdrop{animation:fbd .45s ease-out both}
 @keyframes fbd{from{opacity:0}to{opacity:1}}
 .fbx-orb{display:none}
-dialog.fbx.fbx-in{overflow:hidden;animation:fbg .95s cubic-bezier(.65,0,.25,1) both}
-dialog.fbx.fbx-in form{animation:fbf .95s ease both}
-dialog.fbx.fbx-in .fbx-orb{display:grid;animation:fbo .95s ease both}
+dialog.fbx.fbx-in{overflow:hidden;animation:fbg 1.9s linear both}
+dialog.fbx.fbx-in form{animation:fbf 1.9s ease-in-out both}
+dialog.fbx.fbx-in .fbx-orb{display:grid;animation:fbo 1.9s ease-in-out both}
 dialog.fbx.is-closing{animation:fbc .26s ease-in both}
 .fbx-orb{position:fixed;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--btn);place-items:center;box-shadow:0 10px 30px rgba(47,107,255,.5);z-index:3;pointer-events:none}
 .fbx-orb svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 @keyframes fbg{
-  0%{clip-path:circle(0 at 50% 50%)}
-  22%{clip-path:circle(36px at 50% 50%)}
-  40%{clip-path:circle(33px at 50% 50%)}
+  0%{clip-path:circle(0 at 50% 50%);animation-timing-function:cubic-bezier(.3,.7,.3,1)}
+  16%{clip-path:circle(34px at 50% 50%)}
+  34%{clip-path:circle(34px at 50% 50%);animation-timing-function:cubic-bezier(.55,0,.15,1)}
   100%{clip-path:circle(150% at 50% 50%)}}
 @keyframes fbo{
   0%{transform:scale(.2);opacity:0}
-  22%{transform:scale(1.12);opacity:1}
-  40%{transform:scale(1);opacity:1}
+  16%{transform:scale(1.08);opacity:1}
+  26%{transform:scale(1);opacity:1}
   60%{transform:scale(1);opacity:1}
-  80%{transform:scale(.6);opacity:0}
-  100%{transform:scale(.6);opacity:0}}
-@keyframes fbf{0%,48%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:none}}
+  82%{transform:scale(.7);opacity:0}
+  100%{transform:scale(.7);opacity:0}}
+@keyframes fbf{0%,56%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:none}}
 @keyframes fbc{to{opacity:0;transform:scale(.94) translateY(8px)}}
 dialog.fbx{border-radius:24px;background:var(--s-surface)}
 @media (prefers-reduced-motion:reduce){
@@ -245,3 +247,6 @@ dialog.fbx{border-radius:24px;background:var(--s-surface)}
 @keyframes numBar{to{transform:scaleX(1)}}
 @keyframes numShine{to{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.stats-grid .num{opacity:1;transform:none;animation:none!important}.stats-grid .num::before{transform:none}}
+/* feedback box: plain white card that floats above the page */
+.contact-card{background:var(--s-surface,#fff);border:1px solid rgba(60,80,150,.08);box-shadow:0 30px 36px -22px rgba(20,30,80,.38),0 10px 18px rgba(20,30,80,.07)}
+.contact{padding-bottom:clamp(36px,5vw,60px)}

@@ -138,7 +138,7 @@ window.SK_ORB=function(c,o){
         if(e>.002&&d>0){px+=dx/d*e*20;py+=dy/d*e*20}
         var m=function(k){return (THEME.acc[k]+(THEME.hi[k]-THEME.acc[k])*Math.min(1,a+e*.5))|0};
         ctx.fillStyle='rgba('+m(0)+','+m(1)+','+m(2)+','+Math.min(1,a+e*.4)+')';
-        ctx.beginPath();ctx.arc(px,py,.8+a*1.6*f+e*4.2,0,6.2832);ctx.fill();
+        ctx.beginPath();ctx.arc(px,py,.8+a*1.6*f,0,6.2832);ctx.fill();
       }
     }finally{THEME.acc=old.a;THEME.hi=old.h}
   };

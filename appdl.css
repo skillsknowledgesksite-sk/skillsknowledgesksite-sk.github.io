@@ -1,0 +1,4 @@
+/* the two app buttons in the footer: the SK app and the app store, same size, side by side */
+.app-dls{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+.app-dls .app-dl{margin-top:0;min-width:236px;justify-content:space-between}
+.app-dl .apk-plus{width:26px;height:26px;object-fit:contain;color:inherit}

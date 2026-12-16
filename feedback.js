@@ -14,7 +14,7 @@
   function loadFonts(){if(loaded)return;loaded=true;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONTS.map(function(f){return 'family='+f.replace(/ /g,'+')}).join('&')+'&display=swap';document.head.appendChild(l)}
   function build(){
     var d=document.createElement('dialog');d.className='fbx';d.setAttribute('aria-labelledby','fbx-t');
-    d.innerHTML=(HOME?'<span class="fbx-orb" aria-hidden="true"></span>':'')+'<form novalidate><div class="fbx-head"><div><h2 id="fbx-t">New comment</h2><p class="fbx-sub" id="fbx-sub">You can also use this to send feedback.</p></div><button class="fbx-x" type="button" data-close aria-label="Close">&times;</button></div>'+
+    d.innerHTML=(HOME?'<span class="fbx-orb" aria-hidden="true"></span>':'')+'<form novalidate><div class="fbx-head"><div><h2 id="fbx-t">Comment</h2><p class="fbx-sub" id="fbx-sub">You can also use this to send feedback.</p></div><button class="fbx-x" type="button" data-close aria-label="Close">&times;</button></div>'+
       '<div class="fbx-tabs" role="tablist"><button type="button" role="tab" data-tab="write" class="on">Write</button><button type="button" role="tab" data-tab="mine">Your <span data-mlabel>comments</span><i data-mcount hidden></i></button></div>'+
       '<div class="fbx-body fbx-mine" data-mine hidden></div>'+
       '<div class="fbx-body" data-form>'+
@@ -82,7 +82,7 @@
     function loadMine(){var box=$('[data-mine]',d);$('[data-mlabel]',d).textContent=mode==='comment'?'comments':'complaints';box.innerHTML='<p class="fbx-load">Loading…</p>';
       rpc('my_feedback_list',{p_kind:mode}).then(function(r){ML=r||[];drawMine()},function(x){box.innerHTML='<p class="fbx-load">'+(x.message==='login'||/login|JWT|permission/i.test(x.message||'')?'Log in to see what you sent.':'Could not load. Please try again.')+'</p>'})}
     function setEdit(x){EDIT=x;var f=$('[data-form]',d);$('.fbx-email-row',d).hidden=!!x;$('.fbx-files-row',d).hidden=!!x;
-      $('[data-send]',d).textContent=x?'Save changes':'Send';$('#fbx-t',d).textContent=x?(mode==='comment'?'Edit your comment':'Edit your complaint'):(mode==='comment'?'New comment':'New complaint');}
+      $('[data-send]',d).textContent=x?'Save changes':'Send';$('#fbx-t',d).textContent=x?(mode==='comment'?'Edit your comment':'Edit your complaint'):(mode==='comment'?'Comment':'Complaint');}
     d._setEdit=setEdit;
     $('[data-mine]',d).addEventListener('click',function(e){
       var g=e.target.closest('[data-go]');if(g){tab('write');return}
@@ -118,7 +118,7 @@
   }
   function open(m){
     loadFonts();dlg=dlg||build();mode=m;rating=0;saved=null;files=[];dlg._draw();
-    $('#fbx-t',dlg).textContent=m==='comment'?'New comment':'New complaint';$('#fbx-sub',dlg).hidden=m!=='comment';
+    $('#fbx-t',dlg).textContent=m==='comment'?'Comment':'Complaint';$('#fbx-sub',dlg).hidden=m!=='comment';
     $('[data-rate]',dlg).hidden=m!=='comment';
     $('[data-lbl]',dlg).textContent=m==='comment'?'Your comment':'Your complaint';
     $('.fbx-ed',dlg).setAttribute('data-ph',m==='comment'?'Tell us what worked and what did not':'Describe the problem in as much detail as you can');
@@ -128,7 +128,7 @@
     var em=$('#fbx-email',dlg);if(!em.value){try{var u=JSON.parse(localStorage.getItem('sk_user')||'null');if(u&&u.email)em.value=u.email}catch(e){}}
     if(HOME){var o=$('.fbx-orb',dlg);o.innerHTML=m==='comment'?'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>';
       dlg.classList.remove('fbx-in','fbx-out');void dlg.offsetWidth;dlg.classList.add('fbx-in')}
-    dlg.showModal();if(!HOME)(em.value?ed:em).focus();else setTimeout(function(){(em.value?ed:em).focus({preventScroll:true})},700);
+    dlg.showModal();if(!HOME)(em.value?ed:em).focus();else setTimeout(function(){(em.value?ed:em).focus({preventScroll:true})},1700);
   }
   bC.addEventListener('click',function(){open('comment')});
   if(location.hash==='#comment'){history.replaceState(null,'',location.pathname+location.search);setTimeout(function(){open('comment');setTimeout(function(){dlg._tab('mine')},800)},400)}bX.addEventListener('click',function(){open('complaint')});

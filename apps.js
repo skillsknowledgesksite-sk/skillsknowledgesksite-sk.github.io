@@ -50,7 +50,7 @@
         '<div><dt>Downloads</dt><dd data-n>'+(a.downloads||0)+'</dd></div></dl></div>'+
       '<div class="sd-info"><h3>How to install</h3><ol><li>Press Download and wait for it to reach 100%.</li><li>Open the file when your phone offers it.</li><li>If your phone asks, allow installs from this browser once, then press Install.</li></ol></div>'+
       ((a.shots&&a.shots.length)?'<div class="sd-shots">'+a.shots.map(function(s){return '<img src="'+esc(s)+'" alt="Screenshot of '+esc(a.name)+'" loading="lazy">'}).join('')+'</div>':'<div style="height:1.6rem"></div>');
-    drawAct(a);d.showModal();
+    drawAct(a);if(!d.open)d.showModal();d.scrollTop=0;try{history.replaceState(null,'',location.pathname+'?app='+encodeURIComponent(a.id))}catch(e){}
     getTok().then(function(){drawAct(a)});
   }
   function drawAct(a){
@@ -109,12 +109,15 @@
     else if(e.target.closest('[data-resume]')){DL.paused=false;var w=DL.wake;DL.wake=null;if(w)w();var p2=box.querySelector('.sd-pt');p2.textContent=p2.textContent.replace(/^Paused · /,'');box.querySelector('.sd-ctl').dataset.k='';setBar(box,+box.querySelector('.sd-prog').getAttribute('aria-valuenow'),p2.textContent)}
     else if(e.target.closest('[data-cancel]')){dlStop()}
   });
-  dlg.addEventListener('close',dlStop);
+  dlg.addEventListener('close',function(){dlStop();try{history.replaceState(null,'',location.pathname)}catch(e){}});
   document.addEventListener('click',function(e){
     var c=e.target.closest('.st-card,.st-fcard');if(c){open(c.dataset.id);return}
     var k=e.target.closest('.st-cat');if(k){cat=k.dataset.c;drawCats();draw()}
   });
   $('#st-q').addEventListener('input',function(){q=this.value.trim().toLowerCase();draw()});
-  api('store_list').then(function(r){LIST=Array.isArray(r)?r:[];drawCats();draw()}).catch(function(){
+  api('store_list').then(function(r){LIST=Array.isArray(r)?r:[];drawCats();draw();
+    /* one page for every app: apps?app=<id> opens that app full screen, apps?app=official opens the SK app */
+    var want=new URLSearchParams(location.search).get('app');
+    if(want&&LIST.length){var hit=want==='official'?(LIST.filter(function(x){return /^sk(\s|-|$)/i.test(x.name||'')})[0]||LIST.filter(function(x){return x.featured})[0]||LIST[0]):LIST.filter(function(x){return String(x.id)===want})[0];if(hit)open(hit.id)}}).catch(function(){
     $('#st-grid').innerHTML='<p class="st-empty">The app list could not load. Please try again later.</p>'});
 })();

@@ -30,8 +30,10 @@
     var j=d.js||{},code=(j.all||'')+'\n'+((j.pages&&j.pages[PAGE])||'');
     if(code.trim()){try{var s=document.createElement('script');s.textContent=code;document.body.appendChild(s)}catch(e){}}
   }
+  /* a style file edited in the admin IDE replaces the original file, in the same place in the page */
+  function files(d){Object.keys(d).forEach(function(k){if(k.indexOf('fc_')!==0)return;var o=d[k];if(!o||!o.n||!o.t||typeof o.t!=='string')return;try{var l=document.querySelector('link[rel=stylesheet][href^="'+o.n+'"]');if(!l)return;var s=document.createElement('style');s.setAttribute('data-file',o.n);s.textContent=o.t;l.parentNode.insertBefore(s,l);l.remove()}catch(e){}})}
   function apply(d){
-    if(done||!d)return;done=true;window.SK_LIVE=d;
+    if(done||!d)return;done=true;window.SK_LIVE=d;files(d);
     var st=document.getElementById('sk-live')||document.createElement('style');st.id='sk-live';st.textContent=css(d);document.head.appendChild(st);
     var go=function(){patch(d);runjs(d);setTimeout(function(){patch(d)},1200)};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();

@@ -1,13 +1,13 @@
 /* Uploads: the project slots made in the admin page (Uploads). Cards, Netflix-style hover and the detail window. */
 .up-grid{--cols:4;--row:150px;--gap:14px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--row);grid-auto-flow:dense;gap:var(--gap);align-items:stretch}
-.up-card{position:relative;grid-column:span var(--w,1);grid-row:span var(--h,1);border-radius:16px;overflow:visible;cursor:pointer;outline:none;transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s;z-index:1;--sc:1.12}
+.up-card{position:relative;grid-column:span var(--w,1);grid-row:span var(--h,1);border-radius:16px;overflow:visible;cursor:pointer;outline:none;transition:transform .55s cubic-bezier(.22,.8,.2,1),box-shadow .55s cubic-bezier(.22,.8,.2,1);z-index:1;--sc:1.12}
 .up-card:focus-visible{box-shadow:0 0 0 3px var(--accent,#7c3aed)}
 .up-media{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--bgc,linear-gradient(135deg,#2b2b36,#6b5bd6));background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .up-media img{display:block;width:100%;height:100%;object-fit:cover}
 .up-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 55%)}
 .up-tag{position:absolute;left:12px;top:12px;z-index:2;padding:.2rem .6rem;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font:700 .68rem/1.3 inherit;letter-spacing:.04em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .up-cap{position:absolute;left:14px;right:14px;bottom:12px;z-index:2;color:#fff;font:800 1rem/1.25 inherit;text-shadow:0 1px 8px rgba(0,0,0,.5);pointer-events:none;transition:opacity .2s}
-.up-info{position:absolute;left:0;right:0;top:100%;margin-top:-2px;z-index:3;padding:.9rem 1rem 1rem;border-radius:0 0 16px 16px;background:var(--card,#fff);color:var(--ink,#14193b);box-shadow:0 16px 36px rgba(0,0,0,.25);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .22s,transform .22s;display:grid;gap:.5rem}
+.up-info{position:absolute;left:0;right:0;top:100%;margin-top:-2px;z-index:3;padding:.9rem 1rem 1rem;border-radius:0 0 16px 16px;background:var(--card,#fff);color:var(--ink,#14193b);box-shadow:0 16px 36px rgba(0,0,0,.25);opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.22,.8,.2,1);display:grid;gap:.5rem}
 .up-info h3{margin:0;font:800 1rem/1.25 inherit}
 .up-info p{margin:0;font-size:.85rem;line-height:1.45;color:var(--muted,#566083);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .up-info .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;list-style:none}
@@ -18,7 +18,10 @@
 .up-b.buy{background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff}
 .up-b.view{background:var(--card,#fff);color:var(--ink,#14193b);border-color:rgba(128,128,140,.45)}
 @media (hover:hover) and (pointer:fine){
-  .up-card.pop:hover,.up-card.pop:focus-within{transform:scale(var(--sc));z-index:20}
+  /* Netflix timing: a short pause, then a slow smooth grow; details fade in after the card has grown */
+  .up-card.pop:hover,.up-card.pop:focus-within{transform:scale(var(--sc));z-index:20;transition-delay:.3s}
+  .up-card.pop:hover .up-info,.up-card.pop:focus-within .up-info{transition-delay:.62s}
+  .up-classic.pop:hover .up-act,.up-classic.pop:focus-within .up-act{transition-delay:.62s}
   .up-card.pop:hover .up-media,.up-card.pop:focus-within .up-media{border-radius:16px 16px 0 0;box-shadow:0 18px 40px rgba(0,0,0,.3)}
   .up-card.pop:hover .up-info,.up-card.pop:focus-within .up-info{opacity:1;transform:none;pointer-events:auto}
   .up-card.pop:hover .up-cap{opacity:0}
@@ -51,3 +54,20 @@
 .up-mt span{position:absolute;inset:auto 0 0 0;padding:.3rem .5rem;background:linear-gradient(to top,rgba(0,0,0,.7),transparent);color:#fff;font:700 .72rem/1.2 inherit;text-align:left}
 .up-mt img{width:100%;height:100%;object-fit:cover;display:block}
 body.up-lock{overflow:hidden}
+
+/* original card look: picture on top, text below (the same card the site always used) */
+.up-classic{overflow:hidden;padding:0;display:flex;flex-direction:column}
+.up-classic .thumb{position:relative;flex:1;min-height:0;aspect-ratio:auto!important;border-radius:0}
+.up-classic .up-im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up-classic .thumb>span{position:relative;z-index:1}
+.up-classic .proj-body p{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
+.up-classic .proj-body{flex:none;padding:1rem 1.2rem 1.1rem}
+.up-act{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:.45rem;opacity:1;transition:opacity .35s ease,transform .5s cubic-bezier(.22,.8,.2,1)}
+@media (hover:hover) and (pointer:fine){
+  .up-classic.pop .up-act{opacity:0;transform:translateY(8px)}
+  .up-classic.pop:hover .up-act,.up-classic.pop:focus-within .up-act{opacity:1;transform:none}
+  .up-classic.pop:hover,.up-classic.pop:focus-within{box-shadow:0 22px 44px rgba(0,0,0,.28)}
+  .up-classic.pop:hover .thumb{filter:brightness(1.06)}
+}
+.up-classic .up-b.view{background:rgba(255,255,255,.92);color:#14193b}
+.up-classic.still:hover{transform:none}
