@@ -1,4 +1,6 @@
 /* the two app buttons in the footer: the SK app and the app store, same size, side by side */
 .app-dls{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
-.app-dls .app-dl{margin-top:0;min-width:236px;justify-content:space-between}
-.app-dl .apk-plus{width:26px;height:26px;object-fit:contain;color:inherit}
+.app-dls .app-dl{margin-top:0;gap:.55rem;padding:.5rem .95rem .5rem .8rem}
+.app-dls .app-dl-t{margin-left:0;padding-right:.2rem}
+.app-dls .app-dl-sk{margin-left:.15rem}
+.app-dl .apk-plus{width:36px;height:36px;object-fit:contain;margin:-4px -2px -4px -2px}

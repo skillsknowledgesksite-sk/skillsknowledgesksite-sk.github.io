@@ -132,3 +132,4 @@ body:has(.auth) .bgfx{opacity:.55}
 .su-chip-ed input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit}
 .su-chip-ed{box-shadow:0 0 0 2px #2f6bff inset}
 .skconn{display:grid;justify-items:center;gap:.35rem;margin:.2rem 0 1rem;text-align:center}.skconn img{border-radius:50%;display:block}.skconn p{margin:0;font-size:.74rem;color:var(--muted,#64708f)}.skconn a{display:inline-flex;align-items:center;gap:.25rem;color:inherit;font-weight:700;text-decoration:none;vertical-align:middle}.skconn a svg{width:14px;height:14px}.skconn a:hover{text-decoration:underline}
+.social.one svg,.skconn a svg{width:34px;height:auto}

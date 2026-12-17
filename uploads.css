@@ -1,6 +1,6 @@
 /* Uploads: the project slots made in the admin page (Uploads). Cards, Netflix-style hover and the detail window. */
-.up-grid{--cols:4;--row:150px;--gap:14px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--row);grid-auto-flow:dense;gap:var(--gap);align-items:stretch}
-.up-card{position:relative;grid-column:span var(--w,1);grid-row:span var(--h,1);border-radius:16px;overflow:visible;cursor:pointer;outline:none;transition:transform .55s cubic-bezier(.22,.8,.2,1),box-shadow .55s cubic-bezier(.22,.8,.2,1);z-index:1;--sc:1.12}
+.up-grid{--row:150px;--gap:14px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:var(--row);grid-auto-flow:dense;gap:var(--gap);align-items:stretch}
+.up-card{position:relative;grid-column:span var(--sp,4);grid-row:span var(--h,1);border-radius:16px;overflow:visible;cursor:pointer;outline:none;transition:transform .55s cubic-bezier(.22,.8,.2,1),box-shadow .55s cubic-bezier(.22,.8,.2,1);z-index:1;--sc:1.12}
 .up-card:focus-visible{box-shadow:0 0 0 3px var(--accent,#7c3aed)}
 .up-media{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--bgc,linear-gradient(135deg,#2b2b36,#6b5bd6));background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .up-media img{display:block;width:100%;height:100%;object-fit:cover}
@@ -30,8 +30,8 @@
 .up-card.still{transition:none}
 .up-card.still:hover{transform:none}
 .up-empty{grid-column:1/-1;padding:2rem;border:2px dashed rgba(128,128,140,.4);border-radius:16px;text-align:center;color:var(--muted,#566083)}
-@media(max-width:900px){.up-grid{--cols:3!important}.up-card{grid-column:span min(var(--w,1),3)}}
-@media(max-width:600px){.up-grid{--cols:2!important;--row:120px!important}.up-card{grid-column:span min(var(--w,1),2)}}
+@media(max-width:900px){.up-card{grid-column:span min(max(var(--sp,4),6),12)}}
+@media(max-width:600px){.up-grid{--row:120px!important}.up-card{grid-column:span 12}}
 /* the detail window */
 .up-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:start center;overflow-y:auto;padding:min(5vh,40px) 14px;background:rgba(0,0,0,.72);opacity:0;transition:opacity .22s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .up-ov.on{opacity:1}
@@ -41,7 +41,6 @@
 .up-x:hover{background:#000}
 .up-pv{position:relative;display:grid;place-items:center;aspect-ratio:var(--ratio,16/10);max-height:70vh;width:100%;background:var(--bgc,#15151a);background-size:cover;background-position:center;overflow:hidden}
 .up-pv img{width:100%;height:100%;object-fit:var(--fit,contain);display:block}
-.up-pv::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(to top,var(--card,#fff),transparent);pointer-events:none}
 .up-bd{padding:1.2rem 1.6rem 1.7rem;display:grid;gap:.8rem}
 .up-bd h2{margin:0;font:800 clamp(1.4rem,3vw,2rem)/1.15 inherit}
 .up-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
@@ -71,3 +70,6 @@ body.up-lock{overflow:hidden}
 }
 .up-classic .up-b.view{background:rgba(255,255,255,.92);color:#14193b}
 .up-classic.still:hover{transform:none}
+
+.up-dot{display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;vertical-align:baseline;background:#9aa0aa;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.up-dot-green{background:#2fd27a}.up-dot-red{background:#ff4b4b}.up-dot-grey{background:#9aa0aa}.up-dot-yellow{background:#ffd23f}
