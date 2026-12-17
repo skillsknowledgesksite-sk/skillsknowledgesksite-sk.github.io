@@ -51,9 +51,17 @@
   var IC={t:'<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.3"/>',a:'<path d="M5 5h14M5 10h14M5 15h9"/>',d:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',c:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>'};
   function ico(k){return '<svg class="up-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
   function hd(on,t,l,k){l=Math.min(6,Math.max(1,+l||3));return on==='0'||on===0||on===false||!t?'':'<h'+l+' class="up-h">'+ico(k||'c')+esc(t)+'</h'+l+'>'}
-  /* detailed text: lines starting with # to ###### become headings, other lines stay paragraphs */
-  function rich(x){var out='',buf=[];function fl(){if(buf.length){out+='<p>'+buf.join('<br>')+'</p>';buf=[]}}
-    String(x).split('\n').forEach(function(L){var m=/^(#{1,6})\s+(.+)$/.exec(L);if(m){fl();out+='<h'+m[1].length+' class="up-h">'+ico('c')+esc(m[2])+'</h'+m[1].length+'>'}else if(L.trim()===''){fl()}else buf.push(esc(L))});fl();return out}
+  /* every heading and the text that belongs to it sit together in one rounded bordered box.
+     In the detailed text, lines starting with # to ###### start a new box with that heading. */
+  function details(s){
+    var parts=[{h:hd(s.hMon,s.hMt==null?'Details':s.hMt,s.hMl,'d'),b:[]}],buf=[];
+    function fl(){if(buf.length){parts[parts.length-1].b.push('<p>'+buf.join('<br>')+'</p>');buf=[]}}
+    String(s.more||'').split('\n').forEach(function(L){var m=/^(#{1,6})\s+(.+)$/.exec(L);
+      if(m){fl();parts.push({h:'<h'+m[1].length+' class="up-h">'+ico('c')+esc(m[2])+'</h'+m[1].length+'>',b:[]})}
+      else if(L.trim()===''){fl()}else buf.push(esc(L))});
+    fl();
+    return parts.filter(function(p,i){return p.b.length||(i>0)||(p.h&&!p.b.length&&parts.length===1&&false)}).map(function(p){return '<section class="up-sec">'+p.h+p.b.join('')+'</section>'}).join('');
+  }
   function find(id){for(var i=0;i<slots.length;i++)if(slots[i].id===id)return slots[i]}
   function open(id){
     var s=find(id);if(!s)return;
@@ -62,10 +70,10 @@
     var ov=document.createElement('div');ov.className='up-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
     ov.innerHTML='<div class="up-dt"><button class="up-x" type="button" aria-label="Close">&times;</button>'+
       '<div class="up-pv" style="--fit:'+(cfgG.previewFit==='cover'?'cover':'contain')+';--ratio:'+esc(cfgG.previewRatio)+(s.bg?';--bgc:'+esc(s.bg).replace(/;/g,''):'')+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(s.title)+'">':'')+'</div>'+
-      '<div class="up-bd"><h2 class="up-h up-h0">'+ico('t')+esc(s.title)+'</h2>'+
+      '<div class="up-bd"><section class="up-sec"><h2 class="up-h up-h0">'+ico('t')+esc(s.title)+'</h2>'+
       '<div class="up-row">'+(s.year?'<span class="ad-muted">'+esc(s.year)+'</span>':'')+(pr?'<span class="up-price">'+esc(pr)+'</span>':'')+(s.buyOn&&+s.price>0?'<a class="up-b buy" href="checkout.html?item=upload&plan='+encodeURIComponent(s.id)+'">'+esc(s.buyText||'Buy')+'</a>':'')+'</div>'+
-      (t.length?'<ul class="chips">'+t.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
-      (s.text?hd(s.hAon,s.hAt==null?'About this project':s.hAt,s.hAl,'a')+'<p>'+esc(s.text)+'</p>':'')+(s.more?hd(s.hMon,s.hMt==null?'Details':s.hMt,s.hMl,'d')+rich(s.more):'')+
+      (t.length?'<ul class="chips">'+t.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</section>'+
+      (s.text?'<section class="up-sec">'+hd(s.hAon,s.hAt==null?'About this project':s.hAt,s.hAl,'a')+'<p>'+esc(s.text)+'</p></section>':'')+(s.more?details(s):'')+
       (more.length?'<div class="up-more">'+more.map(function(u){return'<button type="button" class="up-mt" data-src="'+esc(u)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'')+
       '</div></div>';
     document.body.appendChild(ov);document.body.classList.add('up-lock');
