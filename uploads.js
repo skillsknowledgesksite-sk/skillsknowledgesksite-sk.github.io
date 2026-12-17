@@ -48,6 +48,10 @@
     return '<article class="up-card '+(mode==='pop'?'pop':'still')+noinfo+'" tabindex="0" data-id="'+esc(s.id)+'"'+bg+'>'+
       '<div class="up-media">'+(img?'<img src="'+esc(img)+'" alt="'+esc(s.title)+'" loading="lazy">':'')+(s.label?'<span class="up-tag">'+dot(s)+esc(s.label)+'</span>':'')+'<div class="up-cap">'+esc(s.title)+'</div></div>'+info+'</article>';
   }
+  function hd(on,t,l){l=Math.min(6,Math.max(1,+l||3));return on==='0'||on===0||on===false||!t?'':'<h'+l+' class="up-h">'+esc(t)+'</h'+l+'>'}
+  /* detailed text: lines starting with # to ###### become headings, other lines stay paragraphs */
+  function rich(x){var out='',buf=[];function fl(){if(buf.length){out+='<p>'+buf.join('<br>')+'</p>';buf=[]}}
+    String(x).split('\n').forEach(function(L){var m=/^(#{1,6})\s+(.+)$/.exec(L);if(m){fl();out+='<h'+m[1].length+' class="up-h">'+esc(m[2])+'</h'+m[1].length+'>'}else if(L.trim()===''){fl()}else buf.push(esc(L))});fl();return out}
   function find(id){for(var i=0;i<slots.length;i++)if(slots[i].id===id)return slots[i]}
   function open(id){
     var s=find(id);if(!s)return;
@@ -59,7 +63,7 @@
       '<div class="up-bd"><h2>'+esc(s.title)+'</h2>'+
       '<div class="up-row">'+(s.year?'<span class="ad-muted">'+esc(s.year)+'</span>':'')+(pr?'<span class="up-price">'+esc(pr)+'</span>':'')+(s.buyOn&&+s.price>0?'<a class="up-b buy" href="checkout.html?item=upload&plan='+encodeURIComponent(s.id)+'">'+esc(s.buyText||'Buy')+'</a>':'')+'</div>'+
       (t.length?'<ul class="chips">'+t.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
-      (s.text?'<p>'+esc(s.text)+'</p>':'')+(s.more?'<p>'+esc(s.more).replace(/\n/g,'<br>')+'</p>':'')+
+      (s.text?hd(s.hAon,s.hAt==null?'About this project':s.hAt,s.hAl)+'<p>'+esc(s.text)+'</p>':'')+(s.more?hd(s.hMon,s.hMt==null?'Details':s.hMt,s.hMl)+rich(s.more):'')+
       (more.length?'<div class="up-more">'+more.map(function(u){return'<button type="button" class="up-mt" data-src="'+esc(u)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'')+
       '</div></div>';
     document.body.appendChild(ov);document.body.classList.add('up-lock');

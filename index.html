@@ -10,9 +10,10 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css?v=4">
 <link rel="stylesheet" href="theme2.css?v=13">
-<link rel="stylesheet" href="home.css?v=15">
+<link rel="stylesheet" href="home.css?v=16">
 <link rel="stylesheet" href="appdl.css?v=2">
 </head>
 <body>
@@ -135,16 +136,11 @@
           <h3>Fast by default</h3>
           <p>Fonts, images and scripts get a budget before design starts, then I test the finished build on a throttled connection.</p>
           <ul class="meters" id="meters"></ul>
-          <p class="caption">Sample audit of a finished build</p>
+          <p class="caption">Live numbers from this website. Hover a bar to see what it means.</p>
         </article>
         <article class="card rise big waves">
           <canvas id="cv-wave" aria-hidden="true"></canvas>
-          <div class="in">
-            <h3>Design handed over cleanly</h3>
-            <p>Spacing, colour and type live in one set of tokens, so a rebrand is an afternoon and not a rewrite.</p>
-            <a class="btn btn-ghost btn-sm" href="#contact">Get started <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
+          </article>
       </div>
     </div>
   </section>
@@ -193,14 +189,29 @@
 
   <section id="about" style="padding-top:0">
     <div class="wrap about-grid">
-      <figure class="classic rise" aria-label="SkillsKnowledge">
-        <div class="cl-frame"><span class="cl-est">Est. 2021</span><b class="cl-mono">SkillsKnowledge</b><span class="cl-name">Web developer and editor</span><span class="cl-rule" aria-hidden="true"></span>
-        <dl class="facts">
-          <dt>Role</dt><dd>Frontend developer</dd>
-          <dt>Focus</dt><dd>Speed, access, detail</dd>
-          <dt>Since</dt><dd>2021</dd>
-          <dt>Reply</dt><dd>Within one working day</dd>
-        </dl></div>
+      <figure class="cc-wrap rise" aria-label="SkillsKnowledge card">
+        <button class="cc" type="button" aria-pressed="false" aria-label="SkillsKnowledge card. Press to turn it over.">
+          <span class="cc-tilt"><span class="cc-flip">
+            <span class="cc-face cc-front">
+              <span class="cc-shine" aria-hidden="true"></span>
+              <span class="cc-top"><svg class="cc-logo" viewBox="1.1 1.5 131.8 97.0" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg><span class="cc-est">Est. 2021</span></span>
+              <span class="cc-mid"><b class="cc-brand">SkillsKnowledge</b><span class="cc-role">Web developer and editor</span></span>
+              <span class="cc-bot"><span class="cc-num">SK&nbsp;&nbsp;2021&nbsp;&nbsp;0001</span><span class="cc-hint">Tap to turn over</span></span>
+            </span>
+            <span class="cc-face cc-back">
+              <span class="cc-shine" aria-hidden="true"></span>
+              <span class="cc-stripe" aria-hidden="true"></span>
+              <dl class="cc-facts">
+                <dt>Role</dt><dd>Frontend developer</dd>
+                <dt>Focus</dt><dd>Speed, access, detail</dd>
+                <dt>Since</dt><dd>2021</dd>
+                <dt>Reply</dt><dd>Within one working day</dd>
+              </dl>
+              <span class="cc-sign">SkillsKnowledge</span>
+              <span class="cc-hint">Tap to turn back</span>
+            </span>
+          </span></span>
+        </button>
       </figure>
       <div class="about-copy">
         <h2>Hi, I'm SK. I care about the parts nobody screenshots.</h2>
@@ -245,12 +256,12 @@
 <script src="site-data.js" defer></script>
 <script src="sk-defaults.js" defer></script>
 <script src="sk-data.js" defer></script>
-<script src="script.js?v=7" defer></script>
+<script src="script.js?v=9" defer></script>
 <script src="feedback.js?v=14" defer></script>
 <script src="config.js" defer></script>
-<script src="live.js?v=3" defer></script>
-<link rel="stylesheet" href="uploads.css?v=2">
-<script src="uploads.js?v=2" defer></script>
+<script src="live.js?v=4" defer></script>
+<link rel="stylesheet" href="uploads.css?v=3">
+<script src="uploads.js?v=3" defer></script>
 <script src="track.js" defer></script>
 <script src="a11y.js" defer></script>
 <script src="bgmove.js?v=1" defer></script>

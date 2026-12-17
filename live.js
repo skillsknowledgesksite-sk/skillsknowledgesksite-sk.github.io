@@ -58,7 +58,7 @@
   function apply(d){
     if(done||!d)return;done=true;window.SK_LIVE=d;files(d);
     var st=document.getElementById('sk-live')||document.createElement('style');st.id='sk-live';st.textContent=css(d);document.head.appendChild(st);
-    var go=function(){patch(d);social(d);runjs(d);setTimeout(function(){patch(d)},1200)};
+    var go=function(){patch(d);social(d);window.SK_BARS=d.bars;try{window.dispatchEvent(new Event('sk-bars'))}catch(e){}runjs(d);setTimeout(function(){patch(d)},1200)};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
     res(d);
   }

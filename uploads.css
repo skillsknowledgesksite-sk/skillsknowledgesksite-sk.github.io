@@ -73,3 +73,5 @@ body.up-lock{overflow:hidden}
 
 .up-dot{display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;vertical-align:baseline;background:#9aa0aa;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 .up-dot-green{background:#2fd27a}.up-dot-red{background:#ff4b4b}.up-dot-grey{background:#9aa0aa}.up-dot-yellow{background:#ffd23f}
+
+.up-h{margin:1.1rem 0 .35rem;font-family:var(--f-display,inherit);letter-spacing:-.01em;line-height:1.2}h1.up-h{font-size:1.9rem}h2.up-h{font-size:1.5rem}h3.up-h{font-size:1.2rem}h4.up-h{font-size:1.05rem}h5.up-h,h6.up-h{font-size:.92rem;text-transform:uppercase;letter-spacing:.06em}
