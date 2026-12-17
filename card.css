@@ -1,5 +1,5 @@
 /* Black credit card (home About + About page): horizontal card, horizontal text, leaning back as if falling backwards. Press to turn it over. No hover effects. */
-.cc-wrap{display:grid;place-items:center;padding:1.5rem 0 2.2rem;margin:0}
+.cc-wrap{display:grid;place-items:center;padding:4.5rem 0 5rem;margin:0}
 .cc{position:relative;width:min(430px,86vw);aspect-ratio:428/270;border:0;padding:0;background:none;cursor:default;perspective:900px;font:inherit;color:#fff;-webkit-tap-highlight-color:transparent}
 .cc::after{content:"";position:absolute;left:4%;right:-14%;bottom:-18px;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,15,40,.55),transparent);filter:blur(10px);transform:rotate(-8deg);z-index:-1}
 .cc-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(-6deg) rotateX(34deg) rotateY(-10deg);transform-origin:50% 60%}
@@ -11,7 +11,7 @@
 .cc-back{transform:rotateY(180deg)}
 .cc-top{display:flex;align-items:center;justify-content:space-between;position:relative}
 .cc-logo{width:54px;height:auto;color:#fff}
-.cc-nfc{width:26px;height:26px;color:rgba(255,255,255,.85)}
+.cc-sk{width:64px;height:auto}
 .cc-mid{display:grid;gap:.4rem;position:relative}
 .cc-est{font:500 .68rem var(--f-mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .cc-brand{font:700 1.9rem/1.1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.01em;color:#fff}
