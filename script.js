@@ -127,19 +127,18 @@ function waveLayer(w,h,dpr,dark){
   var key=[w|0,h|0,dpr,dark,WV.font].join();if(WV.k===key&&WV.L)return;WV.k=key;
   var L=WV.L||(WV.L=document.createElement('canvas')),g=L.getContext('2d');L.width=Math.round(w*dpr);L.height=Math.round(h*dpr);
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  var lh=Math.min(h*.34,w*.22),lw=lh*131.8/97,cx=w/2,ly=h*.5-lh*.78,fs=Math.max(16,Math.min(w*.092,h*.15));
-  var ink=g.createLinearGradient(cx-lw,0,cx+lw,0);
-  if(dark){ink.addColorStop(0,'#bcd0ff');ink.addColorStop(1,'#e6dcff')}else{ink.addColorStop(0,'#1a2766');ink.addColorStop(.6,'#2f4fd6');ink.addColorStop(1,'#6a4be0')}
-  g.save();g.translate(cx-lw/2,ly);g.scale(lw/131.8,lh/97);g.translate(-1.1,-1.5);
-  g.strokeStyle=ink;g.lineWidth=10;g.lineJoin='round';g.lineCap='round';
+  var ink=dark?'#ffffff':'#14193b',FF='700 100px "Plus Jakarta Sans",Poppins,"Segoe UI",system-ui,sans-serif';
+  g.font=FF;var tw1=g.measureText('SkillsKnowledge').width,LH=1.05,LW=LH*131.8/97,GAP=.45,tot=LW*100+GAP*100+tw1,fs=Math.min(w*.84/tot*100,h*.3);
+  g.font=FF.replace('100px',fs+'px');
+  var lw=LW*fs,lh=LH*fs,gap=GAP*fs,tw=g.measureText('SkillsKnowledge').width,x0=(w-(lw+gap+tw))/2,base=h*.5+fs*.36;
+  g.save();g.translate(x0,base-fs*.72-lh*.1);g.scale(lw/131.8,lh/97);g.translate(-1.1,-1.5);
+  g.strokeStyle=ink;g.lineWidth=6.5;g.lineJoin='round';g.lineCap='round';
   [[[60.4,8],[24.4,8],[16.6,47],[52.6,47],[43.6,92],[7.6,92]],[[84.4,8],[67.6,92]],[[126.4,8],[87.8,41]],[[76.8,51],[107.6,92]]].forEach(function(p){g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()});
   g.restore();
-  g.font='600 '+fs+'px Poppins,"Plus Jakarta Sans",Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=ink;
-  var tw=g.measureText('skillsknowledge').width;if(tw>w*.86){fs*=w*.86/tw;g.font='600 '+fs+'px Poppins,"Plus Jakarta Sans",Inter,system-ui,sans-serif'}
-  g.fillText('skillsknowledge',cx,ly+lh+fs*1.35);
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=ink;g.fillText('SkillsKnowledge',x0+lw+gap,base);
   WV.W=WV.W||document.createElement('canvas');WV.W.width=L.width;WV.W.height=L.height;
 }
-if(document.fonts&&document.fonts.load)document.fonts.load('600 20px Poppins').then(function(){WV.font='ok'}).catch(function(){});
+if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Plus Jakarta Sans"').then(function(){WV.font='ok'}).catch(function(){});
 function drawWave(ctx,w,h,t){
   var n=34,cy=h*.5,dpr=Math.min(window.devicePixelRatio||1,2),dark=document.documentElement.getAttribute('data-theme')==='dark';
   for(var i=0;i<n;i++){
@@ -163,7 +162,7 @@ function drawWave(ctx,w,h,t){
     g.drawImage(L,sx,0,sw,L.height,sx,(L.height/2-dh/2)+dy*dpr,sw,dh);
     /* light and shade follow the slope of the cloth */
     g.globalCompositeOperation='source-atop';
-    g.fillStyle=sl>0?'rgba(255,255,255,'+(sl*.35)+')':'rgba(10,20,60,'+(-sl*.28)+')';
+    g.fillStyle=sl>0?'rgba(255,255,255,'+(sl*.3)+')':'rgba(0,0,0,'+(-sl*.22)+')';
     g.fillRect(sx,0,sw,L.height);g.globalCompositeOperation='source-over';
   }
   ctx.globalAlpha=.96;ctx.drawImage(W,0,0,w,h);ctx.globalAlpha=1;
@@ -533,10 +532,7 @@ var yrEl=document.getElementById('yr');if(yrEl)yrEl.textContent=new Date().getFu
   go(0);
 })();
 
-/* black card: press to turn over, tilts and shines with the pointer */
+/* black card: press to turn over (no hover effects) */
 (function(){var c=document.querySelector('.cc');if(!c)return;
   c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true')});
-  c.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    c.style.setProperty('--ry',((x-.5)*14)+'deg');c.style.setProperty('--rx',((.5-y)*10)+'deg');c.style.setProperty('--mx',(x*100)+'%');c.style.setProperty('--my',(y*100)+'%')});
-  c.addEventListener('pointerleave',function(){c.style.setProperty('--ry','0deg');c.style.setProperty('--rx','0deg')});
 })();
