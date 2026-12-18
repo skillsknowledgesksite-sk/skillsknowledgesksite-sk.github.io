@@ -80,21 +80,21 @@ section{padding-block:clamp(34px,5.8vw,70px)}
 .pt .pt-bal.card:hover{border-color:rgba(255,255,255,.1)}
 footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 
-/* ---------- the main animation cards: plain solid white, nothing shows through,
+/* ---------- the top skills animation has no card: it plays straight on the page. The main animation cards: plain solid white, nothing shows through,
    a very thin blue line moves round the edge and the top edge is bold ---------- */
-.feature,.tile.t-shape,.tile.t-studio{position:relative;overflow:hidden;isolation:isolate;
+.feature,.tile.t-studio{position:relative;overflow:hidden;isolation:isolate;
   background:var(--s-surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   border:0!important;box-shadow:0 10px 30px rgba(47,107,255,.08)!important}
 /* very thin static outline */
-.feature::before,.tile.t-shape::before,.tile.t-studio::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;border:1px solid rgba(47,107,255,.2);pointer-events:none}
+.feature::before,.tile.t-studio::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;border:1px solid rgba(47,107,255,.2);pointer-events:none}
 /* one short thin line that runs round the edge (sample 1). It stops while the card is hovered. */
-.feature::after,.tile.t-shape::after,.tile.t-studio::after{content:"";position:absolute;left:0;top:0;z-index:4;width:240px;height:3px;border-radius:3px;pointer-events:none;transition:opacity .3s;
+.feature::after,.tile.t-studio::after{content:"";position:absolute;left:0;top:0;z-index:4;width:240px;height:3px;border-radius:3px;pointer-events:none;transition:opacity .3s;
   background:linear-gradient(90deg,transparent,#28d6c8 25%,#2f6bff 62%,#ff3fd0);offset-path:inset(2px round calc(var(--cr,28px) - 2px));offset-rotate:auto;animation:bmove 7s linear infinite}
-.feature:hover::after,.tile.t-shape:hover::after,.tile.t-studio:hover::after{opacity:0;animation-play-state:paused}
+.feature:hover::after,.tile.t-studio:hover::after{opacity:0;animation-play-state:paused}
 @keyframes bmove{from{offset-distance:0%}to{offset-distance:100%}}
-.feature .stage,.tile.t-shape .stage{background:none}
-.tile.t-shape .stat b,.tile.t-studio .stat b{color:var(--s-head);-webkit-text-fill-color:var(--s-head);background:none}
-.tile.t-shape .stat span,.tile.t-studio .stat span{color:var(--muted)}
+.feature .stage{background:none}
+.tile.t-studio .stat b{color:var(--s-head);-webkit-text-fill-color:var(--s-head);background:none}
+.tile.t-studio .stat span{color:var(--muted)}
 
 /* ---------- phones and small tablets ---------- */
 .burger{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--blue-bd);background:var(--ghost);color:var(--blue-t);place-items:center;font-size:0;line-height:0;cursor:pointer;transition:background-color .2s,transform .2s}
@@ -240,7 +240,8 @@ dialog.fbx{border-radius:24px;background:var(--s-surface)}
 .stats.st-on .num:nth-child(2){animation-delay:.15s,1.2s}.stats.st-on .num:nth-child(3){animation-delay:.3s,1.4s}
 @keyframes numIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes numBob{50%{transform:translateY(-5px)}}
-@media (prefers-reduced-motion:reduce){.stats-grid .num{opacity:1;transform:none;animation:none!important}/* feedback box: plain white card that floats above the page */
+@media (prefers-reduced-motion:reduce){.stats-grid .num{opacity:1;transform:none;animation:none!important}}
+/* feedback box: plain white card that floats above the page */
 .contact-card{background:var(--s-surface,#fff);border:1px solid rgba(60,80,150,.08);box-shadow:0 30px 36px -22px rgba(20,30,80,.38),0 10px 18px rgba(20,30,80,.07)}
 .contact{padding-bottom:clamp(36px,5vw,60px)}
 
@@ -261,4 +262,5 @@ dialog.fbx{border-radius:24px;background:var(--s-surface)}
 
 /* flag card: only the waving lines with the printed SK */
 .waves::after{display:none}.waves{min-height:380px}
-#about{padding-block:clamp(5rem,9vw,8rem)!important}
+.tile.t-shape{background:none!important;border:0!important;box-shadow:none!important;overflow:visible;padding:0}
+#about{padding-block:clamp(6rem,12vw,10rem)!important}

@@ -1,4 +1,4 @@
-/* Top skills animation (timeline driven, one loop = 15 seconds). The old one is kept in <template id="mark-5c">; live setting bars.mark = "5c" brings it back. */
+/* Top skills animation (timeline driven, one loop = 9.6 seconds). The old one is kept in <template id="mark-5c">; live setting bars.mark = "5c" brings it back. */
 (function(){
   var box=document.getElementById('skmark');if(!box)return;
   var tpl=document.getElementById('mark-5c');
@@ -17,7 +17,7 @@
       '<div class="sm-row">'+LOGO+'<span class="sm-word"><span class="sm-wi">SkillsKnowledge</span></span></div><div class="sm-cap">5 Skills</div>';
     run()
   }
-  var T=15,raf=0,vis=true,t0=0;
+  var T=9.6,raf=0,vis=true,t0=0;
   function ease(x){x=x<0?0:x>1?1:x;return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
   function soft(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
   function lerp(a,b,k){return a+(b-a)*k}
@@ -30,26 +30,27 @@
       if(!vis){raf=0;return}
       var t=((now-t0)/1000)%T,W=box.clientWidth||520;
       if(t<.3&&!mm){measure();mm=1}else if(t>.6)mm=0;
-      /* 1 SK appears in the centre. 2 the name writes out slowly, SK slides left.
-         3 the name slides left into SK and hides, SK is in the centre again. */
-      var rowS=1,rowO=1,wp=0;
-      if(t<1.8){var p=soft(t/1.8);rowO=p;rowS=.4+.6*p}
-      if(t>=1.8&&t<4)wp=soft((t-1.8)/2.2);
-      else if(t>=4&&t<4.9)wp=1;
-      else if(t>=4.9&&t<7)wp=1-soft((t-4.9)/2.1);
-      /* SK turns into the words "5 Skills" while the dots turn into logos */
-      var tk=soft((t-8.6)/1.1),lo=1-tk;
-      if(t>=12.4)lo=0;
-      row.style.opacity=t<7?rowO:(t<12.4?lo:0);
-      word.style.width=(tw*wp)+'px';wi.style.transform='translateX('+(t>=4.9?-tw*(1-wp):0)+'px)';
-      row.style.transform='translate(-50%,-50%) scale('+rowS+')';
-      /* dots revolve around SK, turn into the five logos, then all five fold together and vanish */
-      var dk=soft((t-7)/.8),rk=soft((t-7)/1.4),ck=soft((t-8.8)/1.2),ek=soft((t-12.3)/1.4),ang=(t-7)*.85;
+      /* 1 SK appears in the centre. 2 the name writes out, SK slides left.
+         3 the name slides left, crosses SK and fades out far away while SK moves to the centre.
+         4 dots revolve around SK and turn into the five logos while SK turns into "5 Skills". 5 all fold together and vanish. */
+      var rowS=1,rowO=1,wp=0,hk=0;
+      if(t<.8){var p=soft(t/.8);rowO=p;rowS=.4+.6*p}
+      if(t>=.8&&t<1.8)wp=soft((t-.8)/1);else if(t>=1.8)wp=1;
+      if(t>=2.6)hk=soft((t-2.6)/1.2);
+      var lw=logo.getBoundingClientRect().width/(rowS||1)||60,gap=11;
+      word.style.overflow=t<2.6?'hidden':'visible';
+      word.style.width=(tw*wp)+'px';
+      wi.style.transform='translateX('+(-hk*(tw+lw*1.2+120))+'px)';
+      word.style.opacity=1-soft((hk-.1)/.75);
+      var shift=hk*((tw+lw+gap)/2-lw/2);
+      row.style.transform='translate(-50%,-50%) translateX('+shift+'px) scale('+rowS+')';
+      var dk=soft((t-3.6)/.5),rk=soft((t-3.6)/.9),ck=soft((t-4.8)/.8),tk=soft((t-5)/.8),ek=soft((t-7.4)/1),ang=(t-3.6)*1.25;
+      row.style.opacity=t<3.6?rowO:(t<8?1-tk:0);
       var R=Math.min(W*.33,170)*rk*(1-ek),B=R*.42,rot=-16*Math.PI/180,cs=Math.cos(rot),sn=Math.sin(rot);
       ring.style.width=(2*R)+'px';ring.style.height=(2*B)+'px';ring.style.opacity=Math.max(0,rk*ck*.7*(1-ek*1.4));
-      cap.style.opacity=Math.min(soft((t-8.8)/1.1),1-soft((t-12.1)/.6));
+      cap.style.opacity=Math.min(tk,1-soft((t-7.3)/.5));
       chips.forEach(function(c,i){
-        if(t<7||t>=13.9){c.style.opacity=0;return}
+        if(t<3.6||t>=8.7){c.style.opacity=0;return}
         var a=ang+i*2*Math.PI/5,ox=R*Math.cos(a),oy=B*Math.sin(a),dep=(Math.sin(a)+1)/2,
             X=ox*cs-oy*sn,Y=ox*sn+oy*cs,sc=lerp(.2,.7+.5*dep,ck)*(1-.85*ek),o=dk*(1-Math.max(0,(ek-.75)/.25));
         if(ck<.5){c.style.background='#3b6bff';c.style.borderColor='#3b6bff';c.style.boxShadow='0 0 12px 3px rgba(59,107,255,.5)'}

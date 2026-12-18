@@ -10,3 +10,4 @@
 .mark.sm .sm-chip svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sm-cap{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font:700 1.15rem/1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.01em;color:#14193b;opacity:0;white-space:nowrap}
 .sm-wi{display:inline-block;white-space:nowrap}
+.mark.sm .sm-logo{position:relative;z-index:2}.sm-word{position:relative;z-index:1}
