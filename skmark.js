@@ -1,4 +1,4 @@
-/* Top skills animation (timeline driven, one loop = 17 seconds). The old one is kept in <template id="mark-5c">; live setting bars.mark = "5c" brings it back. */
+/* Top skills animation (timeline driven, one loop = 13 seconds). The old one is kept in <template id="mark-5c">; live setting bars.mark = "5c" brings it back. */
 (function(){
   var box=document.getElementById('skmark');if(!box)return;
   var tpl=document.getElementById('mark-5c');
@@ -13,45 +13,58 @@
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'};
   function still(){box.innerHTML='<div class="sm-row" style="top:50%">'+LOGO+'<span class="sm-word" style="width:auto">SkillsKnowledge</span></div>'}
   function build(){
-    box.innerHTML='<div class="sm-ring"></div>'+SK.map(function(s){return '<div class="sm-chip">'+svg(s[0])+'</div>'}).join('')+
-      '<div class="sm-row">'+LOGO+'<span class="sm-word">SkillsKnowledge</span></div>'+
-      '<div class="sm-one"><div class="sm-big"></div><h4></h4><p></p></div>'+
-      '<div class="sm-dots">'+SK.map(function(){return '<i></i>'}).join('')+'</div>';
+    box.innerHTML='<div class="sm-ring"></div>'+SK.map(function(s){return '<div class="sm-chip">'+svg(s[0])+'<span class="sm-lab">'+s[1]+'</span></div>'}).join('')+
+      '<div class="sm-row">'+LOGO+'<span class="sm-word">SkillsKnowledge</span></div><div class="sm-cap">my five skills</div>';
     run()
   }
-  var T=17,raf=0,vis=true,t0=0;
+  var T=13,raf=0,vis=true,t0=0;
   function ease(x){x=x<0?0:x>1?1:x;return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+  function lerp(a,b,k){return a+(b-a)*k}
   function run(){
-    var row=box.querySelector('.sm-row'),word=box.querySelector('.sm-word'),ring=box.querySelector('.sm-ring'),
-        chips=[].slice.call(box.querySelectorAll('.sm-chip')),one=box.querySelector('.sm-one'),big=one.querySelector('.sm-big'),h4=one.querySelector('h4'),pp=one.querySelector('p'),
-        dots=box.querySelector('.sm-dots'),dd=[].slice.call(dots.children),tw=0,shown=-1,mm=0;
+    var row=box.querySelector('.sm-row'),word=box.querySelector('.sm-word'),ring=box.querySelector('.sm-ring'),cap=box.querySelector('.sm-cap'),
+        chips=[].slice.call(box.querySelectorAll('.sm-chip')),tw=0,mm=0;
     function measure(){word.style.width='auto';tw=word.scrollWidth+10;word.style.width='0px'}
     measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
     function frame(now){
       if(!vis){raf=0;return}
-      var t=((now-t0)/1000)%T,rowS=1,rowY=0,rowO=1,wp=0,wo=1,rk=0,dk=0,ok=0,idx=-1,loc=0;
+      var t=((now-t0)/1000)%T,W=box.clientWidth||520,H=box.clientHeight||430;
       if(t<.3&&!mm){measure();mm=1}else if(t>.6)mm=0;
-      if(t<1.2){var p=ease(t/1.2);rowO=p;rowS=.6+.4*p}
-      if(t>=1.2&&t<3.9){wp=ease((t-1.2)/1.0);if(t>3.2){var q=ease((t-3.2)/.7);wp=1-q;wo=1-ease((t-3.2)/.5)}}
-      if(t>=3.6&&t<9.6){rk=t<4.6?ease((t-3.6)/1.0):t>8.6?1-ease((t-8.6)/1.0):1}
-      if(t>=9.6&&t<15.6){dk=t<10.1?ease((t-9.6)/.5):t>15.1?1-ease((t-15.1)/.5):1;idx=Math.min(4,Math.floor((t-9.6)/1.1));loc=(t-9.6)-idx*1.1;ok=Math.min(ease(loc/.3),1-ease((loc-.8)/.3));if(idx===4&&t>14.6)ok=Math.min(ok,1-ease((t-14.6)/.4))}
-      if(t>=15.6&&t<16.4){dk=1-ease((t-15.6)/.6)} 
-      if(t>=16.4){rowO=1-ease((t-16.4)/.6)}
-      var sc=rowS*(1-.22*rk)*(1-.46*dk);
+      /* 1 SK appears in the centre; 2 the full name writes out and SK slides to the left and stays there; 3 name and SK fade */
+      var rowS=1,rowO=1,wp=0,wo=1;
+      if(t<1){var p=ease(t/1);rowO=p;rowS=.35+.65*p}
+      if(t>=12.2)rowO=0;
+      if(t>=1&&t<3.4)wp=ease((t-1)/1);
+      if(t>=3.4){wp=1;wo=1-ease((t-3.4)/.6);rowO=1-ease((t-3.8)/.7)}
+      if(t>=4.5)rowO=0;
       row.style.opacity=rowO;word.style.width=(tw*wp)+'px';word.style.opacity=wo;
-      row.style.transform='translate(-50%,-50%) translateY('+(-92*dk)+'px) scale('+sc+')';
-      /* tilted ring */
-      var W=box.clientWidth||520,R=Math.min(W*.36,190)*rk,B=R*.4,rot=-16*Math.PI/180,cs=Math.cos(rot),sn=Math.sin(rot),ang=(t-3.6)*.95;
-      ring.style.width=(2*R)+'px';ring.style.height=(2*B)+'px';ring.style.opacity=rk*.9;
+      row.style.transform='translate(-50%,-50%) scale('+rowS+')';
+      /* 4 five dots come out of the name; 5 they turn into the five skills and circle on a tilted ring; 6 all five fold together and disappear */
+      var dk=ease((t-3.9)/.6),ck=ease((t-5.3)/.9),rk=ease((t-5.2)/1.2),ek=ease((t-10.8)/1.3),ang=(t-5.2)*.9;
+      var R=Math.min(W*.37,195)*rk*(1-ek),B=R*.42,rot=-16*Math.PI/180,cs=Math.cos(rot),sn=Math.sin(rot);
+      ring.style.width=(2*R)+'px';ring.style.height=(2*B)+'px';ring.style.opacity=Math.max(0,rk*.9*(1-ek*1.4));
+      cap.style.opacity=Math.min(ease((t-6)/.6),1-ease((t-10.4)/.5));cap.style.transform='translate(-50%,-50%) scale('+(.9+.1*ease((t-6)/.6))+')';
+      var span=Math.min(tw,W*.55);
       chips.forEach(function(c,i){
-        var a=ang+i*2*Math.PI/5,x=R*Math.cos(a),y=B*Math.sin(a),dep=(Math.sin(a)+1)/2,
-            X=x*cs-y*sn,Y=x*sn+y*cs,s=(.7+.5*dep)*(.4+.6*rk);
-        c.style.transform='translate('+X+'px,'+Y+'px) scale('+s+')';c.style.opacity=rk*(.45+.55*dep);c.style.zIndex=Math.round(dep*10)+1
+        var o=0,X,Y,sc,dep=.5;
+        if(t>=3.9&&t<12.3){
+          var a=ang+i*2*Math.PI/5,ox=R*Math.cos(a),oy=B*Math.sin(a),px,py;
+          dep=(Math.sin(a)+1)/2;
+          /* dot position: spread along where the name was, drifting a little */
+          var bx=(i-2)*span/4.2,dr=7*Math.sin(t*2.2+i*1.7);
+          px=bx+dr;py=dr*.7*Math.cos(t*1.9+i);
+          var ox2=ox*cs-oy*sn,oy2=ox*sn+oy*cs;
+          X=lerp(px,ox2,rk);Y=lerp(py,oy2,rk);
+          sc=lerp(.2,.7+.5*dep,ck);o=dk;
+          if(ek>0){sc*=(1-.8*ek);o*=1-Math.max(0,(ek-.7)/.3)}
+          if(ck<.5){c.style.background='#3b6bff';c.style.borderColor='#3b6bff';c.style.boxShadow='0 0 14px 4px rgba(59,107,255,.55)'}
+          else{c.style.background='#fff';c.style.borderColor='#4f6bff';c.style.boxShadow='0 8px 18px rgba(47,107,255,.18)'}
+          c.firstChild.style.opacity=ck<.5?0:(ck-.5)*2;
+          c.lastChild.style.opacity=ck>.8?((ck-.8)*5)*(.3+.7*dep)*(1-ek):0;
+          c.style.zIndex=Math.round(dep*10)+1;
+          c.style.opacity=o*(ck<.5?1:(.5+.5*dep));
+          c.style.transform='translate('+X+'px,'+Y+'px) scale('+sc+')'
+        }else{c.style.opacity=0}
       });
-      /* one skill at a time */
-      if(idx>=0&&idx!==shown){shown=idx;var s=SK[idx];big.innerHTML=svg(s[0]);h4.textContent=s[1];pp.textContent=s[2];dd.forEach(function(d,i){d.className=i===idx?'on':''})}
-      one.style.opacity=ok;one.style.transform='translate(-50%,-50%) translateY('+(8*(1-ok))+'px) scale('+(.7+.3*ok)+')';
-      dots.style.opacity=dk;
       raf=requestAnimationFrame(frame)
     }
     t0=performance.now();raf=requestAnimationFrame(frame)
