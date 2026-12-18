@@ -4,7 +4,7 @@
 :root{
   --btn:#2f6bff;--btn-hi:#1f57e6;--s-bg:#f5f7ff;--s-soft:#f1f4ff;--s-soft2:#f7f9ff;
   --bg-rgb:255,255,255!important;--tint:70,100,200!important;
-  --pg:#fff;--glass:rgba(255,255,255,.72);--glass-line:rgba(255,255,255,.95);--hd:rgba(255,255,255,.78);--blob-o:1;
+  --pg:#fff;--glass:rgba(255,255,255,.72);--glass-line:rgba(255,255,255,.95);--hd:rgba(255,255,255,.78);--blob-o:0;
   --blue-t:#1f57e6;--blue-bd:rgba(47,107,255,.35);--blue-bg:rgba(47,107,255,.08);--ghost:rgba(255,255,255,.6);
 }
 :root[data-theme=dark]{

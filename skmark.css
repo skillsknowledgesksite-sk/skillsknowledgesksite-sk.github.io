@@ -1,0 +1,17 @@
+/* Top skills animation: SK appears, slides left while the full name is typed out, the five skills circle it on a tilted ring, then each skill shows alone, then everything closes back into SK and it repeats. The old animation is kept as <template id="mark-5c"> in index.html. */
+.mark.sm{display:block;overflow:hidden}
+.mark.sm svg{position:static;width:auto;height:auto;overflow:visible}
+.sm *{box-sizing:border-box}
+.sm-row{position:absolute;left:50%;top:54%;display:flex;align-items:center;gap:.9rem;color:#14193b;will-change:transform,opacity;transform:translate(-50%,-50%)}
+.mark.sm .sm-row .sm-logo{height:64px;width:auto;flex:none;stroke-width:6.5}
+.sm-word{display:block;overflow:hidden;white-space:nowrap;font:700 1.85rem/1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.02em;width:0}
+.sm-ring{position:absolute;left:50%;top:54%;width:0;height:0;border:1.5px dashed rgba(47,107,255,.35);border-radius:50%;transform:translate(-50%,-50%) rotate(-16deg);opacity:0;will-change:width,height,opacity}
+.sm-chip{position:absolute;left:50%;top:54%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #4f6bff;color:#3b5bff;box-shadow:0 8px 18px rgba(47,107,255,.18);opacity:0;will-change:transform,opacity}
+.mark.sm .sm-chip svg,.mark.sm .sm-big svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sm-one{position:absolute;left:50%;top:56%;display:grid;justify-items:center;gap:.5rem;width:min(80%,320px);text-align:center;opacity:0;transform:translate(-50%,-50%);will-change:transform,opacity}
+.sm-big{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2.5px solid #4f6bff;color:#3b5bff;box-shadow:0 12px 28px rgba(47,107,255,.22)}
+.sm-one h4{margin:0;font:700 1.3rem/1.2 var(--f-display,"Plus Jakarta Sans",sans-serif);color:#14193b}
+.sm-one p{margin:0;font-size:.82rem;color:#667}
+.sm-dots{position:absolute;left:0;right:0;bottom:1.1rem;display:flex;justify-content:center;gap:.4rem;opacity:0}
+.sm-dots i{width:7px;height:7px;border-radius:50%;background:rgba(47,107,255,.25);transition:background .3s,transform .3s}
+.sm-dots i.on{background:#2f6bff;transform:scale(1.35)}
