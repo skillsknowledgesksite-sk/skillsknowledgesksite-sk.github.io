@@ -12,6 +12,15 @@
     });
     return;
   }
+  /* the cart: several projects bought together as one order */
+  if(UPQ.get('item')==='cart'&&!window.__ckCart){
+    var rdy2=window.SK_LIVE_READY;
+    (window.SKCART?SKCART.items():Promise.resolve([])).then(function(items){
+      if(!items.length){location.replace('cart.html');return}
+      window.__ckCart=items;start();
+    });
+    return;
+  }
   start();
   function start(){
   var C=window.SK_CFG||{},$=function(s){return document.querySelector(s)};
@@ -31,13 +40,15 @@
   ];
   var ACCOUNT={sadapay:'SadaPay: 03XX XXXXXXX (SkillsKnowledge)',jazzcash:'JazzCash: 03XX XXXXXXX (SkillsKnowledge)',easypaisa:'Easypaisa: 03XX XXXXXXX (SkillsKnowledge)',bank:'Bank: XXXX | IBAN PK00 XXXX 0000 0000 0000 0000'};
   if(window.__ckUp){ITEMS.upload={name:String(window.__ckUp.title||'Project').slice(0,60),plans:[{id:window.__ckUp.id,n:String(window.__ckUp.title||'Project').slice(0,60),p:Math.round(+window.__ckUp.price)}]}}
+  if(window.__ckCart){var CI=window.__ckCart,tt=CI.reduce(function(s,x){return s+Math.round(+x.price)},0);ITEMS.cart={name:'Cart ('+CI.length+' project'+(CI.length>1?'s':'')+')',plans:[{id:'cart',n:CI.map(function(x){return String(x.title||'Project').slice(0,30)}).join(', ').slice(0,120),p:tt}]}}
   var q=new URLSearchParams(location.search),key=ITEMS[q.get('item')]?q.get('item'):'video',it=ITEMS[key];
   var plan=it.plans[0],method=null;
   function pkr(n){return window.SKM?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   var P={bal:0,rate:28,use:0,disc:0};
   function calc(){var on=$('#pt-use')&&$('#pt-use').checked;var max=Math.floor(plan.p/P.rate);P.use=on?Math.min(P.bal,max):0;P.disc=Math.floor(P.use*P.rate)}
   function sum(){calc();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0));$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}
-  function plans(){$('#co-plans').innerHTML=it.plans.map(function(p){return '<label class="co-opt"><input type="radio" name="plan" value="'+p.id+'"'+(p===plan?' checked':'')+'><span><b>'+p.n+'</b><i>'+pkr(p.p)+'</i></span></label>'}).join('');
+  function plans(){if(window.__ckCart){$('#co-plans').className='co-items';$('#co-plans').innerHTML=window.__ckCart.map(function(s){return SKCART.itemHTML(s,false)}).join('');return}
+    $('#co-plans').innerHTML=it.plans.map(function(p){return '<label class="co-opt"><input type="radio" name="plan" value="'+p.id+'"'+(p===plan?' checked':'')+'><span><b>'+p.n+'</b><i>'+pkr(p.p)+'</i></span></label>'}).join('');
     [].forEach.call(document.querySelectorAll('input[name=plan]'),function(r){r.addEventListener('change',function(){plan=it.plans.filter(function(p){return p.id===r.value})[0];sum()})})}
   function list(){var pk=!window.SKM||SKM.pk();return METHODS.filter(function(m){return pk||m.id==='card'||m.id==='gpay'})}
   /* a tile shows the brand's logo picture. If the picture file is missing, the name is shown instead */
@@ -69,14 +80,16 @@
     if((method==='jazzcash'||method==='easypaisa'||method==='sadapay'||method==='bank')&&ref.trim().length<4){err('Enter the transaction ID or reference after you pay.');return}
     var go=$('#co-go');go.disabled=true;go.textContent='Placing order…';
     var body={p_item:it.name,p_plan:plan.n,p_amount:plan.p,p_name:n,p_email:em,p_phone:ph,p_note:note,p_method:method==='gpay'?'card':method,p_reference:ref.trim(),p_points:P.use};
-    var pay=function(res){var id=res&&typeof res==='object'?res.id:res;
+    var rpc='create_order';
+    if(window.__ckCart){rpc='create_cart_order';body={p_ids:window.__ckCart.map(function(x){return x.id}),p_name:n,p_email:em,p_phone:ph,p_note:note,p_method:method==='gpay'?'card':method,p_reference:ref.trim(),p_points:P.use}}
+    var pay=function(res){if(window.__ckCart&&window.SKCART)SKCART.clear();var id=res&&typeof res==='object'?res.id:res;
       if((method!=='card'&&method!=='gpay')||!id){done(res);return}
       go.textContent='Opening the secure payment page…';
       fetch(C.url.replace(/\/+$/,'')+'/functions/v1/sk-pay-create',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({order_id:id,currency:(!window.SKM||SKM.pk())?'PKR':'USD'})})
         .then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.url){location.href=j.url}else{res.noPay=true;done(res)}},function(){res.noPay=true;done(res)})};
-    var done=function(res){var id=res&&typeof res==='object'?res.id:res,dsc=res&&res.discount||0;$('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;$('#co-done-t').textContent='Order'+(id?' #'+id:'')+' for '+it.name+' ('+plan.n+', '+pkr(plan.p-dsc)+(dsc?' after '+pkr(dsc)+' points discount':'')+') is saved.'+(res&&res.noPay?' Online card payment is not available right now, so we will contact you with another way to pay. ':'')+' Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.'};
+    var done=function(res){if(window.__ckCart&&window.SKCART)SKCART.clear();var id=res&&typeof res==='object'?res.id:res,dsc=res&&res.discount||0;$('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;$('#co-done-t').textContent='Order'+(id?' #'+id:'')+' for '+it.name+' ('+plan.n+', '+pkr(plan.p-dsc)+(dsc?' after '+pkr(dsc)+' points discount':'')+') is saved.'+(res&&res.noPay?' Online card payment is not available right now, so we will contact you with another way to pay. ':'')+' Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.'};
     if(!(C.url&&C.anon)){done('');return}
-    fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/create_order',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
+    fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})
       .then(pay,function(x){go.disabled=false;go.textContent='Place order';(function(m){var b=/ORDERS_BLOCKED\|([^|]*)\|(.*)/.exec(m||'');err(b?'Orders are blocked on your account. '+(b[2]?b[2]+' ':'')+(b[1]?'Code: '+b[1]+'. ':'')+'You can send an appeal from the log in page.':'Could not place the order. '+(m||'')+' Please try again.')})(x&&x.message)});
   });
@@ -86,6 +99,7 @@
   function loadPts(){var t=token();if(!t||!(C.url&&C.anon))return;
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/points_status',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'})
       .then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||!s.balance)return;P.bal=s.balance;P.rate=s.usd_per_point*s.usd_to_pkr;$('#pt-bal').textContent=s.balance+' point'+(s.balance>1?'s':'')+' ('+pkr(Math.floor(s.balance*P.rate))+')';$('#co-pts').hidden=false;$('#pt-use').addEventListener('change',sum)}).catch(function(){})}
+  if(window.__ckCart){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   document.title='Checkout - '+it.name+' | SkillsKnowledge';plans();methods();sum();loadPts();
   }
 })();

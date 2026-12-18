@@ -208,6 +208,10 @@
   '.un-done{justify-items:center;text-align:center;padding:1.4rem 0}.un-tick{width:84px;height:84px}.un-tick circle{fill:none;stroke:#16a34a;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:untk .6s ease forwards}.un-tick path{fill:none;stroke:#16a34a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:untk .4s .5s ease forwards}@keyframes untk{to{stroke-dashoffset:0}}.un-done h2{color:#16a34a}'+
   '.acct-menu .pts-off{opacity:.5;cursor:not-allowed;display:flex;justify-content:space-between;align-items:center}.acct-menu .pts-off small{font-size:.72rem}.un-st{min-height:1.2em;font-size:.84rem;color:var(--muted)}.un-st.ok{color:#15803d}.un-st.bad{color:#dc2626}'+
   '.un-row{display:flex;gap:.6rem;align-items:center;justify-content:space-between}.un-link{background:none;border:0;color:var(--muted);cursor:pointer;font:600 .86rem var(--f-body);padding:0}';
+  css.textContent+='.acct-menu .acct-cart{display:flex;align-items:center;gap:.55rem}'+
+    '.acct-menu .acct-cart svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'+
+    '.acct-menu .acct-cart span{flex:1}'+
+    '.acct-menu .acct-cart small{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#0369a1;color:#fff;font:800 .68rem/18px var(--f-body);text-align:center}';
   document.head.appendChild(css);
 
   function avatar(u){return u&&u.photo?'<img src="'+esc(u.photo)+'" alt="">':'<span class="ini">'+esc((u&&u.name||'?').charAt(0).toUpperCase())+'</span>'}
@@ -482,11 +486,14 @@
     var TH=[['light','Light'],['dark','Dark'],['system','System']],CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     w.querySelector('.acct-menu').innerHTML='<div class="acct-main"><div class="acct-who"><span class="av">'+avInner(u)+'</span><div><b>'+esc(u.name)+'</b><span>'+(u.username?'@'+esc(u.username):esc(u.email))+'</span></div></div>'+
       '<a href="account" role="menuitem">Profile and settings</a><button type="button" class="acct-msg" id="acct-msg" role="menuitem"><span>Messages</span><small id="acct-msg-n"></small></button>'+ptsLink(u)+
+      '<a href="cart.html" class="acct-cart" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.3 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>Cart</span><small id="acct-cart-n"></small></a>'+
       '<button type="button" class="acct-go" id="acct-th-go" role="menuitem" aria-haspopup="true"><span>Themes</span><small id="acct-th-cur">'+esc(prefLabel())+'</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'+
       '<button type="button" id="acct-out" role="menuitem">Log out</button></div>'+
       '<div class="acct-subp" id="acct-th" hidden><div class="acct-subh"><button type="button" class="acct-back" id="acct-th-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b>Themes</b></div>'+
       '<div role="menu" aria-label="Theme">'+TH.map(function(o){return '<button type="button" class="acct-opt" role="menuitemradio" data-th="'+o[0]+'" aria-checked="'+(prefTheme()===o[0])+'"><span>'+o[1]+'</span>'+CHK+'</button>'}).join('')+'</div></div>';
     bell(w);
+    function cartN(){var n=0;try{n=(JSON.parse(localStorage.getItem('sk_cart')||'[]')||[]).length}catch(e){}var e=$('#acct-cart-n',w);if(e)e.textContent=n?n:''}
+    cartN();window.addEventListener('sk-cart',cartN);window.addEventListener('storage',cartN);
     $('#acct-msg',w).addEventListener('click',function(e){e.stopPropagation();w.classList.remove('open');var ab=$('.acct-btn',w);ab&&ab.setAttribute('aria-expanded','false');window.dispatchEvent(new Event('sk-open-messages'))});
     var btn=$('.acct-btn',w);
     btn.addEventListener('click',function(e){e.stopPropagation();var o=w.classList.toggle('open');btn.setAttribute('aria-expanded',o)});
