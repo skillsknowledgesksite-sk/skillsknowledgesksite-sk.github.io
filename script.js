@@ -128,7 +128,7 @@ function waveLayer(w,h,dpr,dark){
   var L=WV.L||(WV.L=document.createElement('canvas')),g=L.getContext('2d');L.width=Math.round(w*dpr);L.height=Math.round(h*dpr);
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   var ink=dark?'#ffffff':'#14193b',FF='700 100px "Plus Jakarta Sans",Poppins,"Segoe UI",system-ui,sans-serif';
-  g.font=FF;var tw1=g.measureText('SkillsKnowledge').width,LH=1.05,LW=LH*131.8/97,GAP=.45,tot=LW*100+GAP*100+tw1,fs=Math.min(w*.84/tot*100,h*.3);
+  g.font=FF;var tw1=g.measureText('SkillsKnowledge').width,LH=1.05,LW=LH*131.8/97,GAP=.45,tot=LW*100+GAP*100+tw1,fs=Math.min(w*.6/tot*100,h*.2);
   g.font=FF.replace('100px',fs+'px');
   var lw=LW*fs,lh=LH*fs,gap=GAP*fs,tw=g.measureText('SkillsKnowledge').width,x0=(w-(lw+gap+tw))/2,base=h*.5+fs*.36;
   g.save();g.translate(x0,base-fs*.72-lh*.1);g.scale(lw/131.8,lh/97);g.translate(-1.1,-1.5);
@@ -141,6 +141,20 @@ function waveLayer(w,h,dpr,dark){
 if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Plus Jakarta Sans"').then(function(){WV.font='ok'}).catch(function(){});
 function drawWave(ctx,w,h,t){
   var n=34,cy=h*.5,dpr=Math.min(window.devicePixelRatio||1,2),dark=document.documentElement.getAttribute('data-theme')==='dark';
+  /* 1 the printed name, bent by the same wave as the lines */
+  waveLayer(w,h,dpr,dark);
+  var L=WV.L,W=WV.W,g=W.getContext('2d'),st=2;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W.width,W.height);
+  for(var x2=0;x2<w;x2+=st){
+    var u2=(x2+st/2)/w,env2=Math.pow(Math.sin(Math.PI*u2),1.4),ph=u2*8+t*.9,dy=Math.sin(ph)*env2*h*.07,sl=Math.cos(ph)*env2,sy=1+sl*.22;
+    var sx=Math.round(x2*dpr),sw=Math.max(1,Math.round(st*dpr)),dh=L.height*sy;
+    g.drawImage(L,sx,0,sw,L.height,sx,(L.height/2-dh/2)+dy*dpr+sl*h*.035*dpr,sw,dh);
+    g.globalCompositeOperation='source-atop';
+    g.fillStyle=sl>0?'rgba(255,255,255,'+(sl*.25)+')':'rgba(0,0,0,'+(-sl*.2)+')';
+    g.fillRect(sx,0,sw,L.height);g.globalCompositeOperation='source-over';
+  }
+  ctx.drawImage(W,0,0,w,h);
+  /* 2 the lines run over the print, so it looks printed on the cloth and not standing on it */
   for(var i=0;i<n;i++){
     var k=i/(n-1)-.5,edge=Math.max(0,1-Math.abs(k)*1.7);
     ctx.beginPath();
@@ -153,19 +167,6 @@ function drawWave(ctx,w,h,t){
     ctx.strokeStyle='rgba('+(warm?'233,196,106':THEME.acc.join(','))+','+(.14+.55*edge)+')';
     ctx.lineWidth=warm?1.5:1;ctx.stroke();
   }
-  waveLayer(w,h,dpr,dark);
-  var L=WV.L,W=WV.W,g=W.getContext('2d'),st=3;
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W.width,W.height);
-  for(var x2=0;x2<w;x2+=st){
-    var u2=(x2+st/2)/w,env2=Math.pow(Math.sin(Math.PI*u2),1.4),ph=u2*8+t*.9,dy=Math.sin(ph)*env2*h*.07,sl=Math.cos(ph)*env2,sy=1+sl*.09;
-    var sx=Math.round(x2*dpr),sw=Math.max(1,Math.round(st*dpr)),dh=L.height*sy;
-    g.drawImage(L,sx,0,sw,L.height,sx,(L.height/2-dh/2)+dy*dpr,sw,dh);
-    /* light and shade follow the slope of the cloth */
-    g.globalCompositeOperation='source-atop';
-    g.fillStyle=sl>0?'rgba(255,255,255,'+(sl*.3)+')':'rgba(0,0,0,'+(-sl*.22)+')';
-    g.fillRect(sx,0,sw,L.height);g.globalCompositeOperation='source-over';
-  }
-  ctx.globalAlpha=.96;ctx.drawImage(W,0,0,w,h);ctx.globalAlpha=1;
 }
 var cvOrb=document.getElementById('cv-orb'),cvWave=document.getElementById('cv-wave');
 if(cvOrb)new Scene(cvOrb,dotsA);

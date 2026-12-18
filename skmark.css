@@ -2,11 +2,11 @@
 .mark.sm{display:block;overflow:hidden}
 .mark.sm svg{position:static;width:auto;height:auto;overflow:visible}
 .sm *{box-sizing:border-box}
-.sm-row{position:absolute;left:50%;top:54%;display:flex;align-items:center;gap:.9rem;color:#14193b;will-change:transform,opacity;transform:translate(-50%,-50%)}
-.mark.sm .sm-row .sm-logo{height:64px;width:auto;flex:none;stroke-width:6.5}
-.sm-word{display:block;overflow:hidden;white-space:nowrap;font:700 1.85rem/1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.02em;width:0}
+.sm-row{position:absolute;left:50%;top:54%;display:flex;align-items:center;gap:.7rem;color:#14193b;will-change:transform,opacity;transform:translate(-50%,-50%)}
+.mark.sm .sm-row .sm-logo{height:42px;width:auto;flex:none;stroke-width:6.5}
+.sm-word{display:block;overflow:hidden;padding-bottom:.12em;white-space:nowrap;font:700 1.3rem/1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.02em;width:0}
 .sm-ring{position:absolute;left:50%;top:54%;width:0;height:0;border:1.5px dashed rgba(47,107,255,.35);border-radius:50%;transform:translate(-50%,-50%) rotate(-16deg);opacity:0;will-change:width,height,opacity}
 .sm-chip{position:absolute;left:50%;top:54%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #4f6bff;color:#3b5bff;box-shadow:0 8px 18px rgba(47,107,255,.18);opacity:0;will-change:transform,opacity}
 .mark.sm .sm-chip svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sm-cap{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font:700 1.15rem/1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.01em;color:#14193b;opacity:0;white-space:nowrap}
-.sm-lab{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 .72rem var(--f-display,sans-serif);color:#14193b;opacity:0}
+.sm-wi{display:inline-block;white-space:nowrap}
