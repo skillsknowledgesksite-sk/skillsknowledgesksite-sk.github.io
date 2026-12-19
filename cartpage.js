@@ -17,4 +17,17 @@
   });
   window.addEventListener('sk-cart',paint);window.addEventListener('sk-rates',paint);
   paint();
+  var tf=document.getElementById('tk-f');
+  if(tf)tf.addEventListener('submit',function(e){
+    e.preventDefault();var k=document.getElementById('tk-k').value.trim(),r=document.getElementById('tk-r'),C=window.SK_CFG||{};
+    if(!/^\d{10}$/.test(k)){r.textContent='The Order Key has 10 digits.';return}
+    if(!(C.url&&C.anon)){r.textContent='Tracking is not available right now.';return}
+    r.textContent='Checking…';
+    fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/track_order',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+C.anon,'Content-Type':'application/json'},body:JSON.stringify({p_key:k})})
+      .then(function(x){return x.ok?x.json():null}).then(function(j){
+        if(!j){r.textContent='No order found with this key.';return}
+        var S={pending:'Waiting (payment is being checked)',paid:'Paid and in progress / completed',cancelled:'Cancelled'};
+        r.textContent=(j.plan||'Order')+': '+(S[j.status]||j.status)+' ('+pkr(j.amount)+')';
+      },function(){r.textContent='Could not check right now.'});
+  });
 })();

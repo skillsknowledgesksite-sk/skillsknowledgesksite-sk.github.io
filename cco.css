@@ -1,0 +1,48 @@
+/* Create Custom Order form view. Colours come from the page it opens on (set by cco.js). */
+body.cco-lock{overflow:hidden}
+.cco-pg{position:fixed;inset:0;z-index:3000;overflow:auto;background:var(--cc-bg,#fff);color:var(--cc-ink,#111);font-family:inherit;animation:ccoIn .35s ease both}
+@keyframes ccoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cco-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:1rem;padding:.8rem clamp(1rem,4vw,2rem);background:var(--cc-bg,#fff);border-bottom:1px solid var(--cc-line)}
+.cco-back{display:inline-flex;align-items:center;gap:.3rem;background:none;border:1px solid var(--cc-line);color:inherit;border-radius:99px;padding:.45rem .95rem .45rem .6rem;font:700 .86rem inherit;cursor:pointer}
+.cco-back svg{width:18px;height:18px}.cco-back:hover{background:var(--cc-card)}
+.cco-brand{flex:1;display:flex;justify-content:center}.cco-brand svg{height:30px;width:auto;color:inherit}.cco-sp{width:84px}
+.cco-main{max-width:760px;margin:0 auto;padding:2rem clamp(1rem,4vw,1.5rem) 4rem;display:grid;gap:1.1rem}
+.cco-kick{margin:0;font:800 .8rem inherit;letter-spacing:.16em;color:var(--cc-mut)}
+.cco-main h1{margin:0;font:800 clamp(1.8rem,5vw,2.7rem)/1.1 inherit}
+.cco-note{margin:0;color:var(--cc-mut);line-height:1.55}
+.cco-warn{margin:0;padding:.8rem 1rem;border-radius:14px;border:1px solid #f59e0b;background:rgba(245,158,11,.12)}.cco-warn a{color:inherit;font-weight:800;text-decoration:underline}
+.cco-box{display:grid;gap:.6rem;padding:1.1rem 1.2rem;border-radius:20px;background:var(--cc-card);border:1px solid var(--cc-line)}
+.cco-l{font-weight:800;font-size:.98rem}.cco-l small{font-weight:500;color:var(--cc-mut)}
+.cco-main input[type=text],.cco-main input:not([type]),.cco-main textarea{width:100%;box-sizing:border-box;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--cc-line);background:transparent;color:inherit;font:inherit}
+.cco-main textarea{resize:vertical;min-height:170px;line-height:1.5}
+.cco-main input:focus,.cco-main textarea:focus{outline:2px solid var(--cc-ink);outline-offset:1px}
+.cco-cnt{margin:0;font-size:.8rem;color:var(--cc-mut)}.cco-cnt.bad{color:#ef4444;font-weight:800}
+.cco-tabs{display:inline-flex;gap:.3rem;padding:.25rem;border-radius:99px;border:1px solid var(--cc-line);justify-self:start}
+.cco-tabs button{border:0;background:transparent;color:inherit;padding:.45rem 1.3rem;border-radius:99px;font:800 .88rem inherit;cursor:pointer}
+.cco-tabs button[aria-selected=true]{background:var(--cc-btn);color:var(--cc-btnt)}
+.cco-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.cco-cat{display:grid;gap:.3rem;justify-items:center;text-align:center;padding:1rem .6rem;border-radius:18px;border:1.5px solid var(--cc-line);background:transparent;color:inherit;cursor:pointer;font:inherit;transition:transform .2s,border-color .2s,background .2s}
+.cco-cat svg{width:34px;height:34px}.cco-cat b{font-size:.92rem}.cco-cat i{font-style:normal;font-size:.8rem;color:var(--cc-mut)}
+.cco-cat:hover{transform:translateY(-2px);border-color:var(--cc-ink)}
+.cco-cat.on{border-color:var(--cc-ink);background:var(--cc-card);box-shadow:0 0 0 2px var(--cc-ink) inset}
+.cco-drop{display:grid;justify-items:center;gap:.2rem;padding:1.4rem;border-radius:16px;border:2px dashed var(--cc-line);cursor:pointer;text-align:center}
+.cco-drop svg{width:30px;height:30px}.cco-drop span{color:var(--cc-mut);font-size:.84rem}.cco-drop:hover{border-color:var(--cc-ink)}
+.cco-files{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.cco-files li{display:grid;grid-template-columns:1fr auto auto;gap:.2rem .7rem;align-items:center;padding:.5rem .7rem;border-radius:12px;border:1px solid var(--cc-line)}
+.cco-files span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cco-files em{font-style:normal;font-size:.78rem;color:var(--cc-mut)}
+.cco-files button{border:0;background:none;color:inherit;font:400 1.3rem/1 inherit;cursor:pointer}
+.cco-bar{grid-column:1/-1;height:3px;border-radius:3px;background:var(--cc-line);overflow:hidden}.cco-bar i{display:block;height:100%;background:var(--cc-btn);width:0;transition:width .2s}
+.cco-meter{height:6px;border-radius:6px;background:var(--cc-line);overflow:hidden}.cco-meter i{display:block;height:100%;background:var(--cc-btn)}
+.cco-err{margin:0;color:#ef4444;font-weight:700}
+.cco-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.cco-price{font-size:1.1rem}.cco-price b{font-size:1.4rem}
+.cco-go{padding:.9rem 2rem;border:0;border-radius:99px;background:var(--cc-btn);color:var(--cc-btnt);font:800 1rem inherit;cursor:pointer;transition:transform .2s,filter .2s}
+.cco-go:hover{transform:translateY(-1px);filter:brightness(1.08)}.cco-go:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.cco-wait{padding:3rem;text-align:center}
+.btn .cco-arr{width:18px;height:18px;margin-left:.4rem;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.co-cco .ct-bd .cc-desc{white-space:pre-wrap;max-height:220px;overflow:auto;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}
+.co-key{display:block;margin:.5rem 0;padding:.7rem 1rem;border-radius:14px;border:1.5px dashed currentColor;font:800 1.5rem/1.2 ui-monospace,monospace;letter-spacing:.14em;text-align:center}
+.co-ccoic{display:grid;place-items:center;background:#111;color:#fff;font:800 .72rem inherit;letter-spacing:.06em}
+.ct-track{margin-top:2rem;padding:1.2rem;border-radius:20px;border:1px solid var(--line,rgba(127,127,127,.25));display:grid;gap:.6rem}
+.ct-track h2{margin:0;font-size:1.1rem}.ct-track .row{display:flex;gap:.5rem;flex-wrap:wrap}.ct-track input{flex:1;min-width:180px;padding:.7rem .9rem;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.35));background:transparent;color:inherit;font:inherit;letter-spacing:.1em}
+.ct-track p{margin:0}

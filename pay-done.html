@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="checkout.css?v=5">
 <link rel="stylesheet" href="theme2.css?v=13">
 <link rel="stylesheet" href="site.css?v=14">
+<link rel="stylesheet" href="cco.css?v=1">
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
@@ -62,5 +63,8 @@
 <script src="pay-done.js?v=1" defer></script>
 <script src="maint.js?v=1" defer></script>
 <script src="intro.js?v=12" defer></script>
+<script>
+(function(){try{var k=localStorage.getItem('sk_last_key');if(!/^\d{10}$/.test(k||''))return;var d=document.getElementById('pd'),b=d.querySelector('a.btn');var p=document.createElement('p');p.textContent='Your Order Key (keep it to track your order):';var e=document.createElement('b');e.className='co-key';e.textContent=k;b.before(p,e)}catch(x){}})();
+</script>
 </body>
 </html>
