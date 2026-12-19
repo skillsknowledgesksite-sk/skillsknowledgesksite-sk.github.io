@@ -97,8 +97,8 @@
     [].forEach.call(list,function(f){if(tot+f.size>MAXB){bad='The files together can be 120 MB at most. "'+f.name+'" was not added.';return}if(st.files.length>=30){bad='You can attach 30 files at most.';return}tot+=f.size;st.files.push({name:f.name,size:f.size,file:f,pct:0})});
     err(bad);files_();
   }
-  function upload(f,C){
-    return fetch(C.url.replace(/\/+$/,'')+'/functions/v1/sk-cco-upload',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({name:f.name,size:f.size})})
+  function upload(f,C,key,n,i){
+    return fetch(C.url.replace(/\/+$/,'')+'/functions/v1/sk-cco-upload',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({name:f.name,size:f.size,key:key||'',n:n||0,i:i||0})})
       .then(function(r){return r.ok?r.json():r.json().then(function(j){throw new Error(j&&j.error||'upload link failed')},function(){throw new Error('upload link failed')})})
       .then(function(j){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('PUT',j.put_url);x.upload.onprogress=function(e){if(e.lengthComputable){f.pct=Math.round(e.loaded/e.total*100);var b=ov&&ov.querySelectorAll('.cco-bar i')[st.files.indexOf(f)];if(b)b.style.width=f.pct+'%'}};
         x.onload=function(){x.status>=200&&x.status<300?res({name:f.name,size:f.size,url:j.url}):rej(new Error('upload failed ('+x.status+')'))};x.onerror=function(){rej(new Error('upload failed'))};x.send(f.file)})});
@@ -112,9 +112,12 @@
     var C=window.SK_CFG||{};if(st.files.length&&!(C.url&&C.anon)){err('File upload is not available right now.');return}
     var btn=ov.querySelector('.cco-go');st.busy=true;btn.disabled=true;btn.textContent='Uploading files…';
     var done=[],chain=Promise.resolve();
-    st.files.forEach(function(f){chain=chain.then(function(){return upload(f,C)}).then(function(r){done.push(r)})});
+    var okey='';
+    /* one folder per order, named order-<Order Key>-<number of files>: the key is reserved first */
+    if(st.files.length){chain=chain.then(function(){return fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/cco_reserve_key',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():''}).then(function(k){okey=/^\d{10}$/.test(k||'')?k:''},function(){okey=''})})}
+    st.files.forEach(function(f,ix){chain=chain.then(function(){return upload(f,C,okey,st.files.length,ix+1)}).then(function(r){done.push(r)})});
     chain.then(function(){
-      try{sessionStorage.setItem('sk_cco',JSON.stringify({skill:st.skill,platform:st.skill==='ads'?st.platform:'',cat:st.cat,title:t,desc:d,files:done}))}catch(e){throw new Error('Your browser blocked saving the order. Please allow site storage and try again.')}
+      try{sessionStorage.setItem('sk_cco',JSON.stringify({skill:st.skill,platform:st.skill==='ads'?st.platform:'',cat:st.cat,title:t,desc:d,files:done,key:okey}))}catch(e){throw new Error('Your browser blocked saving the order. Please allow site storage and try again.')}
       location.href='checkout.html?item=cco';
     }).catch(function(e){st.busy=false;btn.disabled=false;btn.textContent='Continue to checkout';err('Could not send your files: '+(e.message||'error')+'. Please try again.')});
   }
