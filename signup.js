@@ -55,7 +55,7 @@
   function build(){
     el=document.createElement('div');el.className='su';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','su-h');
     el.innerHTML='<div class="su-load" aria-hidden="true"><i id="su-bar"></i></div><div class="su-card">'+
-      '<div class="su-top"><span class="su-logo">'+LOGO+'</span></div><div class="su-chipw" id="su-chipw" hidden></div>'+
+      '<div class="su-top"><span class="su-logo"><img src="skaiya-logo.svg" alt=""><b>Skaiya</b></span></div><div class="su-chipw" id="su-chipw" hidden></div>'+
       
       '<form class="su-step" data-s="0" novalidate><h2 id="su-h">What is your name?</h2><p class="su-sub">Create your SkillsKnowledge account. It takes less than a minute.</p>'+
         '<div class="su-two">'+field('su-fn','First name','text','autocomplete="given-name" maxlength="40"')+field('su-ln','Last name','text','autocomplete="family-name" maxlength="40"')+'</div><p class="su-msg" id="su-m0" role="alert"></p>'+

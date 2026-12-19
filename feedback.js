@@ -18,7 +18,7 @@
       '<div class="fbx-tabs" role="tablist"><button type="button" role="tab" data-tab="write" class="on">Write</button><button type="button" role="tab" data-tab="mine">Your <span data-mlabel>comments</span><i data-mcount hidden></i></button></div>'+
       '<div class="fbx-body fbx-mine" data-mine hidden></div>'+
       '<div class="fbx-body" data-form>'+
-      '<label class="fbx-f fbx-email-row"><span>Your email</span><input id="fbx-email" type="email" autocomplete="email" placeholder="you@example.com"></label>'+
+      '<label class="fbx-f fbx-email-row"><span>Title</span><input id="fbx-email" type="text" maxlength="80" autocomplete="off" placeholder="A short title"></label>'+
       '<div class="fbx-f" data-rate><span>Rating <i>(required)</i></span><div class="fbx-stars" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button type="button" role="radio" aria-checked="false" aria-label="'+n+' star'+(n>1?'s':'')+'" data-s="'+n+'"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>'}).join('')+'</div></div>'+
       '<div class="fbx-f"><span data-lbl>Your comment</span>'+
       '<div class="fbx-tools"><select class="fbx-font" aria-label="Font style"><option value="">Font</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('')+'</select>'+
@@ -98,7 +98,9 @@
         if(text.length>LIM[mode]){msg.textContent='Your message is over '+LIM[mode]+' characters.';return}
         var b2=$('[data-send]',d);b2.disabled=true;msg.className='fbx-msg';msg.textContent='Saving…';
         rpc('my_feedback_edit',{p_id:EDIT.id,p_rating:mode==='comment'?rating:null,p_message:text,p_font:font||null}).then(function(){b2.disabled=false;msg.textContent='';tab('mine')},function(x){b2.disabled=false;msg.className='fbx-msg err';msg.textContent=x.message==='locked'?'This was already answered, so it cannot be edited now.':'Could not save. Please try again.'});return}
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){msg.textContent='Please enter a valid email address.';return}
+      var uem='';try{var uu=JSON.parse(localStorage.getItem('sk_user')||'null');uem=uu&&uu.email||''}catch(e){}
+      if(em.length<2){msg.textContent='Please write a short title.';return}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(uem)){msg.textContent='Login required. Please log in to send this.';return}
       if(mode==='comment'&&!rating){msg.textContent='Please choose a star rating.';return}
       if(text.length<5){msg.textContent='Please write at least a few words.';return}
       if(text.length>LIM[mode]){msg.textContent='Your message is over '+LIM[mode]+' characters.';return}
@@ -107,7 +109,7 @@
       Promise.resolve().then(function(){return window.skUser&&window.skUser.token?window.skUser.token():''}).catch(function(){return ''}).then(function(t){
         if(!t)throw new Error('login');var done=0;function prog(p){msg.textContent='Uploading file '+(done+1)+' of '+files.length+' ('+Math.round(p*100)+'%)'}
         return files.reduce(function(pr,f){return pr.then(function(list){return put(C,t,f,prog).then(function(r){done++;list.push(r);return list})})},Promise.resolve([])).then(function(list){msg.textContent='Sending…';return [t,list]})}).then(function(a){var t=a[0],list=a[1];
-        return fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/submit_feedback',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(t||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_kind:mode,p_rating:mode==='comment'?rating:null,p_email:em,p_message:text,p_font:font||null,p_files:list})})})
+        return fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/submit_feedback',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(t||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_kind:mode,p_rating:mode==='comment'?rating:null,p_email:uem,p_message:'Title: '+em+'\n\n'+text,p_font:font||null,p_files:list})})})
       .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})
       .then(function(){$('[data-form]',d).hidden=true;$('[data-done]',d).hidden=false;$('[data-dtext]',d).textContent=mode==='comment'?'Your comment was sent. We read every one.':'Your complaint was sent. We will look into it and reply by email.';btn.disabled=false},
         function(x){btn.disabled=false;msg.className='fbx-msg err';var w=/^wait:(\d+)/.exec(x.message||'');if(w){var sec=+w[1],h=Math.floor(sec/3600),mi=Math.ceil(sec%3600/60);if(mi===60){h++;mi=0}msg.textContent='You can send another '+mode+' in '+(h?h+' h ':'')+(mi||!h?mi+' min':'').trim()+'.';return}
@@ -125,7 +127,7 @@
     dlg._tab('write');$('[data-msg]',dlg).textContent='';
     var ed=dlg._ed;ed.innerHTML='';ed.style.fontFamily='';font='';$('.fbx-font',dlg).value='';
     dlg._paint();dlg._upd();
-    var em=$('#fbx-email',dlg);if(!em.value){try{var u=JSON.parse(localStorage.getItem('sk_user')||'null');if(u&&u.email)em.value=u.email}catch(e){}}
+    var em=$('#fbx-email',dlg);em.value='';
     if(HOME){var o=$('.fbx-orb',dlg);o.innerHTML=m==='comment'?'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>';
       dlg.classList.remove('fbx-in','fbx-out');void dlg.offsetWidth;dlg.classList.add('fbx-in')}
     dlg.showModal();if(!HOME)(em.value?ed:em).focus();else setTimeout(function(){(em.value?ed:em).focus({preventScroll:true})},1700);
