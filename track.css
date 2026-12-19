@@ -21,3 +21,4 @@
 .tr-steps i{flex:none;width:22px;height:22px;border-radius:50%;background:#16a34a;position:relative}
 .tr-steps i::after{content:"";position:absolute;left:7px;top:4px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tr-steps span{display:grid;gap:.1rem}
+.tr-hint{margin:0;padding:.55rem .7rem;border-radius:10px;background:rgba(245,158,11,.14);font-size:.84rem}.tr-hint a{font-weight:800;text-decoration:underline;color:inherit}

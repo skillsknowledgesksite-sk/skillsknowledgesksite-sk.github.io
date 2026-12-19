@@ -6,13 +6,14 @@
   function pkr(n){n=Math.round(+n||0);return window.SKM&&SKM.fmt?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   function token(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
   function email(){try{var u=JSON.parse(localStorage.getItem('sk_user')||'null');return u&&u.email||''}catch(e){return ''}}
+  function prov(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.provider||'password'}catch(e){return 'password'}}
   function base(){return C.url.replace(/\/+$/,'')}
   function fmt(d){try{return new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
   function rpc(fn,body,tok){return fetch(base()+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})}
   function card(o){
     var st=(o.steps||[]).map(function(s){return '<li><i></i><span><b>'+esc(s.label)+'</b><small>'+esc(fmt(s.at))+'</small></span></li>'}).join('');
     return '<article class="tr-card" data-id="'+o.id+'"><header><div><b>'+esc(o.plan)+'</b><small>'+esc(o.item)+' · #'+o.id+' · '+esc(fmt(o.created_at))+'</small></div><span class="tr-amt">'+esc(pkr(o.amount))+'</span></header>'+
-      (o.has_key?'<div class="tr-key"><span>Order Key</span><code data-k>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code><button type="button" class="tr-show" data-show="'+o.id+'">Show</button></div><form class="tr-pw" hidden><label>Type your account password to show the key<input type="password" autocomplete="current-password" required></label><div><button class="btn btn-solid btn-sm" type="submit">Show key</button> <button class="ct-clear" type="button" data-cancel>Cancel</button></div><p class="tr-msg" role="alert"></p></form>':'')+
+      (o.has_key?'<div class="tr-key"><span>Order Key</span><code data-k>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code><button type="button" class="tr-show" data-show="'+o.id+'">Show</button></div><form class="tr-pw" hidden>'+(prov()!=='password'?'<p class="tr-hint">You sign in with '+esc(prov())+'. Set a password first in <a href="account">Profile and settings</a>, then use it here.</p>':'')+'<label>Type your account password to show the key<input type="password" autocomplete="current-password" required></label><div><button class="btn btn-solid btn-sm" type="submit">Show key</button> <button class="ct-clear" type="button" data-cancel>Cancel</button></div><p class="tr-msg" role="alert"></p></form>':'')+
       (st?'<ol class="tr-steps">'+st+'</ol>':'<p class="tr-wait">We have your order. Each step will appear here as soon as it is done.</p>')+'</article>';
   }
   function load(){
