@@ -59,3 +59,5 @@ body.cco-lock{overflow:hidden}
 .co-sp{display:block;margin-top:2px;font-size:10px;font-weight:800;letter-spacing:.04em;color:#2b6cff}
 .co-sp{display:block;width:22px;height:22px;margin:3px auto 0;border-radius:5px;object-fit:cover}
 .sp-logo{display:block;width:64px;height:64px;margin:6px auto 10px;border-radius:14px}
+.sp-box{position:relative}.sp-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eef2f7;color:#334155;font-size:22px;line-height:1;cursor:pointer}.sp-x:hover{background:#dde4ee}
+.sp-box{position:relative}.sp-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eef2f7;color:#334155;font-size:22px;line-height:1;cursor:pointer}.sp-x:hover{background:#dde4ee}
