@@ -46,3 +46,13 @@ body.cco-lock{overflow:hidden}
 .ct-track{margin-top:2rem;padding:1.2rem;border-radius:20px;border:1px solid var(--line,rgba(127,127,127,.25));display:grid;gap:.6rem}
 .ct-track h2{margin:0;font-size:1.1rem}.ct-track .row{display:flex;gap:.5rem;flex-wrap:wrap}.ct-track input{flex:1;min-width:180px;padding:.7rem .9rem;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.35));background:transparent;color:inherit;font:inherit;letter-spacing:.1em}
 .ct-track p{margin:0}
+
+/* redirect notice before Safepay */
+.sp-ov{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;padding:1rem;background:rgba(15,23,42,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sp-box{width:min(420px,100%);padding:1.8rem 1.6rem;border-radius:24px;background:#fff;color:#0f172a;text-align:center;display:grid;gap:.7rem;justify-items:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.sp-lock{width:34px;height:34px;fill:none;stroke:#16a34a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-brand{font:800 1.6rem inherit;letter-spacing:-.02em;color:#0b3b8c}
+.sp-box h2{margin:0;font-size:1.2rem}.sp-box p{margin:0;color:#475569;font-size:.92rem;line-height:1.5}
+.sp-bar{width:100%;height:5px;border-radius:5px;background:#e2e8f0;overflow:hidden}.sp-bar i{display:block;height:100%;width:0;background:#0b3b8c;animation:spBar 3s linear forwards}
+@keyframes spBar{to{width:100%}}
+.sp-n{font-size:.84rem!important}

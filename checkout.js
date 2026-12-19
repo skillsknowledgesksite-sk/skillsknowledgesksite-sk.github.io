@@ -99,11 +99,18 @@
     var rpc='create_order';
     if(window.__ckCart){rpc='create_cart_order';body={p_ids:window.__ckCart.map(function(x){return x.id}),p_name:n,p_email:em,p_phone:ph,p_note:note,p_method:method==='gpay'?'card':method,p_reference:ref.trim(),p_points:P.use}}
     if(window.__ckCco){var cc=window.__ckCco;rpc='create_cco_order';body={p_skill:cc.skill,p_platform:cc.platform||'',p_cat:cc.cat,p_title:cc.title,p_desc:cc.desc,p_files:cc.files||[],p_name:n,p_email:em,p_phone:ph,p_method:method==='gpay'?'card':method,p_reference:ref.trim(),p_points:P.use}}
+    /* a short notice before the redirect, so people know the card page belongs to the payment company, not to this site */
+    var goPay=function(url){
+      var o=document.createElement('div');o.className='sp-ov';o.setAttribute('role','dialog');o.setAttribute('aria-live','polite');
+      o.innerHTML='<div class="sp-box"><svg class="sp-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div class="sp-brand">Safepay</div><h2>Taking you to Safepay</h2><p>You will pay on Safepay\u2019s own secure page. Your card details are typed there only. This website never sees or stores them.</p><div class="sp-bar"><i></i></div><p class="sp-n">Opening in <b id="sp-c">3</b> seconds…</p><button type="button" class="btn btn-solid btn-sm" id="sp-go">Go now</button></div>';
+      document.body.appendChild(o);var n=3,t=setInterval(function(){n--;var c=document.getElementById('sp-c');if(c)c.textContent=n;if(n<=0){clearInterval(t);location.href=url}},1000);
+      document.getElementById('sp-go').onclick=function(){clearInterval(t);location.href=url};
+    };
     var pay=function(res){if(window.__ckCco&&res&&res.key){try{localStorage.setItem('sk_last_key',res.key);sessionStorage.removeItem('sk_cco')}catch(e){}}if(window.__ckCart&&window.SKCART&&!window.__ckCco)window.__ckCart.forEach(function(x){SKCART.remove(x.id)});var id=res&&typeof res==='object'?res.id:res;
       if((method!=='card'&&method!=='gpay')||!id){done(res);return}
       go.textContent='Opening the secure payment page…';
       fetch(C.url.replace(/\/+$/,'')+'/functions/v1/sk-pay-create',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({order_id:id,currency:(!window.SKM||SKM.pk())?'PKR':'USD'})})
-        .then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.url){location.href=j.url}else{res.noPay=true;done(res)}},function(){res.noPay=true;done(res)})};
+        .then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.url){goPay(j.url)}else{res.noPay=true;done(res)}},function(){res.noPay=true;done(res)})};
     var done=function(res){if(window.__ckCart&&window.SKCART&&!window.__ckCco)window.__ckCart.forEach(function(x){SKCART.remove(x.id)});var id=res&&typeof res==='object'?res.id:res,dsc=res&&res.discount||0;$('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;$('#co-done-t').textContent='Order'+(id?' #'+id:'')+' for '+it.name+' ('+plan.n+', '+pkr(plan.p-dsc)+(dsc?' after '+pkr(dsc)+' points discount':'')+') is saved.'+(res&&res.noPay?' Online card payment is not available right now, so we will contact you with another way to pay. ':'')+' Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';if(res&&res.key){var kb=document.createElement('b');kb.className='co-key';kb.textContent=res.key;var kp=document.createElement('p');kp.textContent='Your Order Key (keep it to track your order):';$('#co-done-t').after(kp,kb)}};
     if(!(C.url&&C.anon)){done('');return}
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
