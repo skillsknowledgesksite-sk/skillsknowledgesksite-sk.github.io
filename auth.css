@@ -70,7 +70,7 @@
 .su-card{position:relative;width:min(94vw,760px);display:grid;gap:1.15rem;padding:clamp(2rem,4.5vw,3.2rem);border-radius:28px;background:var(--s-surface,#fff);color:var(--s-ink,#1c2542);box-shadow:0 20px 60px rgba(40,60,130,.14)}
 .su-top{display:flex;align-items:center;justify-content:flex-start}
 .su-logo{display:inline-flex;align-items:center;gap:.6rem;color:var(--s-ink,#1c2542)}
-.su-logo img{display:block;width:40px;height:auto}
+.su-logo img{display:block;width:46px;height:auto}
 .su-logo b{font:800 1.5rem/1 var(--f-display,inherit);letter-spacing:-.01em}
 .su-dots{display:flex;gap:6px;list-style:none;margin:0;padding:0}
 .su-dots li{flex:1;height:5px;border-radius:99px;background:var(--s-soft,#eef3fe);transition:background .25s}
