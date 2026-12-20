@@ -130,7 +130,7 @@
   '.ntf-msg{display:block;width:20px;height:20px;background:currentColor;-webkit-mask:url(msg-icon.png?v=1) center/contain no-repeat;mask:url(msg-icon.png?v=1) center/contain no-repeat}'+
   '.ntf-dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#0369a1;color:#fff;font:800 .68rem/18px var(--f-body);text-align:center;box-shadow:0 0 0 2px #fff}.ntf-dot[hidden]{display:none}'+
   '.ntf.nobtn{position:static}.ntf.nobtn .ntf-btn{display:none}.ntf.nobtn .ntf-panel{right:0}.acct.unr::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#0284c7;box-shadow:0 0 0 2px #fff;pointer-events:none}'+
-  '.acct-menu .acct-msg{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.acct-msg small{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#0369a1;color:#fff;font:800 .68rem/18px var(--f-body);text-align:center}.acct-msg small:empty{display:none}'+
+  '.acct-menu .acct-msg{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.acct-msg small{min-width:18px;font:800 .8rem/18px var(--f-body);text-align:center;background:var(--grad,linear-gradient(90deg,#ff4fa3,#9b5cff,#1fb6ff));-webkit-background-clip:text;background-clip:text;color:transparent}.acct-msg small:empty{display:none}'+
   '.ntf-dot.imp{background:#dc2626}'+
   '.ntf-pop{position:absolute;right:0;top:calc(100% + 10px);z-index:62;display:flex;align-items:center;gap:.5rem;width:max-content;max-width:min(310px,calc(100vw - 24px));padding:.55rem .65rem .55rem .9rem;border-radius:999px;background:#0f172a;color:#fff;box-shadow:0 12px 32px rgba(15,23,42,.28);font:700 .8rem var(--f-body);animation:ntfpop .25s ease both}'+
   '.ntf-pop.imp{background:#b91c1c;color:#fff}'+
@@ -211,7 +211,7 @@
   css.textContent+='.acct-menu .acct-cart{display:flex;align-items:center;gap:.55rem}'+
     '.acct-menu .acct-cart svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'+
     '.acct-menu .acct-cart span{flex:1}'+
-    '.acct-menu .acct-cart small{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#0369a1;color:#fff;font:800 .68rem/18px var(--f-body);text-align:center}';
+    '.acct-menu .acct-cart small{min-width:18px;font:800 .85rem/18px var(--f-body);text-align:center;background:none;color:inherit}.acct-menu .trk-n{min-width:18px;font:800 .8rem/18px var(--f-body);text-align:center;background:linear-gradient(90deg,#ff4fa3,#9b5cff,#1fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}.acct-menu small:empty{display:none}';
   document.head.appendChild(css);
 
   function avatar(u){return u&&u.photo?'<img src="'+esc(u.photo)+'" alt="">':'<span class="ini">'+esc((u&&u.name||'?').charAt(0).toUpperCase())+'</span>'}
@@ -325,6 +325,9 @@
         popGo.textContent='New '+norm+' message'+(norm>1?'s':'');
         popGo.dataset.tab='all';
       }
+      if(!pop.hidden&&pop.dataset.sig===sig)return;
+      /* the same bar must never play its entrance twice (it blinked again when the list was refreshed) */
+      pop.style.animation=(pop._last===sig)?'none':'';pop._last=sig;
       pop.dataset.sig=sig;
       pop.hidden=false;
     }
@@ -338,7 +341,7 @@
     function paint(){
       if(!data)return;
       recalc();
-      dot.hidden=!data.unread;dot.textContent=data.unread>9?'9+':data.unread;var mn=document.getElementById('acct-msg-n');if(mn)mn.textContent=data.unread?(data.unread>9?'9+':data.unread):'';if(typeof applyMsg==='function')applyMsg();
+      dot.hidden=!data.unread;dot.textContent=data.unread>9?'9+':data.unread;var tn=document.getElementById('acct-trk-n');if(tn){var tc=data.items.filter(function(x){return !x.read&&/track\.html/.test(x.link||'')}).length;tn.textContent=tc?(tc>9?'9+':tc):''}var mn=document.getElementById('acct-msg-n');if(mn)mn.textContent=data.unread?(data.unread>9?'9+':data.unread):'';if(typeof applyMsg==='function')applyMsg();
       dot.classList.toggle('imp',(data.unread_important||0)>0);
       all.disabled=!data.unread;clr.disabled=!data.items.length;if(!clr.dataset.arm)clr.textContent='Clear all';
       cfgBtn.classList.toggle('on',settingsOpen);
@@ -487,7 +490,7 @@
     w.querySelector('.acct-menu').innerHTML='<div class="acct-main"><div class="acct-who"><span class="av">'+avInner(u)+'</span><div><b>'+esc(u.name)+'</b><span>'+(u.username?'@'+esc(u.username):esc(u.email))+'</span></div></div>'+
       '<a href="account" role="menuitem">Profile and settings</a><button type="button" class="acct-msg" id="acct-msg" role="menuitem"><span>Messages</span><small id="acct-msg-n"></small></button>'+ptsLink(u)+
       '<a href="cart.html" class="acct-cart" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.3 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>Cart</span><small id="acct-cart-n"></small></a>'+
-      '<a href="track.html" class="acct-cart" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-5.6 7-12a7 7 0 0 0-14 0c0 6.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Track orders</span></a>'+
+      '<a href="track.html" class="acct-cart" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-5.6 7-12a7 7 0 0 0-14 0c0 6.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Track orders</span><small class="trk-n" id="acct-trk-n"></small></a>'+
       '<button type="button" class="acct-go" id="acct-th-go" role="menuitem" aria-haspopup="true"><span>Themes</span><small id="acct-th-cur">'+esc(prefLabel())+'</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'+
       '<button type="button" id="acct-out" role="menuitem">Log out</button></div>'+
       '<div class="acct-subp" id="acct-th" hidden><div class="acct-subh"><button type="button" class="acct-back" id="acct-th-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b>Themes</b></div>'+

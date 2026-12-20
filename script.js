@@ -75,7 +75,7 @@ if(mEl){
   setM('csat',0,'—');setM('orders',0,'—');
   var getStats=function(){var CF=window.SK_CFG;if(CF&&CF.url&&CF.anon)fetch(CF.url.replace(/\/+$/,'')+'/rest/v1/rpc/public_site_stats',{method:'POST',headers:{apikey:CF.anon,Authorization:'Bearer '+CF.anon,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j)return;
-    if(j.csat_n>0&&j.csat_avg!=null)setM('csat',j.csat_avg/5*100,(+j.csat_avg).toFixed(1)+'/5','CSAT = Customer Satisfaction Score. Average of '+j.csat_n+' real customer star rating'+(j.csat_n>1?'s':'')+'. Nobody can change it.');
+    if(j.csat_n>0&&j.csat_avg!=null)setM('csat',j.csat_avg/5*100,(+j.csat_avg).toFixed(1)+'/5 ('+j.csat_n+')','CSAT = Customer Satisfaction Score. Average of '+j.csat_n+' real customer rating'+(j.csat_n>1?'s':'')+' (orders, delivery and comments together). Nobody can change it.');
     if(j.orders_total>0)setM('orders',j.orders_done/j.orders_total*100,Math.round(j.orders_done/j.orders_total*100)+'%')
   }).catch(function(){})};
   if(document.readyState==='complete')getStats();else window.addEventListener('load',getStats);

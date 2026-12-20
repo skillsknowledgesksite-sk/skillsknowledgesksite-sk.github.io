@@ -19,7 +19,7 @@
       '<div class="fbx-body fbx-mine" data-mine hidden></div>'+
       '<div class="fbx-body" data-form>'+
       '<label class="fbx-f fbx-email-row"><span>Title</span><input id="fbx-email" type="text" maxlength="80" autocomplete="off" placeholder="A short title"></label>'+
-      '<div class="fbx-f" data-rate><span>Rating <i>(required)</i></span><div class="fbx-stars" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button type="button" role="radio" aria-checked="false" aria-label="'+n+' star'+(n>1?'s':'')+'" data-s="'+n+'"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>'}).join('')+'</div></div>'+
+      '<div class="fbx-f" data-rate><span>Rating <i>(required)</i></span><div class="fbx-stars" data-rt></div></div>'+
       '<div class="fbx-f"><span data-lbl>Your comment</span>'+
       '<div class="fbx-tools"><select class="fbx-font" aria-label="Font style"><option value="">Font</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('')+'</select>'+
       '<button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button><button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button><button type="button" data-cmd="underline" aria-label="Underline"><u>U</u></button>'+
@@ -46,8 +46,8 @@
       if(font){back();document.execCommand('styleWithCSS',false,true);document.execCommand('fontName',false,font)}
       ed.focus()});
     var ci=$('.fbx-col input',d),cs=$('.fbx-col',d);ci.addEventListener('input',function(){cs.style.setProperty('--cc',ci.value);back();document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,ci.value)});
-    [].forEach.call(d.querySelectorAll('.fbx-stars button'),function(b){b.addEventListener('click',function(){rating=+b.dataset.s;paint()})});
-    function paint(){[].forEach.call(d.querySelectorAll('.fbx-stars button'),function(b){var on=+b.dataset.s<=rating;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(+b.dataset.s===rating))})}
+    var rt=window.SKRATE?SKRATE.input($('[data-rt]',d),{value:rating,onchange:function(v){rating=v}}):null;
+    function paint(){if(rt)rt.set(rating)}
     var fi=$('[data-file]',d),fl=$('[data-flist]',d);
     function drawFiles(){fl.innerHTML=files.map(function(f,i){return '<li><span>'+f.name.replace(/[&<>"]/g,'')+'</span><em>'+size(f.size)+'</em><button type="button" data-rm="'+i+'" aria-label="Remove '+f.name.replace(/[&<>"]/g,'')+'">&times;</button></li>'}).join('')}
     fi.addEventListener('change',function(){var total=files.reduce(function(a,f){return a+f.size},0);msg.className='fbx-msg err';msg.textContent='';
@@ -70,7 +70,7 @@
     function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
     var ML=[],EDIT=null;
     function ago(t){var s=(Date.now()-new Date(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'}
-    function stars(n){var o='';for(var i=1;i<=5;i++)o+='<svg viewBox="0 0 24 24" class="'+(i<=n?'on':'')+'"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';return '<span class="fbx-st">'+o+'</span>'}
+    function stars(n){return window.SKRATE?'<span class="fbx-st">'+SKRATE.html(n,16)+'</span>':String(n)}
     function drawMine(){var box=$('[data-mine]',d),c=$('[data-mcount]',d);
       var unread=ML.filter(function(x){return x.reply&&!x.seen}).length;c.hidden=!ML.length;c.textContent=ML.length;
       if(!ML.length){box.innerHTML='<div class="fbx-empty"><p>You have not sent any '+mode+'s yet.</p><button class="btn btn-solid btn-sm" type="button" data-go="write">Write one</button></div>';return}
@@ -80,7 +80,7 @@
           (x.reply?'<div class="fbx-rep"><b>Reply from SK</b><p>'+esc(x.reply)+'</p></div>':'')+
           '<div class="fbx-it-a">'+(locked?'<span class="fbx-lock">Closed, it can only be deleted</span>':'<button type="button" class="btn btn-ghost btn-sm" data-edit="'+x.id+'">Edit</button>')+'<button type="button" class="btn btn-ghost btn-sm fbx-del" data-del="'+x.id+'">Delete</button></div></article>'}).join('')}
     function loadMine(){var box=$('[data-mine]',d);$('[data-mlabel]',d).textContent=mode==='comment'?'comments':'complaints';box.innerHTML='<p class="fbx-load">Loading…</p>';
-      rpc('my_feedback_list',{p_kind:mode}).then(function(r){ML=r||[];drawMine()},function(x){box.innerHTML='<p class="fbx-load">'+(x.message==='login'||/login|JWT|permission/i.test(x.message||'')?'Log in to see what you sent.':'Could not load. Please try again.')+'</p>'})}
+      rpc('my_feedback_list',{p_kind:mode}).then(function(r){ML=r||[];return rpc('my_feedback_x',{}).then(function(m){var by={};(m||[]).forEach(function(z){by[z.id]=z.rating_x});ML.forEach(function(x){if(by[x.id]!=null)x.rating=+by[x.id]})},function(){})}).then(function(){drawMine()},function(x){box.innerHTML='<p class="fbx-load">'+(x.message==='login'||/login|JWT|permission/i.test(x.message||'')?'Log in to see what you sent.':'Could not load. Please try again.')+'</p>'})}
     function setEdit(x){EDIT=x;var f=$('[data-form]',d);$('.fbx-email-row',d).hidden=!!x;$('.fbx-files-row',d).hidden=!!x;
       $('[data-send]',d).textContent=x?'Save changes':'Send';$('#fbx-t',d).textContent=x?(mode==='comment'?'Edit your comment':'Edit your complaint'):(mode==='comment'?'Comment':'Complaint');}
     d._setEdit=setEdit;
@@ -97,7 +97,7 @@
         if(text.length<5){msg.textContent='Please write at least a few words.';return}
         if(text.length>LIM[mode]){msg.textContent='Your message is over '+LIM[mode]+' characters.';return}
         var b2=$('[data-send]',d);b2.disabled=true;msg.className='fbx-msg';msg.textContent='Saving…';
-        rpc('my_feedback_edit',{p_id:EDIT.id,p_rating:mode==='comment'?rating:null,p_message:text,p_font:font||null}).then(function(){b2.disabled=false;msg.textContent='';tab('mine')},function(x){b2.disabled=false;msg.className='fbx-msg err';msg.textContent=x.message==='locked'?'This was already answered, so it cannot be edited now.':'Could not save. Please try again.'});return}
+        rpc('my_feedback_edit',{p_id:EDIT.id,p_rating:mode==='comment'?Math.max(1,Math.round(rating)):null,p_message:text,p_font:font||null}).then(function(){return mode==='comment'?rpc('set_feedback_rating',{p_id:EDIT.id,p_rating:rating}).catch(function(){}):null}).then(function(){b2.disabled=false;msg.textContent='';tab('mine')},function(x){b2.disabled=false;msg.className='fbx-msg err';msg.textContent=x.message==='locked'?'This was already answered, so it cannot be edited now.':'Could not save. Please try again.'});return}
       var uem='';try{var uu=JSON.parse(localStorage.getItem('sk_user')||'null');uem=uu&&uu.email||''}catch(e){}
       if(em.length<2){msg.textContent='Please write a short title.';return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(uem)){msg.textContent='Login required. Please log in to send this.';return}

@@ -61,3 +61,8 @@ body.cco-lock{overflow:hidden}
 .sp-logo{display:block;width:64px;height:64px;margin:6px auto 10px;border-radius:14px}
 .sp-box{position:relative}.sp-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eef2f7;color:#334155;font-size:22px;line-height:1;cursor:pointer}.sp-x:hover{background:#dde4ee}
 .sp-box{position:relative}.sp-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eef2f7;color:#334155;font-size:22px;line-height:1;cursor:pointer}.sp-x:hover{background:#dde4ee}
+.cco-main{max-width:1100px}
+.cco-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.1rem;align-items:start}
+.cco-c1,.cco-c2{display:grid;gap:1.1rem}
+@media(max-width:860px){.cco-cols{grid-template-columns:1fr}}
+.cco-price small{display:block;font-size:.74rem;opacity:.65;font-weight:500}

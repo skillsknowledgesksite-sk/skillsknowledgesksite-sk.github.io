@@ -23,6 +23,7 @@
     if(/search/.test(s))return'search';if(/ad|creative|campaign/.test(s))return'ad';return'other'}
   function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(I[k]||I.other)+'</svg>'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function rng(c){return (+c.pmin>0&&+c.pmin<+c.p)?pkr(c.pmin)+' - '+pkr(c.p):pkr(c.p)}
   function pkr(n){n=Math.round(+n||0);return window.SKM&&SKM.fmt?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   function mb(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
   function token(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
@@ -71,19 +72,23 @@
     var li=!!token();
     ov.innerHTML=top()+'<main class="cco-main"><p class="cco-kick">CCO</p><h1>'+esc(S.t)+'</h1>'+(NOTE[st.skill]?'<p class="cco-note">'+esc(NOTE[st.skill])+'</p>':'')+
       (li?'':'<p class="cco-warn">You need to <a href="login.html">log in</a> before you can send a custom order, so your Order Key stays with your account.</p>')+
-      '<section class="cco-box"><label class="cco-l" for="cco-title">1. Title of your order</label><input id="cco-title" maxlength="120" autocomplete="off" placeholder="For example: Logo for my bakery"></section>'+
-      (st.skill==='ads'?'<section class="cco-box"><span class="cco-l">2. Platform</span><div class="cco-tabs" role="tablist"><button type="button" role="tab" data-a="plat" data-v="google" aria-selected="'+(st.platform==='google')+'">Google</button><button type="button" role="tab" data-a="plat" data-v="meta" aria-selected="'+(st.platform==='meta')+'">Meta</button></div></section>':'')+
-      '<section class="cco-box"><span class="cco-l">'+(st.skill==='ads'?'3':'2')+'. What do you need?</span><div class="cco-cats" id="cco-cats"></div></section>'+
-      '<section class="cco-box"><label class="cco-l" for="cco-desc">'+(st.skill==='ads'?'4':'3')+'. Describe it in detail</label><textarea id="cco-desc" rows="9" placeholder="Tell me everything: what it is for, style, colours, sizes, deadline, links, examples you like…"></textarea><p class="cco-cnt" id="cco-cnt">0 / '+MAXW+' words</p></section>'+
-      '<section class="cco-box"><span class="cco-l">'+(st.skill==='ads'?'5':'4')+'. Attachments <small>(any file type, up to 120 MB in total)</small></span><label class="cco-drop" id="cco-drop"><input type="file" id="cco-file" multiple hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Choose files</b><span>or drop them here</span></label><ul class="cco-files" id="cco-files"></ul><div class="cco-meter" id="cco-meter" hidden><i></i></div><p class="cco-cnt" id="cco-size"></p></section>'+
+      '<div class="cco-cols"><div class="cco-c1">'+
+      (st.skill==='ads'?'<section class="cco-box"><span class="cco-l">1. Platform</span><div class="cco-tabs" role="tablist"><button type="button" role="tab" data-a="plat" data-v="google" aria-selected="'+(st.platform==='google')+'">Google</button><button type="button" role="tab" data-a="plat" data-v="meta" aria-selected="'+(st.platform==='meta')+'">Meta</button></div></section>':'')+
+      '<section class="cco-box"><span class="cco-l">'+(st.skill==='ads'?'2':'1')+'. What do you need? <small>(required)</small></span><div class="cco-cats" id="cco-cats"></div></section>'+
+      '<section class="cco-box"><span class="cco-l">'+(st.skill==='ads'?'3':'2')+'. Attachments <small>(optional, any file type, up to 120 MB in total)</small></span><label class="cco-drop" id="cco-drop"><input type="file" id="cco-file" multiple hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Choose files</b><span>or drop them here</span></label><ul class="cco-files" id="cco-files"></ul><div class="cco-meter" id="cco-meter" hidden><i></i></div><p class="cco-cnt" id="cco-size"></p></section>'+
+      '</div><div class="cco-c2">'+
+      '<section class="cco-box"><label class="cco-l" for="cco-title">Title of your order <small>(required)</small></label><input id="cco-title" maxlength="120" autocomplete="off" placeholder="For example: Logo for my bakery"></section>'+
+      '<section class="cco-box"><label class="cco-l" for="cco-short">Short detail <small>(required)</small></label><input id="cco-short" maxlength="200" autocomplete="off" placeholder="One line: what is it and who is it for?"></section>'+
+      '<section class="cco-box"><label class="cco-l" for="cco-desc">Big detail <small>(required)</small></label><textarea id="cco-desc" rows="12" placeholder="Tell me everything: what it is for, style, colours, sizes, deadline, links, examples you like…"></textarea><p class="cco-cnt" id="cco-cnt">0 / '+MAXW+' words</p></section>'+
+      '</div></div>'+
       '<p class="cco-err" id="cco-err" role="alert" hidden></p>'+
       '<div class="cco-foot"><div class="cco-price" id="cco-price"></div><button type="button" class="cco-go" data-a="go"'+(li?'':' disabled')+'>Continue to checkout</button></div></main>';
     cats_();files_();
   }
   function cats_(){
     var box=ov.querySelector('#cco-cats'),L=cats();
-    box.innerHTML=L.length?L.map(function(c){return '<button type="button" class="cco-cat'+(st.cat===c.id?' on':'')+'" data-a="cat" data-v="'+esc(c.id)+'" aria-pressed="'+(st.cat===c.id)+'">'+svg(icoFor(c))+'<b>'+esc(c.n)+'</b><i>'+esc(pkr(c.p))+'</i></button>'}).join(''):'<p class="cco-note">No options are available here yet.</p>';
-    var cc=L.filter(function(c){return c.id===st.cat})[0];ov.querySelector('#cco-price').innerHTML=cc?'Price <b>'+esc(pkr(cc.p))+'</b>':'';
+    box.innerHTML=L.length?L.map(function(c){return '<button type="button" class="cco-cat'+(st.cat===c.id?' on':'')+'" data-a="cat" data-v="'+esc(c.id)+'" aria-pressed="'+(st.cat===c.id)+'">'+svg(icoFor(c))+'<b>'+esc(c.n)+'</b><i>'+esc(rng(c))+'</i></button>'}).join(''):'<p class="cco-note">No options are available here yet.</p>';
+    var cc=L.filter(function(c){return c.id===st.cat})[0];ov.querySelector('#cco-price').innerHTML=cc?'Price range <b>'+esc(rng(cc))+'</b><small>You pay after I read your details; the price stays inside this range.</small>':'';
   }
   function files_(){
     var tot=st.files.reduce(function(a,f){return a+f.size},0);
@@ -107,7 +112,9 @@
     err('');var t=ov.querySelector('#cco-title').value.trim(),d=ov.querySelector('#cco-desc').value;
     if(!t){err('Please write a title.');return}
     if(!st.cat){err('Please choose what you need.');return}
-    if(!d.trim()){err('Please describe your order.');return}
+    var sh=ov.querySelector('#cco-short').value.trim();if(!sh){err('Please write the short detail.');return}
+    if(!d.trim()){err('Please write the big detail.');return}
+    d=sh+'\n\n'+d;
     if(words(d)>MAXW){err('The description is longer than 5000 words.');return}
     var C=window.SK_CFG||{};if(st.files.length&&!(C.url&&C.anon)){err('File upload is not available right now.');return}
     var btn=ov.querySelector('.cco-go');st.busy=true;btn.disabled=true;btn.textContent='Uploading files…';

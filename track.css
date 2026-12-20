@@ -22,3 +22,18 @@
 .tr-steps i::after{content:"";position:absolute;left:7px;top:4px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tr-steps span{display:grid;gap:.1rem}
 .tr-hint{margin:0;padding:.55rem .7rem;border-radius:10px;background:rgba(245,158,11,.14);font-size:.84rem}.tr-hint a{font-weight:800;text-decoration:underline;color:inherit}
+/* cancel and rating */
+.tr-act{display:flex;align-items:center;gap:.6rem}
+.tr-cx{border:1px solid var(--line,rgba(127,127,127,.4));background:transparent;color:inherit;border-radius:99px;padding:.4rem 1.1rem;font:700 .84rem inherit;cursor:pointer}
+.tr-cx:hover{background:rgba(127,127,127,.12)}
+.tr-cx.off{opacity:.45;cursor:not-allowed}.tr-cx.off:hover{background:transparent}
+.tr-i{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font:italic 800 .78rem serif;opacity:.6;cursor:help}
+.tr-i:hover,.tr-i:focus-visible{opacity:1}
+.tr-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:.5rem .7rem;border-radius:10px;background:#15151a;color:#fff;font:500 .8rem/1.4 system-ui,sans-serif;font-style:normal;opacity:0;pointer-events:none;transition:opacity .15s}
+.tr-i:hover .tr-tip,.tr-i:focus-visible .tr-tip{opacity:1}
+.tr-cxf{display:grid;gap:.6rem;padding:.8rem;border-radius:14px;border:1px dashed var(--line,rgba(127,127,127,.4))}.tr-cxf[hidden]{display:none}
+.tr-cxf label,.tr-rate p{display:grid;gap:.3rem;font-size:.86rem;margin:0}
+.tr-cxf select,.tr-cxf input,.tr-rate textarea{padding:.6rem .75rem;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.4));background:transparent;color:inherit;font:inherit}
+.tr-rate{display:grid;gap:.6rem;padding:1rem;border-radius:16px;background:rgba(127,127,127,.1)}
+.tr-rate b{font-size:1rem}.tr-rate textarea{resize:vertical;width:100%;box-sizing:border-box}
+.tr-rated{display:flex;align-items:center;gap:.7rem;font-size:.9rem}.tr-rated span{opacity:.65}
