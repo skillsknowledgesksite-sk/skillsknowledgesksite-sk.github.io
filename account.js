@@ -484,6 +484,9 @@
   function header(u){
     var b=$('#login-btn');if(!b||!has)return;
     var w=$('.acct');if(!w){w=document.createElement('div');w.className='acct';b.parentNode.insertBefore(w,b);b.style.display='none'}
+    var hsig=[u.name,u.username,u.email,u.avatar||u.avatar_url||'',avInner(u),prefLabel()].join('|');
+    if(w.dataset.hsig===hsig&&w.querySelector('.ntf'))return;
+    w.dataset.hsig=hsig;
     w.innerHTML='<button class="acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account">'+avatar(u)+'</button>'+
       '<div class="acct-menu" role="menu"></div>';
     var TH=[['light','Light'],['dark','Dark'],['system','System']],CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

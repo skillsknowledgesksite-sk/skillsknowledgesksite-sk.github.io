@@ -107,7 +107,7 @@ dialog.fbx{scrollbar-width:none;-ms-overflow-style:none}dialog.fbx::-webkit-scro
 .fbx-f{display:grid;gap:.4rem;font:700 .8rem var(--f-body);color:var(--muted)}.fbx-f[hidden]{display:none}.fbx-f i{font-style:normal;font-weight:500;opacity:.8}
 .fbx-f input{width:100%;padding:.65rem .85rem;border-radius:14px;border:0;background:rgba(79,110,247,.09);color:var(--fg);font:500 .95rem var(--f-body);outline:none}
 .fbx-f input:focus{background:rgba(79,110,247,.16)}
-.fbx-stars{display:flex;justify-content:center;gap:.2rem}.fbx-stars button{border:0;background:none;padding:.15rem;cursor:pointer;color:#c3c6cf}.fbx-stars button svg{width:30px;height:30px;fill:currentColor;display:block}.fbx-stars button.on{color:#2b2e38}
+.fbx-stars{display:flex;justify-content:center;gap:.2rem;--rt-on:#2b2e38;--rt-off:#c3c6cf;--rt-eo:1;--rt-oo:1}.fbx-st{--rt-on:#2b2e38;--rt-off:#c3c6cf;--rt-eo:1;--rt-oo:1}.fbx-stars .rt-v{color:#2b2e38}.fbx-stars button{border:0;background:none;padding:.15rem;cursor:pointer;color:#c3c6cf}.fbx-stars button svg{width:30px;height:30px;fill:currentColor;display:block}.fbx-stars button.on{color:#2b2e38}
 .fbx-stars button:focus-visible{outline:2px solid rgb(79,110,247);border-radius:6px}
 .fbx-tools{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}
 .fbx-tools button,.fbx-col{width:34px;height:34px;border:0;border-radius:12px;background:rgba(79,110,247,.09);color:var(--fg);font:600 1rem var(--f-body);display:grid;place-items:center;cursor:pointer;position:relative}

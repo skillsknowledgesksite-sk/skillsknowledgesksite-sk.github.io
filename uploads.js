@@ -112,6 +112,7 @@
     box.style.setProperty('--row',cfgG.rowH+'px');box.style.setProperty('--gap',cfgG.gap+'px');
     box.innerHTML=slots.map(card).join('');
     if(pk!=='home'){var sec=box.closest('section')||document;[].forEach.call(sec.querySelectorAll('.tabs,.note'),function(n){n.style.display='none'})}
+    if(box._upL)return;box._upL=1;
     box.addEventListener('click',function(e){
       var cb=e.target.closest('[data-cart]');if(cb){e.preventDefault();e.stopPropagation();SKCART.toggle(cb.getAttribute('data-cart'));return}
       var b=e.target.closest('[data-view]');if(b){e.preventDefault();return open(b.getAttribute('data-view'))}
@@ -124,6 +125,11 @@
     if(!pageKey())return;
     var p=window.SK_LIVE_READY;
     if(p&&p.then)p.then(function(d){try{render(d&&d.uploads)}catch(e){}},function(){});
+  }
+  /* inside the admin live preview: show the draft that the admin sends, nothing is saved here */
+  if(window.parent!==window&&/[?&]up-preview=1/.test(location.search)){
+    window.addEventListener('message',function(e){var m=e.data;if(m&&m.t==='sk-up-draft'&&m.d&&m.d.slots){try{render(m.d);var b=document.getElementById(PAGES[pageKey()]);if(b&&!b._sc){b._sc=1;b.scrollIntoView({block:'center'})}}catch(x){}}});
+    try{window.parent.postMessage({t:'sk-up-ready'},'*')}catch(x){}
   }
   window.addEventListener('sk-cart',function(){try{syncCart()}catch(e){}});
   window.addEventListener('storage',function(){try{syncCart()}catch(e){}});
