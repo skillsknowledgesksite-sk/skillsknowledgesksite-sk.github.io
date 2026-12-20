@@ -21,7 +21,6 @@
   /* Netflix timing: a short pause, then a slow smooth grow; details fade in after the card has grown */
   .up-card.pop:hover,.up-card.pop:focus-within{transform:scale(var(--sc));z-index:20;transition-delay:.3s}
   .up-card.pop:hover .up-info,.up-card.pop:focus-within .up-info{transition-delay:.62s}
-  .up-classic.pop:hover .up-act,.up-classic.pop:focus-within .up-act{transition-delay:.62s}
   .up-card.pop:hover .up-media,.up-card.pop:focus-within .up-media{border-radius:16px 16px 0 0;box-shadow:0 18px 40px rgba(0,0,0,.3)}
   .up-card.pop:hover .up-info,.up-card.pop:focus-within .up-info{opacity:1;transform:none;pointer-events:auto}
   .up-card.pop:hover .up-cap{opacity:0}
@@ -62,14 +61,16 @@ body.up-lock{overflow:hidden}
 .up-classic .thumb>span{position:relative;z-index:1}
 .up-classic .proj-body p{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
 .up-classic .proj-body{flex:none;padding:1rem 1.2rem 1.1rem}
-.up-act{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:.45rem;opacity:1;transition:opacity .35s ease,transform .5s cubic-bezier(.22,.8,.2,1)}
 @media (hover:hover) and (pointer:fine){
-  .up-classic.pop .up-act{opacity:0;transform:translateY(8px)}
-  .up-classic.pop:hover .up-act,.up-classic.pop:focus-within .up-act{opacity:1;transform:none}
   .up-classic.pop:hover,.up-classic.pop:focus-within{box-shadow:0 22px 44px rgba(0,0,0,.28)}
   .up-classic.pop:hover .thumb{filter:brightness(1.06)}
 }
-.up-classic .up-b.view{background:rgba(255,255,255,.92);color:#14193b}
+.up-classic .proj-body{flex-direction:row;align-items:center;gap:1rem}
+.up-pt{flex:1;min-width:0;display:flex;flex-direction:column}
+.up-pt p{flex:none}
+.up-side{flex:none;display:flex;flex-direction:column;gap:.5rem}
+.up-classic .up-side .up-b{padding:.85rem 1.5rem;font-size:1rem;min-width:8.5rem;white-space:nowrap}
+@media (max-width:520px){.up-classic .proj-body{flex-direction:column;align-items:stretch}.up-side{flex-direction:row}.up-classic .up-side .up-b{flex:1;min-width:0;padding:.8rem .6rem}}
 .up-classic.still:hover{transform:none}
 
 .up-dot{display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;vertical-align:baseline;background:#9aa0aa;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
@@ -78,3 +79,13 @@ body.up-lock{overflow:hidden}
 .up-bd .up-sec{display:grid;gap:.6rem;align-content:start;padding:1rem 1.2rem;border:1px solid #111;border-radius:18px}
 .up-bd .up-h{display:flex;align-items:center;gap:.5rem;margin:0;font-family:var(--f-display,inherit);letter-spacing:-.01em;line-height:1.2}.up-bd .up-ic{flex:none;width:1.05em;height:1.05em}
 h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-size:1.15rem}h4.up-h.up-h{font-size:1rem}h5.up-h.up-h,h6.up-h.up-h{font-size:.88rem;text-transform:uppercase;letter-spacing:.06em}
+/* tag colour: border = x, fill = soft x, text = x */
+.up-card ul.chips li,.up-ov ul.chips li,.up-classic .meta ul.chips li{color:var(--tc,#111)!important;border:1px solid var(--tc,#111)!important;background:color-mix(in srgb,var(--tc,transparent) 14%,transparent)!important}
+/* full preview: black text, dim borders, no scroll bars, two layouts */
+.up-ov,.up-dt,.up-bd{scrollbar-width:none;-ms-overflow-style:none}
+.up-ov::-webkit-scrollbar,.up-dt::-webkit-scrollbar,.up-bd::-webkit-scrollbar{display:none}
+.up-ov .up-bd,.up-ov .up-bd p,.up-ov .up-bd h1,.up-ov .up-bd h2,.up-ov .up-bd h3,.up-ov .up-bd h4,.up-ov .up-bd h5,.up-ov .up-bd h6,.up-ov .up-bd .up-h,.up-ov .up-bd .ad-muted,.up-ov .up-bd .up-price{color:#000}
+.up-bd .up-sec{border-color:rgba(0,0,0,.16)}
+.up-dt.stack{grid-template-columns:1fr;height:auto;max-height:92vh;overflow-y:auto}
+.up-dt.stack .up-pv{height:auto;aspect-ratio:var(--ratio,16/10);max-height:52vh}
+.up-dt.stack .up-bd{border-left:0;overflow:visible;padding:1.4rem 1.6rem 1.8rem}

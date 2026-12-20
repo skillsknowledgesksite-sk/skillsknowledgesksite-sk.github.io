@@ -19,6 +19,7 @@
     var el=box.firstChild,lab=box.lastChild,fills=el.querySelectorAll('b');
     function draw(v){for(var i=0;i<5;i++)fills[i].style.width=Math.round(Math.max(0,Math.min(1,v-i))*100)+'%';el.setAttribute('aria-valuenow',val||0);lab.textContent=(hover||val)?fmt(hover||val):''}
     function paint(){draw(hover||val)}
+    function pick(e){var r=el.getBoundingClientRect(),x=Math.max(0,Math.min(r.width-.01,e.clientX-r.left)),w=r.width/5,n=Math.min(4,Math.floor(x/w)),f=(x-n*w)/w;return n+(f<.25?.3:f<.5?.5:f<.75?.7:1)}
     el.addEventListener('pointermove',function(e){hover=pick(e);paint()});
     el.addEventListener('pointerleave',function(){hover=0;paint()});
     el.addEventListener('click',function(e){val=pick(e);hover=0;paint();o.onchange&&o.onchange(val)});

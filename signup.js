@@ -7,7 +7,7 @@
   var C=window.SK_CFG||{},openers=[].slice.call(document.querySelectorAll('[data-signup]'));
   if(!openers.length)return;
   var url=(C.url||'').replace(/\/+$/,''),ready=!!(C.url&&C.anon),web=/^https?:$/.test(location.protocol);
-  var RESERVED=['admin','administrator','root','support','owner','moderator','system','api','login','account','sk','skillsknowledge'];
+  var RESERVED=['admin','administrator','root','support','owner','moderator','system','api','login','account','sk'];
   var EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var LOGO='<svg viewBox="1.1 1.5 131.8 97.0" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg>';
   var social=null,el=null,step=0,data={first:'',last:'',email:'',uid:'',token:''},cool=0,coolT=0,nameT=0,freeName='';
