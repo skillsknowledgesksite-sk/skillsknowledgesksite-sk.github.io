@@ -37,6 +37,7 @@
     rpc('my_orders',{},token()).then(function(l){
       root.innerHTML=(l&&l.length)?'<div class="tr-list">'+l.map(card).join('')+'</div>':'<div class="ct-empty"><h2>No orders yet</h2><p>Your orders will appear here.</p><a class="btn btn-solid" href="index.html#work">See projects</a></div>';
         [].forEach.call(root.querySelectorAll('.tr-rate'),function(f){var w=SKRATE&&SKRATE.input(f.querySelector('.tr-rin'),{onchange:function(v){f._v=v}});f._w=w});
+        rpc('my_downloads',{},token()).then(function(dl){(dl||[]).forEach(function(d){var c=root.querySelector('.tr-card[data-id="'+d.id+'"]');if(c&&!c.querySelector('.tr-dl'))c.insertAdjacentHTML('beforeend','<div class="tr-act"><a class="btn btn-solid btn-sm tr-dl" href="download.html?k='+encodeURIComponent(d.key)+'">Download your files</a></div>')})},function(){});
     },function(){root.innerHTML='<p class="ct-sub">Could not load your orders. Please try again later.</p>'});
   }
   root.addEventListener('click',function(e){

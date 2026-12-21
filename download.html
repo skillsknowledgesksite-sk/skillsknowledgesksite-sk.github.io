@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your files | SkillsKnowledge</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=4">
+
+<link rel="stylesheet" href="auth.css?v=22">
+<link rel="stylesheet" href="sx.css?v=2">
+<link rel="stylesheet" href="theme2.css?v=14">
+<link rel="stylesheet" href="site.css?v=15">
+</head>
+<style>
+.dl-wrap{margin:1rem 0 .4rem;display:grid;gap:.9rem;max-height:46vh;overflow:auto;scrollbar-width:none}.dl-wrap::-webkit-scrollbar{display:none}
+.dl-g h3{margin:0 0 .35rem;font:800 .9rem var(--f-display,inherit)}
+.dl-l{margin:0;padding:0;list-style:none;display:grid;gap:.35rem}
+.dl-l li{display:flex;align-items:center;gap:.7rem;padding:.55rem .8rem;border-radius:12px;background:rgba(79,110,247,.07);font:600 .86rem var(--f-body,inherit)}
+.dl-l li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dl-l small{color:#5b6488;white-space:nowrap}
+.dl-tot{margin:.2rem 0 0;font:600 .82rem var(--f-body,inherit);color:#5b6488}
+.dl-bar{height:6px;border-radius:6px;background:rgba(79,110,247,.15);overflow:hidden;margin:.7rem 0 0}.dl-bar i{display:block;height:100%;width:0;background:#2f6bff;transition:width .2s}
+</style>
+<body data-pp>
+<div class="bgfx" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+<div class="su" role="main" style="opacity:1;pointer-events:auto">
+  <div class="su-card">
+    <div class="su-top"><span class="su-logo"><img src="skaiya-logo.svg?v=2" alt=""><b>Skaiya</b></span></div>
+    <div id="dl-root"><h2>Checking your order…</h2><p class="su-sub">One moment.</p></div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="account.js?v=46"></script>
+<script>
+(function(){
+  var root=document.getElementById('dl-root'),C=window.SK_CFG||{},K=new URLSearchParams(location.search).get('k')||'';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function sz(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+  function say(h,p,extra){root.innerHTML='<h2>'+h+'</h2><p class="su-sub">'+p+'</p>'+(extra||'')}
+  var BACK='<div class="su-row"><a class="su-link" href="track.html">My orders</a><a class="btn btn-solid" href="index.html">Home</a></div>';
+  function call(a,tok){return fetch(String(C.url||'').replace(/\/+$/,'')+'/functions/v1/sk-download',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({a:a,key:K})})}
+  if(!/^\d{10}$/.test(K)){say('This link is not complete','Open your files from the message we sent you, or from My orders.',BACK);return}
+  window.addEventListener('load',function(){
+    var U=window.skUser;if(!U){say('Not available','Please try again later.',BACK);return}
+    U.token().then(function(tok){
+      if(!tok){say('Please log in','Log in with the account you used for this order.','<div class="su-row"><span></span><a class="btn btn-solid" href="login.html">Log in</a></div>');return}
+      return call('list',tok).then(function(r){return r.json().catch(function(){return {}})}).then(function(d){
+        if(!d.ok){
+          var m={notready:['Your files are not ready yet','Your order has not been delivered yet. We will send you a message as soon as the files are ready.'],notpaid:['This order is not paid yet','The files unlock after the payment is confirmed.'],notfound:['Order not found','We could not find this order on your account. Make sure you are logged in with the right account.']}[d.reason]||['Not available','Please try again in a moment.'];
+          say(m[0],m[1],BACK);return}
+        if(!d.files.length){say('No files yet','Your order is delivered but no files are attached to it yet. Please contact us and we will sort it out.',BACK);return}
+        var g={},tot=0;d.files.forEach(function(f){(g[f.group||'']=g[f.group||'']||[]).push(f);tot+=+f.size||0});
+        var list=Object.keys(g).map(function(k){return '<div class="dl-g">'+(k?'<h3>'+esc(k)+'</h3>':'')+'<ul class="dl-l">'+g[k].map(function(f){return '<li><span>'+esc(f.name)+'</span><small>'+sz(f.size)+'</small></li>'}).join('')+'</ul></div>'}).join('');
+        root.innerHTML='<h2>Your files are ready</h2><p class="su-sub">'+esc(d.plan||'')+'</p><div class="dl-wrap">'+list+'</div><p class="dl-tot">'+d.files.length+' file'+(d.files.length>1?'s':'')+' · '+sz(tot)+' · packed in one ZIP</p><div class="dl-bar" id="dl-bar" hidden><i></i></div><p class="su-msg" id="dl-m" role="alert"></p><div class="su-row"><a class="su-link" href="track.html">My orders</a><button class="btn btn-solid" type="button" id="dl-go">Download ZIP</button></div>';
+        var go=document.getElementById('dl-go'),bar=document.getElementById('dl-bar'),msg=document.getElementById('dl-m');
+        go.addEventListener('click',function(){
+          go.disabled=true;go.textContent='Preparing…';msg.textContent='';bar.hidden=false;
+          U.token().then(function(t2){return call('zip',t2)}).then(function(r){
+            if(!r.ok||!r.body)throw new Error('Could not prepare the ZIP. Please try again.');
+            var rd=r.body.getReader(),parts=[],got=0;
+            function pump(){return rd.read().then(function(x){
+              if(x.done)return;parts.push(x.value);got+=x.value.length;go.textContent='Downloading…';
+              bar.firstChild.style.width=Math.min(99,Math.round(got/Math.max(1,tot)*100))+'%';return pump()})}
+            return pump().then(function(){
+              bar.firstChild.style.width='100%';
+              var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/zip'}));a.download='SK-order-'+K+'.zip';document.body.appendChild(a);a.click();a.remove();
+              go.disabled=false;go.textContent='Download again';msg.textContent='Done. Check your Downloads folder.';msg.className='su-msg';
+            })
+          }).catch(function(er){go.disabled=false;go.textContent='Try again';bar.hidden=true;msg.textContent=er.message||'Download failed. Please try again.';msg.className='su-msg bad'});
+        });
+      });
+    }).catch(function(){say('Something went wrong','Please try again in a moment.',BACK)});
+  });
+})();
+</script>
+</body>
+</html>
