@@ -18,7 +18,7 @@
   '.sk-mt-card{position:relative;width:min(760px,100%);margin:auto;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:32px;padding:clamp(26px,5vw,52px);box-shadow:0 30px 80px rgba(60,70,160,.18);animation:skmtu .8s cubic-bezier(.22,1,.36,1) both}'+
   '@keyframes skmtu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}'+
   '.sk-mt-ic{width:84px;height:84px;margin:0 auto 18px;border-radius:26px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#12b5cb,#2f6bff 50%,#8b5cf6);box-shadow:0 14px 34px rgba(47,107,255,.35)}'+
-  '.sk-mt-ic svg{width:44px;height:44px;animation:skmtr 9s linear infinite}@keyframes skmtr{to{transform:rotate(360deg)}}'+
+  '.sk-mt-ic svg{width:50px;height:38px;animation:skmtp 3.2s ease-in-out infinite}@keyframes skmtp{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}'+
   '.sk-mt-k{text-align:center;font:700 12px/1 "Plus Jakarta Sans","Inter",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#5a64d8;margin:0 0 12px}'+
   '.sk-mt h1{margin:0 0 6px;text-align:center;font:800 clamp(1.7rem,5vw,2.5rem)/1.15 "Plus Jakarta Sans","Inter",sans-serif;letter-spacing:-.02em}'+
   '.sk-mt-when{margin:16px auto 0;text-align:center;font-weight:600;color:#3a4270}.sk-mt-when b{color:#14193b}'+
@@ -43,7 +43,7 @@
     var o=el('div','sk-mt');o.id='sk-mt';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Website maintenance');
     var bg=el('div','sk-mt-bg');bg.appendChild(el('i'));bg.appendChild(el('i'));bg.appendChild(el('i'));o.appendChild(bg);
     var c=el('main','sk-mt-card');
-    var ic=el('div','sk-mt-ic');ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>';c.appendChild(ic);
+    var ic=el('div','sk-mt-ic');ic.innerHTML='<svg viewBox="1.1 1.5 131.8 97.0" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></svg>';c.appendChild(ic);
     c.appendChild(el('p','sk-mt-k','Scheduled maintenance'));
     c.appendChild(el('h1',null,s.title||'We are improving SkillsKnowledge'));
     var start=s.start||Date.now(),end=s.end||0,w=el('div','sk-mt-when');
@@ -57,9 +57,9 @@
       var cd=el('div','sk-mt-cd'),bx={};[['d','days'],['h','hours'],['m','minutes'],['s','seconds']].forEach(function(p){var b=el('div');bx[p[0]]=el('b',null,'00');b.appendChild(bx[p[0]]);b.appendChild(el('small',null,p[1]));cd.appendChild(b)});
       c.appendChild(cd);c.appendChild(el('p','sk-mt-back','until we are back'));
       var two=function(n){return n<10?'0'+n:''+n};
-      tick=function(){var left=Math.max(0,end-Date.now());if(left<=0&&!preview){location.reload();return}
+      tick=function(){var left=Math.max(0,end-Date.now());if(left<=0&&!preview){check();return}
         var t=Math.floor(left/1000);bx.d.textContent=two(Math.floor(t/86400));bx.h.textContent=two(Math.floor(t%86400/3600));bx.m.textContent=two(Math.floor(t%3600/60));bx.s.textContent=two(t%60)};
-      tick();setInterval(tick,1000);
+      tick();var iv=setInterval(function(){tick();if(end-Date.now()<=0)clearInterval(iv)},1000);
     }
     if(s.reason&&s.reason.trim()){var r=el('section','sk-mt-sec');r.appendChild(el('h2',null,'Why we are doing this'));paras(r,s.reason);c.appendChild(r)}
     if(s.desc&&s.desc.trim()){var d=el('section','sk-mt-sec');d.appendChild(el('h2',null,'What is happening'));paras(d,s.desc);c.appendChild(d)}
@@ -72,6 +72,39 @@
 
   window.skShutdownActive=function(d){return active(d&&d.shutdown)};
   if(preview){var go=function(){show(Object.assign({},preview,{on:true,start:preview.start||Date.now()}))};if(document.body)go();else document.addEventListener('DOMContentLoaded',go);return}
-  var L=window.SK_LIVE_READY;if(!L||!L.then)return;
-  L.then(function(d){if(!d||!active(d.shutdown))return;var go=function(){show(d.shutdown)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)});
+  /* remove the maintenance page again (shutdown ended or was turned off) */
+  function hide(){
+    var o=document.getElementById('sk-mt');if(!o)return;o.remove();shown=null;
+    document.documentElement.classList.remove('sk-down');
+    try{[].forEach.call(document.body.children,function(n){n.removeAttribute('inert');n.removeAttribute('aria-hidden')})}catch(e){}
+  }
+  var shown=null;
+  function apply(s){
+    var on=active(s),sig=on?JSON.stringify([s.start,s.end,s.title,s.reason,s.desc,s.contact]):'';
+    if(!on){if(shown!==null)hide();return}
+    if(shown===sig)return;
+    if(shown!==null)hide();           /* the owner changed the texts or the time: draw it again */
+    shown=sig;show(s);
+  }
+  /* read the settings straight from the server (no 1 minute cache) so a shutdown starts and ends within seconds */
+  function fresh(){
+    var C=window.SK_CFG;if(!C||!C.url||!C.anon)return Promise.resolve(null);
+    return fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/site_live_get',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+C.anon,'Content-Type':'application/json'},body:'{}',cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){return j&&(j.shutdown!==undefined?j:(j.value||j))}).catch(function(){return null});
+  }
+  var T=0,dl=null;
+  function plan(s){
+    clearTimeout(dl);if(!s||!s.on)return;var n=Date.now(),next=0;
+    if(s.start&&n<s.start)next=s.start-n;else if(s.end&&n<s.end)next=s.end-n;
+    if(next>0&&next<2147483000)dl=setTimeout(function(){apply(s);plan(s)},next+250);
+  }
+  function check(){fresh().then(function(d){if(d&&typeof d==='object'){var s=d.shutdown||null;apply(s);plan(s)}})}
+  var go0=function(){
+    var L=window.SK_LIVE_READY;
+    if(L&&L.then)L.then(function(d){if(d&&d.shutdown){apply(d.shutdown);plan(d.shutdown)}});
+    check();
+    T=setInterval(function(){if(!document.hidden)check()},15000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+  };
+  if(document.body)go0();else document.addEventListener('DOMContentLoaded',go0);
 })();
