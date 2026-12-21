@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="auth.css?v=22">
 <link rel="stylesheet" href="sx.css?v=2">
 <link rel="stylesheet" href="theme2.css?v=14">
-<link rel="stylesheet" href="site.css?v=15">
+<link rel="stylesheet" href="site.css?v=16">
 </head>
 <style>
 .dl-wrap{margin:1rem 0 .4rem;display:grid;gap:.9rem;max-height:46vh;overflow:auto;scrollbar-width:none}.dl-wrap::-webkit-scrollbar{display:none}
@@ -24,6 +24,19 @@
 .dl-l li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dl-l small{color:#5b6488;white-space:nowrap}
 .dl-tot{margin:.2rem 0 0;font:600 .82rem var(--f-body,inherit);color:#5b6488}
 .dl-bar{height:6px;border-radius:6px;background:rgba(79,110,247,.15);overflow:hidden;margin:.7rem 0 0}.dl-bar i{display:block;height:100%;width:0;background:#2f6bff;transition:width .2s}
+.su-card.dl-big{width:min(96vw,980px)}
+.dl-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:1rem}.dl-top h2{margin:0}.dl-top .su-sub{margin:.35rem 0 0}
+.dl-cd{display:grid;gap:.15rem;padding:.7rem 1.1rem;border-radius:16px;background:rgba(47,107,255,.1);text-align:right}.dl-cd small{font:600 .76rem var(--f-body,inherit);color:#5b6488}.dl-cd b{font:800 1.25rem var(--f-display,inherit);font-variant-numeric:tabular-nums;color:var(--s-head,#141c38)}
+.dl-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:1.2rem}@media(max-width:760px){.dl-cols{grid-template-columns:1fr}}
+.dl-box{display:grid;gap:.6rem;align-content:start;padding:1rem 1.1rem;border-radius:18px;background:rgba(79,110,247,.06)}.dl-box h3{margin:0;font:800 .95rem var(--f-display,inherit)}
+.dl-det{display:grid;gap:.4rem}.dl-det div{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem}.dl-det span{color:#5b6488}.dl-det b{text-align:right;overflow-wrap:anywhere}
+.dl-pol{margin:0;padding-left:1.1rem;display:grid;gap:.4rem;font-size:.84rem;line-height:1.5;color:#46507a}
+.dl-act{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.dl-off{display:inline-flex;align-items:center;gap:.5rem}.dl-off .btn{background:#c9cbd3!important;color:#7d8190!important;border-color:transparent!important;box-shadow:none!important;cursor:not-allowed;opacity:1;animation:none!important;background-image:none!important}
+.dl-i{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #7d8190;color:#5b6488;font:italic 800 .8rem serif;cursor:help;flex:none}
+.dl-i .dl-tip{position:absolute;right:0;bottom:calc(100% + 10px);width:min(300px,78vw);padding:.7rem .85rem;border-radius:12px;background:#15151a;color:#fff;font:500 .8rem/1.5 var(--f-body,inherit);font-style:normal;text-align:left;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.dl-i:hover .dl-tip,.dl-i:focus-visible .dl-tip,.dl-i:focus .dl-tip{opacity:1}
+.dl-wrap{max-height:34vh}
 </style>
 <body data-pp>
 <div class="bgfx" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
@@ -35,12 +48,15 @@
 </div>
 <script src="config.js"></script>
 <script src="account.js?v=46"></script>
+<script src="rate.js?v=4"></script>
+<script src="firstrate.js?v=1"></script>
 <script src="maint.js?v=2"></script>
 <script>
 (function(){
   var root=document.getElementById('dl-root'),C=window.SK_CFG||{},K=new URLSearchParams(location.search).get('k')||'';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function sz(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+  function dt(d){try{return d?new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-'}catch(e){return '-'}}
   function say(h,p,extra){root.innerHTML='<h2>'+h+'</h2><p class="su-sub">'+p+'</p>'+(extra||'')}
   var BACK='<div class="su-row"><a class="su-link" href="track.html">My orders</a><a class="btn btn-solid" href="index.html">Home</a></div>';
   function call(a,tok){return fetch(String(C.url||'').replace(/\/+$/,'')+'/functions/v1/sk-download',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({a:a,key:K})})}
@@ -50,17 +66,37 @@
     U.token().then(function(tok){
       if(!tok){say('Please log in','Log in with the account you used for this order.','<div class="su-row"><span></span><a class="btn btn-solid" href="login.html">Log in</a></div>');return}
       return call('list',tok).then(function(r){return r.json().catch(function(){return {}})}).then(function(d){
+        if(!d.ok&&d.reason==='ratefirst'&&window.SKFirstRate){
+          say('One quick thing first','Please rate your order. It only takes a moment, then your files open.',BACK);
+          SKFirstRate.open({order:{id:d.id,plan:d.plan,amount:d.amount,created_at:d.created_at,delivered_at:d.delivered_at},token:function(){return tok},onDone:function(){location.reload()}});return}
+        if(!d.ok&&d.reason==='expired'){
+          root.parentNode.classList.add('dl-big');
+          root.innerHTML='<div class="dl-top"><div><h2>This download has closed</h2><p class="su-sub">'+esc(d.plan||'')+'</p></div></div><p class="su-sub">Files stay available for 10 days after delivery. This order was delivered on '+esc(dt(d.delivered_at))+', so the time ended on '+esc(dt(d.expires_at))+'.</p><div class="dl-act"><a class="su-link" href="track.html">My orders</a><span class="dl-off"><button class="btn btn-solid" type="button" disabled>Download closed</button><span class="dl-i" tabindex="0" aria-label="Why is it closed">i<span class="dl-tip">Files are only kept for downloading during the 10 days after delivery. If you still need them, please contact us.</span></span></span></div>';return}
         if(!d.ok){
           var m={notready:['Your files are not ready yet','Your order has not been delivered yet. We will send you a message as soon as the files are ready.'],notpaid:['This order is not paid yet','The files unlock after the payment is confirmed.'],notfound:['Order not found','We could not find this order on your account. Make sure you are logged in with the right account.']}[d.reason]||['Not available','Please try again in a moment.'];
           say(m[0],m[1],BACK);return}
         if(!d.files.length){say('No files yet','Your order is delivered but no files are attached to it yet. Please contact us and we will sort it out.',BACK);return}
         var g={},tot=0;d.files.forEach(function(f){(g[f.group||'']=g[f.group||'']||[]).push(f);tot+=+f.size||0});
         var list=Object.keys(g).map(function(k){return '<div class="dl-g">'+(k?'<h3>'+esc(k)+'</h3>':'')+'<ul class="dl-l">'+g[k].map(function(f){return '<li><span>'+esc(f.name)+'</span><small>'+sz(f.size)+'</small></li>'}).join('')+'</ul></div>'}).join('');
-        root.innerHTML='<h2>Your files are ready</h2><p class="su-sub">'+esc(d.plan||'')+'</p><div class="dl-wrap">'+list+'</div><p class="dl-tot">'+d.files.length+' file'+(d.files.length>1?'s':'')+' · '+sz(tot)+' · packed in one ZIP</p><div class="dl-bar" id="dl-bar" hidden><i></i></div><p class="su-msg" id="dl-m" role="alert"></p><div class="su-row"><a class="su-link" href="track.html">My orders</a><button class="btn btn-solid" type="button" id="dl-go">Download ZIP</button></div>';
-        var go=document.getElementById('dl-go'),bar=document.getElementById('dl-bar'),msg=document.getElementById('dl-m');
+        var exp=d.expires_at?new Date(d.expires_at).getTime():0;
+        root.parentNode.classList.add('dl-big');
+        root.innerHTML='<div class="dl-top"><div><h2>Your files are ready</h2><p class="su-sub">'+esc(d.plan||'')+'</p></div><div class="dl-cd"><small>Download closes in</small><b id="dl-t">-</b></div></div>'+
+          '<div class="dl-cols"><div class="dl-box"><h3>Files in this download</h3><div class="dl-wrap">'+list+'</div><p class="dl-tot">'+d.files.length+' file'+(d.files.length>1?'s':'')+' · '+sz(tot)+' · packed in one ZIP, original quality</p></div>'+
+          '<div class="dl-box"><h3>Order details</h3><div class="dl-det"><div><span>Order</span><b>#'+esc(d.id||'')+' · '+esc(K)+'</b></div><div><span>Ordered on</span><b>'+esc(dt(d.created_at))+'</b></div><div><span>Delivered on</span><b>'+esc(dt(d.delivered_at))+'</b></div><div><span>Download open until</span><b>'+esc(dt(d.expires_at))+'</b></div></div>'+
+          '<h3 style="margin-top:.5rem">Download policy</h3><ul class="dl-pol"><li>Your files can be downloaded for <b>10 days</b> after delivery. After that the button locks and cannot be used again.</li><li>You can download as many times as you like inside those 10 days. Please keep your own copy.</li><li>The files are for the order named above and for your own use.</li><li>If something is wrong with your files, contact us before the time ends.</li></ul></div></div>'+
+          '<div class="dl-bar" id="dl-bar" hidden><i></i></div><p class="su-msg" id="dl-m" role="alert"></p><div class="dl-act"><a class="su-link" href="track.html">My orders</a><button class="btn btn-solid" type="button" id="dl-go">Download ZIP</button></div>';
+        var go=document.getElementById('dl-go'),bar=document.getElementById('dl-bar'),msg=document.getElementById('dl-m'),tm=document.getElementById('dl-t');
+        function lockIt(){
+          clearInterval(iv);tm.textContent='Closed';
+          var act=go.parentNode;go.remove();
+          act.insertAdjacentHTML('beforeend','<span class="dl-off"><button class="btn btn-solid" type="button" disabled>Download closed</button><span class="dl-i" tabindex="0" aria-label="Why is it closed">i<span class="dl-tip">The 10 days for this order ended on '+esc(dt(d.expires_at))+'. Files are only kept for downloading during those 10 days. If you still need them, please contact us.</span></span></span>');
+        }
+        function tick(){var l=exp-Date.now();if(l<=0){lockIt();return}var dd=Math.floor(l/864e5),hh=Math.floor(l%864e5/36e5),mi=Math.floor(l%36e5/6e4),ss=Math.floor(l%6e4/1e3);tm.textContent=(dd?dd+'d ':'')+hh+'h '+String(mi).padStart(2,'0')+'m '+String(ss).padStart(2,'0')+'s'}
+        var iv=exp?setInterval(tick,1000):0;if(exp)tick();
         go.addEventListener('click',function(){
           go.disabled=true;go.textContent='Preparing…';msg.textContent='';bar.hidden=false;
           U.token().then(function(t2){return call('zip',t2)}).then(function(r){
+            if(r.status===410){lockIt();throw new Error('The 10 days for this order have ended.')}
             if(!r.ok||!r.body)throw new Error('Could not prepare the ZIP. Please try again.');
             var rd=r.body.getReader(),parts=[],got=0;
             function pump(){return rd.read().then(function(x){
@@ -71,7 +107,7 @@
               var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/zip'}));a.download='SK-order-'+K+'.zip';document.body.appendChild(a);a.click();a.remove();
               go.disabled=false;go.textContent='Download again';msg.textContent='Done. Check your Downloads folder.';msg.className='su-msg';
             })
-          }).catch(function(er){go.disabled=false;go.textContent='Try again';bar.hidden=true;msg.textContent=er.message||'Download failed. Please try again.';msg.className='su-msg bad'});
+          }).catch(function(er){if(!document.getElementById('dl-go'))return;go.disabled=false;go.textContent='Try again';bar.hidden=true;msg.textContent=er.message||'Download failed. Please try again.';msg.className='su-msg bad'});
         });
       });
     }).catch(function(){say('Something went wrong','Please try again in a moment.',BACK)});

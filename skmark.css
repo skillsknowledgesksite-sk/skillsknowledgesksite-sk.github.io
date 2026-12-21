@@ -11,3 +11,9 @@
 .sm-cap{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font:700 1.15rem/1 var(--f-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.01em;color:#14193b;opacity:0;white-space:nowrap}
 .sm-wi{display:inline-block;white-space:nowrap}
 .mark.sm .sm-logo{position:relative;z-index:2}.sm-word{position:relative;z-index:1}
+/* dark mode: light text, no card behind the animation */
+:root[data-theme=dark] .sm-row,:root[data-theme=dark] .sm-cap{color:#f1f4ff}
+:root[data-theme=dark] .sm-ring{border-color:rgba(140,165,255,.45)}
+:root[data-theme=dark] .sm-chip{background:#1b2140;border-color:#6f88ff;color:#9fb2ff;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+:root[data-theme=dark] .tile.t-shape,:root[data-theme=dark] .t-shape{background:none!important;border:0!important;box-shadow:none!important}
+:root[data-theme=dark] .tile.t-shape::before,:root[data-theme=dark] .tile.t-shape::after{display:none!important}

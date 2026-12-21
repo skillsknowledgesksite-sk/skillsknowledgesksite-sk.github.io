@@ -21,26 +21,36 @@
     }
     if(o.delivered&&o.status!=='cancelled'){
       if(o.my_rating){h+='<div class="tr-rated"><span>Your rating</span>'+(window.SKRATE?SKRATE.html(o.my_rating,20):'')+'<b>'+o.my_rating+'</b></div>'}
-      else h+='<form class="tr-rate" data-rid="'+o.id+'"><b>How was your order?</b><p>Your order is delivered. Please rate your experience.</p><div class="tr-rin"></div><textarea maxlength="300" rows="2" placeholder="Add a comment (optional)"></textarea><div><button class="btn btn-solid btn-sm" type="submit">Send rating</button></div><p class="tr-msg" role="alert"></p></form>';
+      else h+='<details class="tr-rt"><summary><span>Set Rate</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><form class="tr-rate" data-rid="'+o.id+'"><div class="tr-rin"></div><textarea maxlength="300" rows="2" placeholder="Add a comment (optional)"></textarea><div><button class="btn btn-solid btn-sm" type="submit">Send rating</button></div><p class="tr-msg" role="alert"></p></form></details>';
     }
     return h;
   }
   function card(o){
+    if(o.archived)return '<article class="tr-card tr-old" data-id="'+o.id+'"><header><div><b>'+esc(o.plan||o.item||'Order')+'</b><small>Order code '+esc(o.key||('#'+o.id))+' · received '+esc(fmt(o.created_at))+'</small></div>'+(o.my_rating&&window.SKRATE?'<span class="tr-amt">'+SKRATE.html(o.my_rating,16)+'</span>':'')+'</header><div class="tr-act"><span class="tr-oldnote">Older than 30 days. Only the short entry is kept.</span><button type="button" class="tr-cx" data-hide="'+o.id+'">Remove from my list</button></div></article>';
     var st=(o.steps||[]).map(function(s){return '<li><i></i><span><b>'+esc(s.label)+'</b><small>'+esc(fmt(s.at))+'</small></span></li>'}).join('');
     return '<article class="tr-card" data-id="'+o.id+'"><header><div><b>'+esc(o.plan)+'</b><small>'+esc(o.item)+' · #'+o.id+' · '+esc(fmt(o.created_at))+'</small></div><span class="tr-amt">'+esc(pkr(o.amount))+'</span></header>'+
       (o.has_key?'<div class="tr-key"><span>Order Key</span><code data-k>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code><button type="button" class="tr-show" data-show="'+o.id+'">Show</button></div><form class="tr-pw" hidden>'+(prov()!=='password'?'<p class="tr-hint">You sign in with '+esc(prov())+'. Set a password first in <a href="account">Profile and settings</a>, then use it here.</p>':'')+'<label>Type your account password to show the key<input type="password" autocomplete="current-password" required></label><div><button class="btn btn-solid btn-sm" type="submit">Show key</button> <button class="ct-clear" type="button" data-cancel>Cancel</button></div><p class="tr-msg" role="alert"></p></form>':'')+
       (st?'<ol class="tr-steps">'+st+'</ol>':'<p class="tr-wait">We have your order. Each step will appear here as soon as it is done.</p>')+extra(o)+'</article>';
   }
+  var LAST=[];
+  function firstRate(){rpc('my_first_rate',{},token()).then(function(r){if(r&&r.need&&window.SKFirstRate)SKFirstRate.open({order:r,token:token,onDone:load})},function(){})}
   function load(){
     if(!token()){root.innerHTML='<div class="ct-empty"><h2>Please log in</h2><p>Log in to see your orders.</p><a class="btn btn-solid" href="login.html">Log in</a></div>';return}
     if(!(C.url&&C.anon)){root.innerHTML='<p class="ct-sub">Tracking is not available right now.</p>';return}
     rpc('my_orders',{},token()).then(function(l){
-      root.innerHTML=(l&&l.length)?'<div class="tr-list">'+l.map(card).join('')+'</div>':'<div class="ct-empty"><h2>No orders yet</h2><p>Your orders will appear here.</p><a class="btn btn-solid" href="index.html#work">See projects</a></div>';
+      LAST=l||[];var hasOld=LAST.some(function(x){return x.archived});
+      root.innerHTML=(l&&l.length)?(hasOld?'<div class="tr-tools"><button type="button" class="tr-cx" data-csv="1">Export old orders (CSV)</button></div>':'')+'<div class="tr-list">'+l.map(card).join('')+'</div>':'<div class="ct-empty"><h2>No orders yet</h2><p>Your orders will appear here.</p><a class="btn btn-solid" href="index.html#work">See projects</a></div>';
         [].forEach.call(root.querySelectorAll('.tr-rate'),function(f){var w=SKRATE&&SKRATE.input(f.querySelector('.tr-rin'),{onchange:function(v){f._v=v}});f._w=w});
         rpc('my_downloads',{},token()).then(function(dl){(dl||[]).forEach(function(d){var c=root.querySelector('.tr-card[data-id="'+d.id+'"]');if(c&&!c.querySelector('.tr-dl'))c.insertAdjacentHTML('beforeend','<div class="tr-act"><a class="btn btn-solid btn-sm tr-dl" href="download.html?k='+encodeURIComponent(d.key)+'">Download your files</a></div>')})},function(){});
+      firstRate();
     },function(){root.innerHTML='<p class="ct-sub">Could not load your orders. Please try again later.</p>'});
   }
   root.addEventListener('click',function(e){
+    var hd=e.target.closest('[data-hide]');
+    if(hd){if(!confirm('Remove this entry from your list? It cannot be shown again.'))return;rpc('user_hide_order',{p_order:+hd.getAttribute('data-hide')},token()).then(load,function(){alert('Could not remove it. Please try again.')});return}
+    if(e.target.closest('[data-csv]')){
+      var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},rows=[['Order code','Title','Received on','Rating']].concat(LAST.filter(function(x){return x.archived}).map(function(x){return [x.key||('#'+x.id),x.plan||x.item||'',fmt(x.created_at),x.my_rating||'']}));
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv'}));a.download='my-old-orders.csv';document.body.appendChild(a);a.click();a.remove();return}
     var s=e.target.closest('[data-show]');
     if(s){var c=s.closest('.tr-card');c.querySelector('.tr-pw').hidden=false;s.hidden=true;c.querySelector('input').focus();return}
     var cx=e.target.closest('[data-cx]');if(cx){var cf=cx.closest('.tr-card').querySelector('.tr-cxf');cf.hidden=false;cx.hidden=true;return}
