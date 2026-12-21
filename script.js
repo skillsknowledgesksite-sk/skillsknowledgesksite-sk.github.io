@@ -75,7 +75,7 @@ if(mEl){
   setM('csat',0,'—');setM('orders',0,'—');
   var getStats=function(){var CF=window.SK_CFG;if(CF&&CF.url&&CF.anon)fetch(CF.url.replace(/\/+$/,'')+'/rest/v1/rpc/public_site_stats',{method:'POST',headers:{apikey:CF.anon,Authorization:'Bearer '+CF.anon,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j)return;
-    if(j.csat_n>0&&j.csat_avg!=null)setM('csat',j.csat_avg/5*100,(+j.csat_avg).toFixed(1)+'/5 ('+j.csat_n+')','CSAT = Customer Satisfaction Score. Average of '+j.csat_n+' real customer rating'+(j.csat_n>1?'s':'')+' (orders, delivery and comments together). Nobody can change it.');
+    if(j.csat_n>0&&j.csat_avg!=null)setM('csat',j.csat_avg/5*100,(+j.csat_avg).toFixed(1)+'/5','CSAT = Customer Satisfaction Score. Total ratings: '+j.csat_n+'. It is the average of real customer ratings (orders, delivery and comments together). Nobody can change it.');
     if(j.orders_total>0)setM('orders',j.orders_done/j.orders_total*100,Math.round(j.orders_done/j.orders_total*100)+'%')
   }).catch(function(){})};
   if(document.readyState==='complete')getStats();else window.addEventListener('load',getStats);
@@ -504,17 +504,25 @@ document.querySelectorAll('.meter').forEach(function(m){mio.observe(m)});
 var yrEl=document.getElementById('yr');if(yrEl)yrEl.textContent=new Date().getFullYear();
 })();
 
-/* ---------- thin scroll line inside the page (native scrollbar is hidden) ---------- */
+/* ---------- thin scroll line inside the page (native scrollbar is hidden): shows while scrolling or near the right edge, drag it or click beside it ---------- */
 (function(){
+  var st=document.createElement('style');st.textContent='.sbar::before{content:"";position:absolute;top:0;bottom:0;left:-10px;right:-8px}.sbar.on{pointer-events:auto;cursor:grab}.sbar.drag{opacity:1;width:6px;cursor:grabbing}.sbar:hover{width:6px}body.sbar-drag{user-select:none;-webkit-user-select:none}';document.head.appendChild(st);
   var b=document.createElement('div');b.className='sbar';b.setAttribute('aria-hidden','true');document.body.appendChild(b);
-  var raf=0,hide;
-  function upd(){raf=0;var d=document.documentElement,max=d.scrollHeight-d.clientHeight;
-    if(max<8){b.classList.remove('on');return}
-    var tr=d.clientHeight-68,h=Math.max(36,tr*d.clientHeight/d.scrollHeight),y=(tr-h)*(window.scrollY/max);
-    b.style.height=h+'px';b.style.transform='translateY('+y+'px)';b.classList.add('on');
-    clearTimeout(hide);hide=setTimeout(function(){b.classList.remove('on')},1200)}
+  var raf=0,hide,dragging=false,TOP=60;
+  function geo(){var d=document.documentElement,max=d.scrollHeight-d.clientHeight,tr=d.clientHeight-68,h=Math.max(36,tr*d.clientHeight/d.scrollHeight);return{max:max,tr:tr,h:h}}
+  function stay(){clearTimeout(hide);hide=setTimeout(function(){if(!dragging)b.classList.remove('on')},1300)}
+  function upd(){raf=0;var g=geo();
+    if(g.max<8){b.classList.remove('on');return}
+    var y=(g.tr-g.h)*(window.scrollY/g.max);
+    b.style.height=g.h+'px';b.style.transform='translateY('+y+'px)';b.classList.add('on');stay()}
   function q(){if(!raf)raf=requestAnimationFrame(upd)}
   addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
+  addEventListener('mousemove',function(e){if(innerWidth-e.clientX<22)q()},{passive:true});
+  var sy=0,so=0;
+  b.addEventListener('pointerdown',function(e){e.preventDefault();b.setPointerCapture(e.pointerId);dragging=true;b.classList.add('drag');document.body.classList.add('sbar-drag');sy=e.clientY;so=window.scrollY});
+  b.addEventListener('pointermove',function(e){if(!dragging)return;var g=geo();if(g.tr-g.h<1)return;window.scrollTo(0,so+(e.clientY-sy)*g.max/(g.tr-g.h))});
+  function end(){if(!dragging)return;dragging=false;b.classList.remove('drag');document.body.classList.remove('sbar-drag');stay()}
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
 })();
 
 /* ---------- services: more than five skills become pages with Prev / Next ---------- */

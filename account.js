@@ -481,33 +481,6 @@
   }
 
 
-  /* ---- slim page scroll bar: hidden at rest, appears while scrolling or when the mouse is at the right edge, and can be dragged ---- */
-  (function(){
-    if(window.__skSb)return;window.__skSb=1;
-    var st=document.createElement('style');
-    st.textContent='.sk-sb{position:fixed;top:0;right:0;width:16px;height:100vh;z-index:99990;pointer-events:none}.sk-sb i{position:absolute;right:3px;top:0;width:7px;border-radius:9px;background:rgba(20,22,30,.55);box-shadow:0 0 0 1px rgba(255,255,255,.35);opacity:0;transition:opacity .25s,width .15s,right .15s;pointer-events:auto;cursor:grab;touch-action:none}.sk-sb.on i,.sk-sb.drag i{opacity:1}.sk-sb i:hover,.sk-sb.drag i{width:10px;right:2px;background:rgba(20,22,30,.75)}.sk-sb.drag i{cursor:grabbing}body.up-lock .sk-sb{display:none}@media (pointer:coarse){.sk-sb{display:none}}';
-    document.head.appendChild(st);
-    var box=document.createElement('div');box.className='sk-sb';var th=document.createElement('i');box.appendChild(th);
-    function mount(){document.body.appendChild(box);upd()}
-    var t=null,de=document.documentElement;
-    function upd(){
-      var H=window.innerHeight,T=Math.max(de.scrollHeight,document.body.scrollHeight);
-      if(T<=H+4){box.style.display='none';return}
-      box.style.display='';
-      var h=Math.max(46,H*H/T),y=(window.pageYOffset||de.scrollTop)/(T-H)*(H-h);
-      th.style.height=h+'px';th.style.transform='translateY('+y+'px)';
-    }
-    function show(){upd();box.classList.add('on');clearTimeout(t);t=setTimeout(function(){if(!box.classList.contains('drag'))box.classList.remove('on')},1300)}
-    window.addEventListener('scroll',show,{passive:true});window.addEventListener('resize',upd);
-    document.addEventListener('mousemove',function(e){if(window.innerWidth-e.clientX<18)show()},{passive:true});
-    var sy=0,so=0;
-    th.addEventListener('pointerdown',function(e){e.preventDefault();th.setPointerCapture(e.pointerId);box.classList.add('drag');sy=e.clientY;so=window.pageYOffset});
-    th.addEventListener('pointermove',function(e){if(!box.classList.contains('drag'))return;var H=window.innerHeight,T=Math.max(de.scrollHeight,document.body.scrollHeight),h=Math.max(46,H*H/T);window.scrollTo(0,so+(e.clientY-sy)*(T-H)/(H-h))});
-    function end(){box.classList.remove('drag');show()}
-    th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
-    if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
-    setInterval(function(){if(!box.classList.contains('drag'))upd()},2000);
-  })();
   /* ---- header: the Login button becomes the avatar menu ---- */
   function header(u){
     var b=$('#login-btn');if(!b||!has)return;
@@ -673,55 +646,39 @@
   }
 
 
-  /* Change Password window: step 1 asks for the current password, step 2 sets the new one (same look as Change Email) */
-  function openPasswordModal(u,onDone){
+  /* Change Password: ask for the current password here, then move to the new-password page (then the person logs in again) */
+  function openPasswordModal(u){
     if($('.un-back'))return;
     var d=overlay('<div class="un-box un-modal em-modal" role="dialog" aria-modal="true" aria-labelledby="pwm-h">'+
       '<button class="un-x" type="button" id="pwm-close" aria-label="Close">&times;</button>'+
       '<form class="un-view" id="pwm-1" novalidate>'+
-        '<div class="em-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>'+
+        '<div class="pw-logo" aria-hidden="true"><img src="skaiya-logo.svg?v=2" alt="" height="44"></div>'+
         '<h2 id="pwm-h">Confirm it is you</h2>'+
-        '<p class="em-sub">Enter your current password to continue.</p>'+
+        '<p class="em-sub">Enter your current password to continue. Next you will choose a new password and log in again.</p>'+
         '<div class="un-in em-input"><input id="pwm-cur" type="password" autocomplete="current-password" placeholder="Current password"></div>'+
         '<div class="un-st" id="pwm-s1" role="alert"></div>'+
         '<div class="un-row"><button class="un-link" type="button" id="pwm-c1">Cancel</button><button class="btn btn-solid btn-sm" type="submit" id="pwm-go1">Continue</button></div>'+
       '</form>'+
-      '<form class="un-view" id="pwm-2" novalidate hidden>'+
-        '<div class="em-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>'+
-        '<h2>Set a new password</h2>'+
-        '<p class="em-sub">Choose a new password. Use at least 8 characters.</p>'+
-        '<div class="un-in em-input"><input id="pwm-n1" type="password" autocomplete="new-password" placeholder="New password"></div>'+
-        '<div class="un-in em-input" style="margin-top:.6rem"><input id="pwm-n2" type="password" autocomplete="new-password" placeholder="Repeat new password"></div>'+
-        '<div class="un-st" id="pwm-s2" role="alert"></div>'+
-        '<div class="un-row"><button class="un-link" type="button" id="pwm-c2">Cancel</button><button class="btn btn-solid btn-sm" type="submit" id="pwm-go2">Save password</button></div>'+
-      '</form>'+
     '</div>');
     d.classList.add('ph-back');
-    var f1=$('#pwm-1',d),f2=$('#pwm-2',d),cur=$('#pwm-cur',d),s1=$('#pwm-s1',d),s2=$('#pwm-s2',d),g1=$('#pwm-go1',d),g2=$('#pwm-go2',d);
+    var f1=$('#pwm-1',d),cur=$('#pwm-cur',d),s1=$('#pwm-s1',d),g1=$('#pwm-go1',d);
     function say(el,t,c){el.textContent=t||'';el.className='un-st'+(c?' '+c:'')}
     function shut(){d.classList.add('out');setTimeout(function(){d.remove()},220);document.removeEventListener('keydown',onKey)}
     function onKey(e){if(e.key==='Escape')shut()}
     document.addEventListener('keydown',onKey);
     d.addEventListener('click',function(e){if(e.target===d)shut()});
-    $('#pwm-close',d).addEventListener('click',shut);$('#pwm-c1',d).addEventListener('click',shut);$('#pwm-c2',d).addEventListener('click',shut);
+    $('#pwm-close',d).addEventListener('click',shut);$('#pwm-c1',d).addEventListener('click',shut);
     f1.addEventListener('submit',function(e){
       e.preventDefault();var p=cur.value;
       if(!p){say(s1,'Enter your current password.','bad');return}
       g1.disabled=true;g1.textContent='Checking…';say(s1,'');
       api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:u.email,password:p}}).then(function(){
-        f1.hidden=true;f2.hidden=false;$('#pwm-n1',d).focus();
+        try{sessionStorage.setItem('sk_pwchg',String(Date.now()))}catch(x){}
+        location.href=(web?'newpass':'newpass.html');
       },function(er){
         g1.disabled=false;g1.textContent='Continue';
         say(s1,/rate limit|too many|seconds/i.test(er.message||'')?'Too many tries. Please wait a minute and try again.':'That is not your current password.','bad');
       });
-    });
-    f2.addEventListener('submit',function(e){
-      e.preventDefault();var a=$('#pwm-n1',d).value,b=$('#pwm-n2',d).value;
-      if(a.length<8){say(s2,'Use at least 8 characters.','bad');return}
-      if(a!==b){say(s2,'The two passwords do not match.','bad');return}
-      if(a===cur.value){say(s2,'Choose a password different from the current one.','bad');return}
-      g2.disabled=true;g2.textContent='Saving…';
-      setPassword(a).then(function(){shut();if(onDone)onDone()},function(er){g2.disabled=false;g2.textContent='Save password';say(s2,er.message||'Could not save. Try again.','bad')});
     });
     setTimeout(function(){cur.focus()},50);
   }
@@ -1218,7 +1175,7 @@
     function prefs(){var th=document.querySelector('input[name=s-theme]:checked');var v={theme:th?th.value:'light',reduceMotion:$('#s-motion').checked,bigText:$('#s-big').checked,updates:$('#s-news').checked,noIntro:!$('#s-intro').checked,noIntroReload:!$('#s-introre').checked};wr(PKEY,v);applyPrefs(v);
       saveMeta({prefs:v}).then(function(){msg('Preferences saved.')},function(er){msg(er.message,true)})}
     ['#s-motion','#s-big','#s-news','#s-intro','#s-introre'].forEach(function(s){$(s).addEventListener('change',prefs)});[].forEach.call(document.querySelectorAll('input[name=s-theme]'),function(r){r.addEventListener('change',prefs)});
-    var po=$('#pw-open');if(po)po.addEventListener('click',function(){openPasswordModal(u,function(){u.pwAt=new Date().toISOString();page(u);msg('Password saved.')})});
+    var po=$('#pw-open');if(po)po.addEventListener('click',function(){openPasswordModal(u)});
     if($('#f-pw'))$('#f-pw').addEventListener('submit',function(e){e.preventDefault();var a=$('#n-pw1').value,b=$('#n-pw2').value;
       if(a.length<8){msg('Use at least 8 characters.','bad');return}if(a!==b){msg('The two passwords do not match.','bad');return}
       setPassword(a).then(function(){u.pwAt=new Date().toISOString();u.hasPw=true;page(u);msg('Password saved.')},function(er){msg(er.message,true)})});

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New password</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=4">
+
+<link rel="stylesheet" href="auth.css?v=22">
+<link rel="stylesheet" href="sx.css?v=2">
+<link rel="stylesheet" href="theme2.css?v=14">
+<link rel="stylesheet" href="site.css?v=15">
+</head>
+<body data-pp>
+<div class="bgfx" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+<div class="su" role="dialog" aria-modal="true" aria-labelledby="np-h" style="opacity:1;pointer-events:auto">
+  <div class="su-card">
+    <div class="su-top"><span class="su-logo"><img src="skaiya-logo.svg?v=2" alt=""><b>Skaiya</b></span></div>
+    <form class="su-step" id="np-f" novalidate>
+      <h2 id="np-h">Create a new password</h2>
+      <p class="su-sub">At least 8 characters, with a letter and a number. After saving you will log in again.</p>
+      <div class="af"><label for="np-pw">New password</label><div class="pwrap"><input id="np-pw" type="password" placeholder=" " autocomplete="new-password"><button class="eye" type="button" aria-label="Show password" id="np-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="af"><label for="np-pw2">Confirm new password</label><div class="pwrap"><input id="np-pw2" type="password" placeholder=" " autocomplete="new-password"></div></div>
+      <p class="su-msg" id="np-m" role="alert"></p>
+      <div class="su-row"><a class="su-link" href="account.html">Cancel</a><button class="btn btn-solid" type="submit" id="np-go">Save password</button></div>
+    </form>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="account.js?v=47"></script>
+<script>
+(function(){
+  function $(i){return document.getElementById(i)}
+  function msg(t,bad){var m=$('np-m');m.textContent=t||'';m.className='su-msg'+(bad?' bad':'')}
+  var t0=0;try{t0=+sessionStorage.getItem('sk_pwchg')||0}catch(e){}
+  if(!t0||Date.now()-t0>10*60*1000){location.replace('account.html');return}
+  $('np-eye').addEventListener('click',function(){var a=$('np-pw'),s=a.type==='password';a.type=s?'text':'password';$('np-pw2').type=a.type});
+  $('np-f').addEventListener('submit',function(e){
+    e.preventDefault();var p=$('np-pw').value,b=$('np-go');
+    if(p.length<8||!/[a-z]/i.test(p)||!/[0-9]/.test(p)){msg('Use at least 8 characters with a letter and a number.',true);return}
+    if(p!==$('np-pw2').value){msg('The two passwords are not the same.',true);return}
+    b.disabled=true;b.textContent='Saving…';msg('');
+    var U=window.skUser,mail='';
+    U.token().then(function(tok){
+      if(!tok)throw new Error('Please log in again.');
+      return U.get().then(function(u){mail=(u&&u.email)||''},function(){}).then(function(){
+        return U.api('/auth/v1/user',{method:'PUT',token:tok,body:{password:p,data:{pw_changed_at:new Date().toISOString()}}})}).then(function(){
+        return U.api('/auth/v1/logout',{method:'POST',token:tok}).catch(function(){})})
+    }).then(function(){
+      try{sessionStorage.removeItem('sk_pwchg');localStorage.removeItem('sk_sess');localStorage.removeItem('sk_user')}catch(x){}
+      location.replace('login.html?pw_changed=1'+(mail?'&prefill='+encodeURIComponent(mail):''));
+    },function(er){b.disabled=false;b.textContent='Save password';msg((er&&er.message)||'Could not save. Try again.',true)});
+  });
+})();
+</script>
+</body>
+</html>

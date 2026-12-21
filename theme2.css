@@ -170,3 +170,18 @@ dialog.fbx{scrollbar-width:none;-ms-overflow-style:none}dialog.fbx::-webkit-scro
 .wl-spark{position:absolute;top:-12px;width:9px;height:9px;border-radius:2px;opacity:.9;animation:wlFall linear forwards;pointer-events:none}
 @keyframes wlFall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
 @media (prefers-reduced-motion:reduce){.wl-spark{display:none}.wl-tick{animation:none}}
+
+/* comments window: the count bubble only exists when there is at least one item; the window keeps its size */
+.fbx-tabs [data-mcount][hidden]{display:none!important}
+.fbx-empty{display:grid;justify-items:center;align-content:center;gap:.7rem;min-height:12rem;color:var(--muted);text-align:center}.fbx-empty svg{width:64px;height:64px;opacity:.55}.fbx-empty p{margin:0;font:600 .95rem var(--f-body)}
+
+/* stats card extras and the founder line on the animated card */
+.trust{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.3rem 0 0;padding:1.1rem 0 0;list-style:none;border-top:1px solid rgba(var(--fg-rgb,20,25,59),.08)}
+.trust li{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .75rem;border-radius:99px;background:rgba(79,110,247,.08);color:var(--fg);font:600 .76rem var(--f-body)}
+.trust svg{width:15px;height:15px;fill:none;stroke:#4f6ef7;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card.waves{position:relative}
+.founded{position:absolute;left:1.4rem;right:1.4rem;bottom:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;pointer-events:none}
+.founded span{font:700 .72rem var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.founded img{height:34px;width:auto;display:block}
+
+.pw-logo{display:flex;justify-content:center;margin:.2rem 0 .9rem}.pw-logo img{height:44px;width:auto}

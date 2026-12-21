@@ -137,5 +137,6 @@
     show(location.hash==='#signup'&&forms.signup?'signup':'login');
     var pre=q.get('prefill');
     if(pre){var li=document.getElementById('li-email');if(li)li.value=pre;var lp=document.getElementById('li-pw');if(lp)lp.focus()}
+    if(q.get('pw_changed')==='1'&&forms.login)alertBox(forms.login,'Your password was changed. Please log in again with your new password.',true);
   }
 })();

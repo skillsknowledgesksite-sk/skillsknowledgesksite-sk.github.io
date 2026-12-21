@@ -60,9 +60,10 @@
     d.addEventListener('animationend',function(e){if(e.target===d)d.classList.remove('fbx-in')});
     /* tabs: write / your list */
     function tab(t){[].forEach.call(d.querySelectorAll('.fbx-tabs button'),function(b){b.classList.toggle('on',b.dataset.tab===t)});
+      if(t==='mine'){if(!d.style.height)d.style.height=d.getBoundingClientRect().height+'px'}else d.style.height='';
       $('[data-form]',d).hidden=t!=='write';$('[data-mine]',d).hidden=t!=='mine';$('[data-done]',d).hidden=true;
       if(t==='mine')loadMine();else{if(EDIT){d._ed.innerHTML='';rating=0;d._paint();d._upd()}setEdit(null)}}
-    d._tab=tab;
+    d._tab=tab;d.addEventListener('close',function(){d.style.height=''});
     d.querySelector('.fbx-tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)tab(b.dataset.tab)});
     function tok(){return Promise.resolve().then(function(){return window.skUser&&window.skUser.token?window.skUser.token():''}).catch(function(){return ''})}
     function rpc(name,body){var C=window.SK_CFG||{};return tok().then(function(t){if(!t)throw new Error('login');
@@ -73,7 +74,7 @@
     function stars(n){return window.SKRATE?'<span class="fbx-st">'+SKRATE.html(n,16)+'</span>':String(n)}
     function drawMine(){var box=$('[data-mine]',d),c=$('[data-mcount]',d);
       var unread=ML.filter(function(x){return x.reply&&!x.seen}).length;c.hidden=!ML.length;c.textContent=ML.length;
-      if(!ML.length){box.innerHTML='<div class="fbx-empty"><p>You have not sent any '+mode+'s yet.</p><button class="btn btn-solid btn-sm" type="button" data-go="write">Write one</button></div>';return}
+      if(!ML.length){box.innerHTML='<div class="fbx-empty"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M58 6L28 36M58 6L40 58l-12-22L6 24z"/><path d="M28 36l-2 14 8-9" opacity=".6"/></svg><p>Nothing here yet</p></div>';return}
       box.innerHTML=ML.map(function(x){var locked=!!x.reply||x.status==='done',st=x.reply?'Replied':x.status==='done'?'Done':x.status==='read'?'Read':'Not read yet';
         return '<article class="fbx-it" data-id="'+x.id+'"><div class="fbx-it-h"><span class="fbx-chip s-'+(x.reply?'reply':x.status)+'">'+st+'</span>'+(x.kind==='comment'&&x.rating?stars(x.rating):'')+'<time>'+ago(x.created_at)+'</time></div>'+
           '<p class="fbx-it-m"'+(x.font?' style="font-family:\''+esc(x.font)+'\',sans-serif"':'')+'>'+esc(x.message)+'</p>'+

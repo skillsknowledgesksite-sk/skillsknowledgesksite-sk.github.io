@@ -58,7 +58,7 @@ body.up-lock{overflow:hidden}
 .up-classic{overflow:hidden;padding:0;display:flex;flex-direction:column}
 .up-classic .thumb{position:relative;flex:1;min-height:0;aspect-ratio:auto!important;border-radius:0}
 .up-classic .up-im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.up-classic .thumb>span{position:relative;z-index:1}
+.up-classic .thumb>span{position:absolute;left:12px;top:12px;z-index:2;border:0;background:rgba(10,12,22,.78);color:#fff;font-weight:700}
 .up-classic .proj-body p{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
 .up-classic .proj-body{flex:none;padding:1rem 1.2rem 1.1rem}
 @media (hover:hover) and (pointer:fine){
@@ -73,8 +73,11 @@ body.up-lock{overflow:hidden}
 @media (max-width:520px){.up-classic .proj-body{flex-direction:column;align-items:stretch}.up-side{flex-direction:row}.up-classic .up-side .up-b{flex:1;min-width:0;padding:.8rem .6rem}}
 .up-classic.still:hover{transform:none}
 
-.up-dot{display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;vertical-align:baseline;background:#9aa0aa;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.up-dot-green{background:#2fd27a}.up-dot-red{background:#ff4b4b}.up-dot-grey{background:#9aa0aa}.up-dot-yellow{background:#ffd23f}
+.up-dot{position:relative;display:inline-block;width:.6em;height:.6em;margin-right:.5em;border-radius:50%;vertical-align:baseline;background:#9aa0aa;color:#9aa0aa}
+.up-dot.up-pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:up-live 1.5s ease-out infinite}
+@keyframes up-live{0%{transform:scale(1);opacity:.65}100%{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.up-dot.up-pulse::after{animation:none}}
+.up-dot-green{background:#2fd27a;color:#2fd27a}.up-dot-red{background:#ff4b4b;color:#ff4b4b}.up-dot-grey{background:#9aa0aa;color:#9aa0aa}.up-dot-yellow{background:#ffd23f;color:#ffd23f}
 
 .up-bd .up-sec{display:grid;gap:.6rem;align-content:start;padding:1rem 1.2rem;border:1px solid #111;border-radius:18px}
 .up-bd .up-h{display:flex;align-items:center;gap:.5rem;margin:0;font-family:var(--f-display,inherit);letter-spacing:-.01em;line-height:1.2}.up-bd .up-ic{flex:none;width:1.05em;height:1.05em}
