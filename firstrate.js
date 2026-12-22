@@ -27,8 +27,11 @@
       if(!v){msg.textContent='Please choose your stars first.';return}
       btn.disabled=true;msg.textContent='';
       fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/rate_order',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+o.token(),'Content-Type':'application/json'},body:JSON.stringify({p_order:+d.id,p_rating:v,p_comment:ta.value.trim()})})
-        .then(function(r){if(!r.ok)throw 0;bg.remove();document.documentElement.style.overflow='';o.onDone&&o.onDone()})
-        .catch(function(){btn.disabled=false;msg.textContent='Could not send your rating. Please try again.'});
+        .then(function(r){if(r.ok){bg.remove();document.documentElement.style.overflow='';o.onDone&&o.onDone();return}
+          return r.json().catch(function(){return {}}).then(function(j){var m=String(j.message||j.error||'').replace(/^.*?:\s*/,'');
+            if(r.status===404||/could not find the function/i.test(String(j.message||'')))m='The rating part is not installed on the server yet (run the V2 update 1 SQL).';
+            btn.disabled=false;msg.textContent='Could not send your rating. '+(m||('Error '+r.status))+' Please try again.'})})
+        .catch(function(){btn.disabled=false;msg.textContent='Could not reach the server. Check your connection and try again.'});
     });
   }};
 })();
