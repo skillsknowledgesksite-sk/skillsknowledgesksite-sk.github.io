@@ -1030,7 +1030,7 @@
       api('/auth/v1/verify',{method:'POST',body:{type:'email',email:u.email,token:c}}).then(function(j){
         if(!j||!j.access_token)throw new Error('That code is not correct.');
         return ok(j.access_token,close);
-      }).catch(function(x){go.disabled=false;er.textContent=/expired|invalid|incorrect/i.test(x.message||'')?'That code is not correct or has expired.':(x.message||'Something went wrong.');er.className='un-st bad'});
+      }).catch(function(x){go.disabled=false;er.textContent=x.keep?x.message:/expired|invalid|incorrect/i.test(x.message||'')?'That code is not correct or has expired.':(x.message||'Something went wrong.');er.className='un-st bad'});
     });
   }
   function wireLinks(u,done){
@@ -1052,7 +1052,9 @@
       if(u.ids.length<2){n.textContent='Your account needs another sign-in method before you can unbind '+PN[p]+'.';n.classList.add('ac-bad');return}
       codeBox(u,'Unbind '+PN[p],'Type the code to unbind '+PN[p]+'.',function(tok,close){
         return fetch(url+'/auth/v1/user/identities/'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:C.anon,Authorization:'Bearer '+tok}}).then(function(r){
-          if(!r.ok)throw new Error('Could not unbind. Try again.');close();return loadUser()}).then(function(x){done(x||u,PN[p]+' was unbound.')});
+          if(!r.ok)return r.json().catch(function(){return {}}).then(function(j){var m=String(j.msg||j.message||j.error_description||j.error||'');
+            var e2=new Error(/manual linking/i.test(m)?'Unbinding is switched off in Supabase. In Supabase open Authentication, Sign In / Providers, and turn on "Allow manual linking".':('Could not unbind'+(m?': '+m:' (error '+r.status+')')+'.'));e2.keep=1;throw e2});
+          close();return loadUser()}).then(function(x){done(x||u,PN[p]+' was unbound.')});
       });
     })});
   }
