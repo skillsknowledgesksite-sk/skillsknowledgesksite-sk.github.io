@@ -36,6 +36,6 @@
   /* payment methods: Pakistani wallets are for visitors in Pakistan only (the visitor can switch this on the checkout page) */
   function pk(){try{var o=localStorage.getItem('sk_pk');if(o==='1')return true;if(o==='0')return false}catch(e){}return cc==='PK'}
   window.SKM={pk:pk,setPk:function(v){try{localStorage.setItem('sk_pk',v?'1':'0')}catch(e){}},
-    fmt:function(n,c){return fmt(n,c)},usd:function(u){return fmt(u*RATES.PKR)},code:function(){return cur},country:function(){return cc},
+    fmt:function(n,c){return fmt(n,c)},eur:function(e){return RATES.EUR&&RATES.PKR?fmt(e*RATES.PKR/RATES.EUR):'EUR '+e},usd:function(u){return fmt(u*RATES.PKR)},code:function(){return cur},country:function(){return cc},
     countries:function(){return Object.keys(C).map(function(k){return {iso:k,name:C[k][0],dial:C[k][1]}}).sort(function(a,b){return a.name<b.name?-1:1})}};
 })();
