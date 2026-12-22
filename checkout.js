@@ -131,6 +131,8 @@
         /* tell the server which projects were bought, so the finished files can be packed for this order later */
         if(window.__ckCart&&!window.__ckCco&&res&&res.id){var ids=window.__ckCart.map(function(x){return x.id});
           try{fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/order_attach_items',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_order:res.id,p_ids:ids})}).catch(function(){})}catch(e){}}
+        /* remember where the customer ordered from (shown to the admin only) */
+        if(res&&res.id&&window.SKM){try{fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/order_set_origin',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_order:res.id,p_country:SKM.country(),p_cur:SKM.code(),p_amount:null})}).catch(function(){})}catch(e){}}
         return pay(res)},function(x){go.disabled=false;go.textContent='Place order';try{if(pw&&!pw.closed)pw.close()}catch(e){}(function(m){var b=/ORDERS_BLOCKED\|([^|]*)\|(.*)/.exec(m||'');err(b?'Orders are blocked on your account. '+(b[2]?b[2]+' ':'')+(b[1]?'Code: '+b[1]+'. ':'')+'You can send an appeal from the log in page.':'Could not place the order. '+(m||'')+' Please try again.')})(x&&x.message)});
   });
   window.addEventListener('sk-rates',function(){try{plans();sum()}catch(e){}});
