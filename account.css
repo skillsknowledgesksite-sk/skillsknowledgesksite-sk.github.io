@@ -203,3 +203,5 @@
 .em-send:hover{background:rgba(47,107,255,.1)}
 .lk-box{display:grid;gap:.5rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(120,130,170,.25)}
 .lk-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+
+.ac-ease{grid-column:1/-1;margin-top:1rem;padding:.8rem 1rem;border-radius:14px;background:rgba(127,127,127,.09);font-size:.85rem;line-height:1.5}

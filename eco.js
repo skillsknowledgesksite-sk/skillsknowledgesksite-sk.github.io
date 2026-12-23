@@ -19,8 +19,8 @@
   '.eco-card label{display:grid;gap:.3rem;font:700 .85rem inherit}.eco-card input[type=text],.eco-card textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(79,110,247,.25);background:var(--s-soft,#eef3fe);color:inherit;padding:.65rem .85rem;font:500 .92rem var(--f-body,inherit)}.eco-card textarea{min-height:110px;resize:vertical}'+
   '.eco-fl{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}.eco-fl li{display:flex;align-items:center;gap:.6rem;padding:.45rem .7rem;border-radius:10px;background:rgba(127,127,127,.09);font-size:.85rem}.eco-fl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eco-fl small{opacity:.65}.eco-fl button{border:0;background:none;color:#c0392b;cursor:pointer;font:700 .8rem inherit}'+
   '.eco-bar{height:6px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden}.eco-bar i{display:block;height:100%;width:0;background:#4f6ef7;transition:width .2s}'+
-  '.eco-msg{min-height:1.2em;font-size:.85rem;color:#c0392b}.eco-msg.ok{color:#1a8f5a}.eco-row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;align-items:center}'+
-  '.eco-card.eco-card .btn[disabled]{opacity:.55}.eco-card.eco-soon{font-size:.8rem;padding:.7rem .9rem;border-radius:14px;background:rgba(127,127,127,.09)}.eco-card .eco-soon{font-size:.8rem;padding:.7rem .9rem;border-radius:14px;background:rgba(127,127,127,.09)}';
+  '.eco-msg{min-height:1.2em;font-size:.85rem;color:#c0392b}.eco-msg.ok{color:#1a8f5a}.eco-row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;align-items:center}'+
+  '.eco-card.eco-card .btn[disabled]{opacity:.55}';
   document.head.appendChild(css);
 
   function open(orderId,plan){
@@ -33,7 +33,7 @@
 
     function draw(s){
       if(!s||!s.ok){card.innerHTML='<button class="eco-x" type="button">&times;</button><h2>Edit my order</h2><p>'+(s&&s.reason==='notdelivered'?'You can send an edit request once your order is delivered.':'This order is not available.')+'</p>';card.querySelector('.eco-x').onclick=close;return}
-      var o=s.open,files=(o&&o.files||[]).map(function(f){return {name:f.name,size:f.size,path:f.path,old:1}}),removed=[],busy=false;
+      var batchN=0,o=s.open,files=(o&&o.files||[]).map(function(f){return {name:f.name,size:f.size,path:f.path,old:1}}),removed=[],busy=false;
       var inw=s.in_window,pay=s.needs_pay;
       function total(){return files.reduce(function(a,f){return a+(+f.size||0)},0)}
       function render(){
@@ -43,10 +43,14 @@
           (pay?'':'<label>Title<input type="text" id="eco-t" maxlength="120" placeholder="For example: Change the colour of the logo" value="'+esc(o?o.title:'')+'"></label><label>Details<textarea id="eco-d" maxlength="4000" placeholder="Describe exactly what you need changed">'+esc(o?o.details:'')+'</textarea></label>'+
           '<div><b style="font-size:.85rem">Files</b> <small id="eco-tot"></small><div class="eco-bar"><i id="eco-b"></i></div><ul class="eco-fl" id="eco-fl"></ul><label class="btn btn-ghost btn-sm" style="width:fit-content;margin-top:.5rem;cursor:pointer">Add files<input type="file" id="eco-f" multiple hidden></label></div>')+
           '<p class="eco-msg" id="eco-m" role="alert"></p>'+
-          '<div class="eco-row"><span class="eco-soon" style="flex:1">User Ease Card: more ECOs, 1 GB of files and a free project. <b>Coming soon.</b></span>'+
+          '<div class="eco-row">'+
           (pay?'<button class="btn btn-solid" type="button" id="eco-pay">Pay '+esc(window.SKM&&SKM.eur?SKM.eur(+s.price_eur||1):'EUR '+(s.price_eur||1))+' for an ECO</button>':'<button class="btn btn-solid" type="button" id="eco-go">'+(o?'Save my changes':'Send ECO')+'</button>')+'</div>';
         card.querySelector('.eco-x').onclick=close;
-        if(pay){var pb=card.querySelector('#eco-pay');pb.onclick=function(){var m=card.querySelector('#eco-m');m.className='eco-msg';m.textContent='Paying for an extra ECO opens very soon. For now please contact us and we will add it to your order.'};return}
+        if(pay){var pb=card.querySelector('#eco-pay');pb.onclick=function(){var m=card.querySelector('#eco-m');m.className='eco-msg';m.textContent='';pb.disabled=true;pb.textContent='Opening the payment page…';
+          var pkr=window.SKM&&SKM.eurPkr?SKM.eurPkr(+s.price_eur||1):0;
+          rpc('eco_pay_order',{p_order:orderId,p_amount:pkr}).then(function(id){
+            return tok().then(function(t){return fetch(base()+'/functions/v1/sk-pay-create',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({order_id:id,currency:(!window.SKM||SKM.pk())?'PKR':'USD'})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!j.url)throw new Error('The payment page could not be opened. Please try again in a moment.');location.href=j.url})})
+          }).catch(function(er){pb.disabled=false;pb.textContent='Pay '+(window.SKM&&SKM.eur?SKM.eur(+s.price_eur||1):'EUR '+(s.price_eur||1))+' for an ECO';m.textContent=er.message||'Could not start the payment.'})};return}
         list();
         card.querySelector('#eco-f').onchange=function(e){addFiles([].slice.call(e.target.files));e.target.value=''};
         card.querySelector('#eco-go').onclick=save;
@@ -60,11 +64,12 @@
       function addFiles(arr){
         if(busy)return;var tot=total();
         for(var i=0;i<arr.length;i++){if(tot+arr[i].size>LIMIT){msg('The files can be 500 MB in total.');return}tot+=arr[i].size}
+        if(!batchN)batchN=arr.length;
         busy=true;var go=card.querySelector('#eco-go');go.disabled=true;var bar=card.querySelector('#eco-b');
         (function next(i){
           if(i>=arr.length){busy=false;go.disabled=false;bar.style.width='0';msg('');return}
           var f=arr[i],row={name:f.name,size:f.size,up:1};files.push(row);list();msg('Uploading '+f.name+'…');
-          fn({a:'put',order:orderId,name:f.name,size:f.size}).then(function(r){return put(r.put_url,f,function(p){bar.style.width=p+'%'}).then(function(){row.path=r.path;delete row.up;list();next(i+1)})})
+          fn({a:'put',order:orderId,name:f.name,size:f.size,count:batchN}).then(function(r){return put(r.put_url,f,function(p){bar.style.width=p+'%'}).then(function(){row.path=r.path;delete row.up;list();next(i+1)})})
             .catch(function(er){files.splice(files.indexOf(row),1);list();busy=false;go.disabled=false;bar.style.width='0';msg(er.message||'Upload failed.')});
         })(0);
       }

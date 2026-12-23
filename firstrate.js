@@ -12,7 +12,7 @@
   '.fr-det{display:grid;gap:.45rem;padding:.9rem 1rem;border-radius:16px;background:rgba(79,110,247,.08);text-align:left}.fr-det div{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem}.fr-det span{color:var(--muted,#5b6488)}.fr-det b{text-align:right;min-width:0;overflow-wrap:anywhere}'+
   '.fr-st{display:flex;justify-content:center;align-items:center;padding:.3rem 0;font-size:40px;--rt-s:40px}.fr-st .rt-in{font-size:40px}'+
   '.fr-card textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(79,110,247,.25);background:var(--s-soft,#eef3fe);color:inherit;padding:.7rem .9rem;font:500 .92rem var(--f-body,inherit);resize:vertical;min-height:70px}'+
-  '.fr-msg{min-height:1.2em;margin:0;font-size:.85rem;color:#c0392b}.fr-card .btn{justify-self:center;min-width:180px}';
+  '.fr-msg{min-height:1.2em;margin:0;font:600 .85rem var(--f-body,inherit);color:#e8821c}.fr-card .btn{justify-self:center;min-width:180px}';
   document.head.appendChild(css);
   window.SKFirstRate={open:function(o){
     if(document.querySelector('.fr-bg'))return;

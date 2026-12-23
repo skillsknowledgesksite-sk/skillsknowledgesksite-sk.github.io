@@ -1100,7 +1100,7 @@
       '<div class="ac-row"><button class="btn btn-ghost btn-sm" type="button" id="a-dl">Download my data</button><button class="btn btn-ghost btn-sm ac-danger" type="button" id="a-del">Delete account</button></div>'+
       '<div class="ac-del" id="ac-dl" hidden></div>'+
       '<div class="ac-del" id="ac-del" hidden><p class="ac-note">This cannot be undone. Type <b>DELETE</b> to confirm.</p><div class="ac-row"><input id="d-in" type="text" autocomplete="off" aria-label="Type DELETE"><button class="btn btn-solid btn-sm ac-danger" type="button" id="d-go" disabled>Delete forever</button></div></div></section>'+
-    '</div>';
+    '<div class="ac-ease"><b>User Ease Card</b>: more ECOs, 1 GB of files and a free project. <b>Coming soon.</b></div></div>';
     function msg(t,bad){var m=$('#ac-msg');m.hidden=true;m.textContent=t;m.className='ac-msg'+(bad?' bad':'');void m.offsetWidth;m.hidden=false}
     function done(x,t){var y=window.scrollY;header(x);page(x);var m=$('#ac-msg');m.hidden=true;m.textContent=t;m.className='ac-msg';void m.offsetWidth;m.hidden=false;window.scrollTo(0,y)}
 

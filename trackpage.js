@@ -8,6 +8,7 @@
   function email(){try{var u=JSON.parse(localStorage.getItem('sk_user')||'null');return u&&u.email||''}catch(e){return ''}}
   function prov(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.provider||'password'}catch(e){return 'password'}}
   function base(){return C.url.replace(/\/+$/,'')}
+  function fmtD(d){try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
   function fmt(d){try{return new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
   function rpc(fn,body,tok){return fetch(base()+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})}
   var REASONS=['I changed my mind','I ordered by mistake','I found another option','The price is too high','Other'];
@@ -28,7 +29,11 @@
   function card(o){
     if(o.archived)return '<article class="tr-card tr-old" data-id="'+o.id+'"><header><div><b>'+esc(o.plan||o.item||'Order')+'</b><small>Order code '+esc(o.key||('#'+o.id))+' · received '+esc(fmt(o.created_at))+'</small></div>'+(o.my_rating&&window.SKRATE?'<span class="tr-amt">'+SKRATE.html(o.my_rating,16)+'</span>':'')+'</header><div class="tr-act"><span class="tr-oldnote">Older than 30 days. Only the short entry is kept.</span><button type="button" class="tr-cx" data-hide="'+o.id+'">Remove from my list</button></div></article>';
     var st=(o.steps||[]).map(function(s){return '<li><i></i><span><b>'+esc(s.label)+'</b><small>'+esc(fmt(s.at))+'</small></span></li>'}).join('');
-    return '<article class="tr-card" data-id="'+o.id+'"><header><div><b>'+esc(o.plan)+'</b><small>'+esc(o.item)+' · #'+o.id+' · '+esc(fmt(o.created_at))+'</small></div><span class="tr-amt">'+esc(pkr(o.amount))+'</span></header>'+
+    var last=(o.steps||[]).length?o.steps[o.steps.length-1].label:'Order received',stl=o.status==='cancelled'?'Cancelled':(o.delivered?'Delivered':last),
+      dv=(o.steps||[]).filter(function(s){return /^(delivered|files sent)$/i.test(String(s.label).trim())}).pop();
+    var meta='<div class="tr-meta"><div><i class="tr-ic a"></i><span><small>Status</small><b>'+esc(stl)+'</b></span></div><div><i class="tr-ic b"></i><span><small>'+(o.delivered?'Delivered on':'Estimated delivery')+'</small><b>'+esc(o.status==='cancelled'?'-':o.delivered?fmtD(dv?dv.at:o.last_at):(o.est_at?fmtD(o.est_at):'To be confirmed'))+'</b></span></div><div><i class="tr-ic c"></i><span><small>Last updated</small><b>'+esc(fmt(o.last_at||o.created_at))+'</b></span></div></div>'+
+      (o.chat_n>0?'<button type="button" class="tr-msgb" data-chat="'+o.id+'">Messages from us<em>'+o.chat_n+'</em>'+(o.chat_new?'<i class="tr-dot" title="New message"></i>':'')+'</button>':'');
+    return '<article class="tr-card'+(o.chat_n>0?' tr-chatable':'')+'" data-id="'+o.id+'"><header><div><b>'+esc(o.plan)+(o.chat_new?'<i class="tr-dot" aria-label="New message"></i>':'')+'</b><small>'+esc(o.item)+' · #'+o.id+' · '+esc(fmt(o.created_at))+'</small></div><span class="tr-amt">'+esc(pkr(o.amount))+'</span></header>'+meta+
       (o.has_key?'<div class="tr-key"><span>Order Key</span><code data-k>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code><button type="button" class="tr-show" data-show="'+o.id+'">Show</button></div><form class="tr-pw" hidden>'+(prov()!=='password'?'<p class="tr-hint">You sign in with '+esc(prov())+'. Set a password first in <a href="account">Profile and settings</a>, then use it here.</p>':'')+'<label>Type your account password to show the key<input type="password" autocomplete="current-password" required></label><div><button class="btn btn-solid btn-sm" type="submit">Show key</button> <button class="ct-clear" type="button" data-cancel>Cancel</button></div><p class="tr-msg" role="alert"></p></form>':'')+
       (st?'<ol class="tr-steps">'+st+'</ol>':'<p class="tr-wait">We have your order. Each step will appear here as soon as it is done.</p>')+extra(o)+'</article>';
   }
@@ -46,7 +51,44 @@
       firstRate();
     },function(){root.innerHTML='<p class="ct-sub">Could not load your orders. Please try again later.</p>'});
   }
+  /* the order chat: the customer only reads and answers polls */
+  function fnUrl(){return base()+'/functions/v1/sk-chat'}
+  function fileUrl(order,path){return fetch(fnUrl(),{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({a:'get',order:order,path:path})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'x');return j.url})})}
+  function chatMsg(m,oid){
+    var h='<div class="trc-m">'+(m.body?'<p>'+esc(m.body)+'</p>':'');
+    if(m.files&&m.files.length)h+='<div class="trc-f">'+m.files.map(function(f){var vid=/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name||f.path||''),img=/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(f.name||f.path||'');return '<div class="trc-fi" data-cp="'+esc(f.path)+'" data-k="'+(vid?'v':img?'i':'f')+'" data-n="'+esc(f.name||'file')+'"><span>'+esc(f.name||'file')+'</span></div>'}).join('')+'</div>';
+    if(m.kind==='poll'){var pk=m.picks||[];h+='<form class="trc-poll" data-mid="'+m.id+'"><small>'+(m.multi?'Choose one or more':'Choose one')+'</small>'+(m.options||[]).map(function(t,i){return '<label><input type="'+(m.multi?'checkbox':'radio')+'" name="p'+m.id+'" value="'+i+'"'+(pk.indexOf(i)>-1?' checked':'')+'><span>'+esc(t)+'</span></label>'}).join('')+'<div><button class="btn btn-solid btn-sm" type="submit">'+(m.picks?'Change my answer':'Send my answer')+'</button>'+(m.picks?' <small class="trc-ok">Your answer was sent.</small>':'')+'</div><p class="tr-msg" role="alert"></p></form>'}
+    return h+'<small class="trc-t">'+esc(fmt(m.created_at))+'</small></div>';
+  }
+  function openChat(oid){
+    var old=document.querySelector('.trc-bg');if(old)old.remove();
+    var bg=document.createElement('div');bg.className='trc-bg';
+    bg.innerHTML='<aside class="trc-panel" role="dialog" aria-label="Messages"><header><div><b>Messages from us</b><small>Automated ECO chat · order #'+esc(oid)+'</small></div><button type="button" class="trc-x" aria-label="Close">&times;</button></header><div class="trc-body"><p class="ct-sub">Loading…</p></div><footer>You cannot reply here. You can answer polls.</footer></aside>';
+    document.body.appendChild(bg);document.documentElement.style.overflow='hidden';
+    function close(){bg.remove();document.documentElement.style.overflow='';load()}
+    bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('.trc-x'))close()});
+    var body=bg.querySelector('.trc-body');
+    function paint(){
+      rpc('my_chat',{p_order:oid},token()).then(function(L){
+        body.innerHTML=(L&&L.length)?L.map(function(m){return chatMsg(m,oid)}).join(''):'<p class="ct-sub">No messages yet.</p>';
+        [].forEach.call(body.querySelectorAll('.trc-fi'),function(el){var k=el.getAttribute('data-k'),pth=el.getAttribute('data-cp');
+          fileUrl(oid,pth).then(function(u){
+            if(k==='i')el.innerHTML='<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(u)+'" alt="'+esc(el.getAttribute('data-n'))+'" loading="lazy"></a>';
+            else if(k==='v')el.innerHTML='<video src="'+esc(u)+'" controls preload="metadata"></video>';
+            else el.innerHTML='<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(el.getAttribute('data-n'))+'</a>'},function(){el.innerHTML='<span>'+esc(el.getAttribute('data-n'))+' (not available)</span>'})});
+        var c=root.querySelector('.tr-card[data-id="'+oid+'"]');if(c)[].forEach.call(c.querySelectorAll('.tr-dot'),function(d){d.remove()});
+      },function(){body.innerHTML='<p class="tr-msg">Could not load the messages. Please try again.</p>'});
+    }
+    body.addEventListener('submit',function(e){var f=e.target.closest('.trc-poll');if(!f)return;e.preventDefault();
+      var picks=[].map.call(f.querySelectorAll('input:checked'),function(i){return +i.value}),mm=f.querySelector('.tr-msg');
+      if(!picks.length){mm.textContent='Please choose an answer.';return}
+      rpc('chat_vote',{p_msg:+f.getAttribute('data-mid'),p_picks:picks},token()).then(paint,function(x){mm.textContent='Could not send your answer. '+String((x&&x.message)||'')})});
+    paint();
+  }
   root.addEventListener('click',function(e){
+    var ch=e.target.closest('[data-chat]');if(ch){openChat(+ch.getAttribute('data-chat'));return}
+    var cc=e.target.closest('.tr-card.tr-chatable');
+    if(cc&&!e.target.closest('button,a,input,select,textarea,form,details,summary,label')){openChat(+cc.getAttribute('data-id'));return}
     var hd=e.target.closest('[data-hide]');
     if(hd){if(!confirm('Remove this entry from your list? It cannot be shown again.'))return;rpc('user_hide_order',{p_order:+hd.getAttribute('data-hide')},token()).then(load,function(){alert('Could not remove it. Please try again.')});return}
     if(e.target.closest('[data-csv]')){
@@ -64,7 +106,7 @@
       rpc('cancel_my_order',{p_order:+cd.getAttribute('data-id'),p_reason:(why+(nt?': '+nt:'')).slice(0,240)},token()).then(load,function(x){bb.disabled=false;mm.textContent=/started|processing/i.test(x.message||'')?'This order is already in processing, so it cannot be cancelled now.':'Could not cancel. Please try again.'});return}
     var rf=e.target.closest('.tr-rate');
     if(rf){e.preventDefault();var rm=rf.querySelector('.tr-msg'),rb=rf.querySelector('button[type=submit]');if(!rf._v){rm.textContent='Please choose a star rating.';return}rb.disabled=true;
-      rpc('rate_order',{p_order:+rf.getAttribute('data-rid'),p_rating:rf._v,p_comment:rf.querySelector('textarea').value.trim()},token()).then(load,function(x){rb.disabled=false;rm.textContent='Could not send your rating. Please try again.'});return}
+      rpc('rate_order',{p_order:+rf.getAttribute('data-rid'),p_rating:rf._v,p_comment:rf.querySelector('textarea').value.trim()},token()).then(load,function(x){rb.disabled=false;rm.textContent='Could not send your rating. '+String((x&&x.message)||'').replace(/^.*?:\s*/,'')+' Please try again.'});return}
     var f=e.target.closest('.tr-pw');if(!f)return;e.preventDefault();
     var c=f.closest('.tr-card'),id=+c.getAttribute('data-id'),pw=f.querySelector('input').value,m=f.querySelector('.tr-msg'),b=f.querySelector('button[type=submit]');
     m.textContent='';if(!pw)return;b.disabled=true;
