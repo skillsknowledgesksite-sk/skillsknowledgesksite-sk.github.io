@@ -6,7 +6,8 @@
   'use strict';
   var C=window.SK_CFG||{},url=(C.url||'').replace(/\/+$/,''),web=/^https?:$/.test(location.protocol);
   var pend=null;try{pend=JSON.parse(sessionStorage.getItem('sk_pend')||'null')}catch(e){}
-  if(!pend||!pend.access||!url)return;
+  function unhide(){try{document.documentElement.classList.remove('skp')}catch(e){}}
+  if(!pend||!pend.access||!url){unhide();return}
   var prov=pend.provider==='azure'?'azure':'google';
   var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
   var M='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>';
@@ -20,7 +21,7 @@
       function(){throw new Error('Cannot reach the server. Check your connection.')});
   }
   function home(){location.replace(web?'./':'index.html')}
-  function drop(){ /* end the held Google/Microsoft session only on this device */
+  function drop(){unhide(); /* end the held Google/Microsoft session only on this device */
     try{sessionStorage.removeItem('sk_pend')}catch(e){}
     fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+pend.access}}).catch(function(){});
   }
@@ -42,13 +43,13 @@
     });
   }
   /* a brand-new person finishes sign-up on the log in page (the home page does not carry that form) */
-  function newPerson(st){
+  function newPerson(st){unhide();
     if(window.skSignupSocial){window.skSignupSocial(st,pend);return}
     try{sessionStorage.setItem('sk_pend_go','1')}catch(e){}
     location.replace(web?'login':'login.html');
   }
   /* the newest database update is not installed yet: behave like before (log in straight away) instead of blocking everyone */
-  function legacy(e){
+  function legacy(e){unhide();
     if(e&&(e.status===404||e.status===400)&&/my_account_state|function|schema cache/i.test(e.message||'')){
       try{localStorage.setItem('sk_sess',JSON.stringify(pend));sessionStorage.removeItem('sk_pend')}catch(x){}
       home();return true}
@@ -63,7 +64,7 @@
     var res={st:null,err:null};
     var hold=state().then(function(st){res.st=st},function(e){res.err=e});
     /* the website shows first, then the ticks screen comes over it */
-    (onLogin?Promise.resolve():wait(1100)).then(need).then(function(){
+    Promise.resolve().then(need).then(function(){
       var ctl=window.skSx.run({name:NAME,icon:ICON,steps:['Account selected','Checking your SK account','Verified and trusted'],hold:hold,label:'Signing in with '+NAME});
       ov=ctl.ov;
       return ctl.done.then(function(){

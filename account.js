@@ -815,7 +815,7 @@
       applyPrefs(u.prefs&&Object.keys(u.prefs).length?u.prefs:rd(PKEY));header(u);beat(u);
       var rec=false;try{rec=sessionStorage.getItem('sk_recovery')==='1';sessionStorage.removeItem('sk_recovery')}catch(e){}
       refStep(u);
-      if(rec)passDialog();
+      if(rec){try{sessionStorage.setItem('sk_pwchg',String(Date.now()))}catch(x){}location.replace(web?'newpass':'newpass.html');return}
       if(onAcct){page(u);var lk2=false;try{lk2=sessionStorage.getItem('sk_linked')==='1';sessionStorage.removeItem('sk_linked')}catch(e){}if(lk2){var mm=$('#ac-msg');if(mm){mm.textContent='Account connected.';mm.className='ac-msg';mm.hidden=false}}}
     });
   }
@@ -1243,4 +1243,27 @@
         function(){msg('Account deletion is not switched on yet. Run supabase-profiles.sql in Supabase, then try again.',true)})});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* eye button on every password box (one place, same look everywhere) */
+(function(){
+  var ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.5 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a10 10 0 004.1-.9"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+  if(!document.getElementById('sk-eye-css')){var st=document.createElement('style');st.id='sk-eye-css';
+    st.textContent='.sk-eyeb{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:#6b7694;border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}.sk-eyeb:hover{color:#1c2542}.sk-eyeb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sk-eyed{padding-right:2.8rem!important}.sk-eyew{position:relative}';
+    document.head.appendChild(st)}
+  function wire(i){
+    if(i.getAttribute('data-eyed'))return;i.setAttribute('data-eyed','1');
+    var p=i.parentNode;if(!p)return;
+    [].forEach.call(p.querySelectorAll('.eye,[data-eye]'),function(b){b.remove()});
+    if(getComputedStyle(p).position==='static')p.classList.add('sk-eyew');
+    i.classList.add('sk-eyed');
+    var b=document.createElement('button');b.type='button';b.className='sk-eyeb';b.setAttribute('aria-label','Show password');b.innerHTML=ON;
+    b.addEventListener('mousedown',function(e){e.preventDefault()});
+    b.addEventListener('click',function(){var s=i.type==='password';i.type=s?'text':'password';b.innerHTML=s?OFF:ON;b.setAttribute('aria-label',s?'Hide password':'Show password')});
+    p.appendChild(b);
+  }
+  function scan(){[].forEach.call(document.querySelectorAll('input[type=password]'),wire)}
+  scan();
+  new MutationObserver(function(){scan()}).observe(document.documentElement,{childList:true,subtree:true});
 })();

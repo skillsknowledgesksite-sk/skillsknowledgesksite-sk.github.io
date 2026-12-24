@@ -92,3 +92,6 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-dt.stack{grid-template-columns:1fr;height:auto;max-height:92vh;overflow-y:auto}
 .up-dt.stack .up-pv{height:auto;aspect-ratio:var(--ratio,16/10);max-height:52vh}
 .up-dt.stack .up-bd{border-left:0;overflow:visible;padding:1.4rem 1.6rem 1.8rem}
+
+.up-locked .up-card img,.up-locked .up-card .thumb{filter:blur(14px);transform:scale(1.06)}.up-locked .up-card .thumb{overflow:hidden}.up-locked .up-card .thumb>span{filter:none}
+.up-lg{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;background:rgba(15,20,40,.45);backdrop-filter:blur(4px);padding:1rem}.up-lgb{background:#fff;color:#1c2542;border-radius:20px;padding:1.6rem;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(20,30,70,.3)}.up-lgb h3{margin:0 0 .4rem}.up-lgb p{margin:0 0 1.2rem;color:#5b6684}.up-lgr{display:flex;justify-content:flex-end;gap:.8rem;align-items:center}.up-lgn{background:none;border:0;font:600 .9rem inherit;color:#5b6684;cursor:pointer}

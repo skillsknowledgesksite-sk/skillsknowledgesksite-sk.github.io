@@ -76,7 +76,18 @@
     return parts.filter(function(p,i){return p.b.length||(i>0)||(p.h&&!p.b.length&&parts.length===1&&false)}).map(function(p){return '<section class="up-sec">'+p.h+p.b.join('')+'</section>'}).join('');
   }
   function find(id){for(var i=0;i<slots.length;i++)if(slots[i].id===id)return slots[i]}
+  function loggedIn(){try{return !!localStorage.getItem('sk_sess')}catch(e){return false}}
+  function needLogin(){
+    if(document.getElementById('up-lg'))return;
+    var d=document.createElement('div');d.id='up-lg';d.className='up-lg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+    var web=/^https?:$/.test(location.protocol);
+    d.innerHTML='<div class="up-lgb"><h3>Login required</h3><p>Please log in to see the project details.</p><div class="up-lgr"><button type="button" class="up-lgn">Not now</button><a class="btn btn-solid btn-sm" href="'+(web?'login':'login.html')+'">Log in</a></div></div>';
+    document.body.appendChild(d);
+    function shut(){d.remove()}
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.up-lgn'))shut()});
+  }
   function open(id){
+    if(!loggedIn()){needLogin();return}
     var s=find(id);if(!s)return;
     var img=safeUrl(s.img),t=tags(s.tags),pr=priceTxt(s.price);
     var more=(s.gallery||[]).map(safeUrl).filter(Boolean);
@@ -111,7 +122,7 @@
     var box=document.getElementById(PAGES[pk]);if(!box)return;
     box.className=(box.className.replace(/\bup-grid\b/,'')+' up-grid').trim();
     box.style.setProperty('--row',cfgG.rowH+'px');box.style.setProperty('--gap',cfgG.gap+'px');
-    box.innerHTML=slots.map(card).join('');
+    box.innerHTML=slots.map(card).join('');box.classList.toggle('up-locked',!loggedIn());
     if(pk!=='home'){var sec=box.closest('section')||document;[].forEach.call(sec.querySelectorAll('.tabs,.note'),function(n){n.style.display='none'})}
     if(box._upL)return;box._upL=1;
     box.addEventListener('click',function(e){
