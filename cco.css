@@ -66,3 +66,4 @@ body.cco-lock{overflow:hidden}
 .cco-c1,.cco-c2{display:grid;gap:1.1rem}
 @media(max-width:860px){.cco-cols{grid-template-columns:1fr}}
 .cco-price small{display:block;font-size:.74rem;opacity:.65;font-weight:500}
+.cco-note b{font-weight:800}

@@ -73,3 +73,5 @@
 /* buttons and their pictures are not selectable, so they never turn blue when text is selected */
 .co-opt,.co-opt *,.co-three,.co-three *,.co-more summary,.co-cty{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .co-logo{pointer-events:none;-webkit-user-drag:none}
+.co-edit{display:inline-grid;place-items:center;width:34px;height:34px;margin-left:.5rem;border-radius:50%;color:inherit;border:1px solid rgba(127,127,127,.35);flex:none}
+.co-edit:hover{background:rgba(127,127,127,.15)}.co-edit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

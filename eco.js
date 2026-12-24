@@ -51,13 +51,18 @@
           rpc('eco_pay_order',{p_order:orderId,p_amount:pkr}).then(function(id){
             return tok().then(function(t){return fetch(base()+'/functions/v1/sk-pay-create',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({order_id:id,currency:(!window.SKM||SKM.pk())?'PKR':'USD'})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!j.url)throw new Error('The payment page could not be opened. Please try again in a moment.');location.href=j.url})})
           }).catch(function(er){pb.disabled=false;pb.textContent='Pay '+(window.SKM&&SKM.eur?SKM.eur(+s.price_eur||1):'EUR '+(s.price_eur||1))+' for an ECO';m.textContent=er.message||'Could not start the payment.'})};return}
+        var dr=window.SKDraft&&SKDraft.load('eco',String(orderId));
+        if(dr){var te=card.querySelector('#eco-t'),de=card.querySelector('#eco-d');if(te&&dr.title!=null)te.value=dr.title;if(de&&dr.details!=null)de.value=dr.details;
+          (dr.files||[]).forEach(function(f){if(f&&f.path&&!files.some(function(g){return g.path===f.path}))files.push({name:f.name,size:f.size,path:f.path})})}
         list();
+        var sv=function(){if(!window.SKDraft)return;var te=card.querySelector('#eco-t'),de=card.querySelector('#eco-d');if(!te||!de)return;SKDraft.save('eco',String(orderId),{title:te.value,details:de.value,files:files.filter(function(f){return !f.old&&f.path&&!f.up}).map(function(f){return {name:f.name,size:f.size,path:f.path}})})};
+        card._sv=sv;card.addEventListener('input',sv);
         card.querySelector('#eco-f').onchange=function(e){addFiles([].slice.call(e.target.files));e.target.value=''};
         card.querySelector('#eco-go').onclick=save;
       }
       function list(){
         var ul=card.querySelector('#eco-fl');ul.innerHTML=files.map(function(f,i){return '<li><span>'+esc(f.name)+'</span><small>'+sz(f.size)+(f.up?' · uploading…':'')+'</small>'+(f.up?'':'<button type="button" data-rm="'+i+'">Remove</button>')+'</li>'}).join('')||'<li><small>No files yet (optional).</small></li>';
-        card.querySelector('#eco-tot').textContent=sz(total())+' of 500 MB';
+        card.querySelector('#eco-tot').textContent=sz(total())+' of 500 MB';if(card._sv)card._sv();
         [].forEach.call(ul.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){var f=files.splice(+b.dataset.rm,1)[0];if(f&&f.old)removed.push(f.path);else if(f&&f.path)removed.push(f.path);list()}});
       }
       function msg(t,ok){var m=card.querySelector('#eco-m');if(m){m.textContent=t||'';m.className='eco-msg'+(ok?' ok':'')}}
@@ -80,7 +85,7 @@
         var go=card.querySelector('#eco-go');go.disabled=true;msg('');
         rpc('eco_save',{p_order:orderId,p_title:t,p_details:d,p_files:files.map(function(f){return {name:f.name,size:f.size,path:f.path}})}).then(function(ns){
           removed.forEach(function(p){fn({a:'del',order:orderId,path:p}).catch(function(){})});removed=[];
-          s=ns;o=ns.open;files=(o&&o.files||[]).map(function(f){return {name:f.name,size:f.size,path:f.path,old:1}});render();msg('Saved. We will look at it soon. You can still change it.',true);
+          if(window.SKDraft)SKDraft.clear('eco',String(orderId));s=ns;o=ns.open;files=(o&&o.files||[]).map(function(f){return {name:f.name,size:f.size,path:f.path,old:1}});render();msg('Saved. We will look at it soon. You can still change it.',true);
         },function(er){go.disabled=false;msg(er.message||'Could not save.')});
       }
       render();

@@ -33,16 +33,16 @@
       dv=(o.steps||[]).filter(function(s){return /^(delivered|files sent)$/i.test(String(s.label).trim())}).pop();
     var meta='<div class="tr-meta"><div><i class="tr-ic a"></i><span><small>Status</small><b>'+esc(stl)+'</b></span></div><div><i class="tr-ic b"></i><span><small>'+(o.delivered?'Delivered on':'Estimated delivery')+'</small><b>'+esc(o.status==='cancelled'?'-':o.delivered?fmtD(dv?dv.at:o.last_at):(o.est_at?fmtD(o.est_at):'To be confirmed'))+'</b></span></div><div><i class="tr-ic c"></i><span><small>Last updated</small><b>'+esc(fmt(o.last_at||o.created_at))+'</b></span></div></div>'+
       (o.chat_n>0?'<button type="button" class="tr-msgb" data-chat="'+o.id+'">Messages from us<em>'+o.chat_n+'</em>'+(o.chat_new?'<i class="tr-dot" title="New message"></i>':'')+'</button>':'');
-    return '<article class="tr-card'+(o.chat_n>0?' tr-chatable':'')+'" data-id="'+o.id+'"><header><div><b>'+esc(o.plan)+(o.chat_new?'<i class="tr-dot" aria-label="New message"></i>':'')+'</b><small>'+esc(o.item)+' · #'+o.id+' · '+esc(fmt(o.created_at))+'</small></div><span class="tr-amt">'+esc(pkr(o.amount))+'</span></header>'+meta+
+    return '<article class="tr-card'+(o.chat_n>0?' tr-chatable':'')+'" data-id="'+o.id+'"><header><div><b>'+esc(o.plan)+(o.chat_new?'<i class="tr-dot" aria-label="New message"></i>':'')+'</b><small>'+esc(o.item)+' · #'+o.id+' · '+esc(fmt(o.created_at))+'</small></div><span class="tr-amt">'+esc(pkr(o.amount))+'</span>'+(EDITABLE.indexOf(+o.id)>-1?'<button type="button" class="tr-pen" data-cedit="'+o.id+'" aria-label="Edit this order" title="Edit this order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>':'')+'</header>'+meta+
       (o.has_key?'<div class="tr-key"><span>Order Key</span><code data-k>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code><button type="button" class="tr-show" data-show="'+o.id+'">Show</button></div><form class="tr-pw" hidden>'+(prov()!=='password'?'<p class="tr-hint">You sign in with '+esc(prov())+'. Set a password first in <a href="account">Profile and settings</a>, then use it here.</p>':'')+'<label>Type your account password to show the key<input type="password" autocomplete="current-password" required></label><div><button class="btn btn-solid btn-sm" type="submit">Show key</button> <button class="ct-clear" type="button" data-cancel>Cancel</button></div><p class="tr-msg" role="alert"></p></form>':'')+
       (st?'<ol class="tr-steps">'+st+'</ol>':'<p class="tr-wait">We have your order. Each step will appear here as soon as it is done.</p>')+extra(o)+'</article>';
   }
-  var LAST=[];
+  var LAST=[],EDITABLE=[];
   function firstRate(){rpc('my_first_rate',{},token()).then(function(r){if(r&&r.need&&window.SKFirstRate)SKFirstRate.open({order:r,token:token,onDone:load})},function(){})}
   function load(){
     if(!token()){root.innerHTML='<div class="ct-empty"><h2>Please log in</h2><p>Log in to see your orders.</p><a class="btn btn-solid" href="login.html">Log in</a></div>';return}
     if(!(C.url&&C.anon)){root.innerHTML='<p class="ct-sub">Tracking is not available right now.</p>';return}
-    rpc('my_orders',{},token()).then(function(l){
+    rpc('cco_editable',{},token()).then(function(a){EDITABLE=(a||[]).map(Number)},function(){EDITABLE=[]}).then(function(){return rpc('my_orders',{},token())}).then(function(l){
       LAST=l||[];var hasOld=LAST.some(function(x){return x.archived});
       root.innerHTML=(l&&l.length)?(hasOld?'<div class="tr-tools"><button type="button" class="tr-cx" data-csv="1">Export old orders (CSV)</button></div>':'')+'<div class="tr-list">'+l.map(card).join('')+'</div>':'<div class="ct-empty"><h2>No orders yet</h2><p>Your orders will appear here.</p><a class="btn btn-solid" href="index.html#work">See projects</a></div>';
         [].forEach.call(root.querySelectorAll('.tr-rate'),function(f){var w=SKRATE&&SKRATE.input(f.querySelector('.tr-rin'),{onchange:function(v){f._v=v}});f._w=w});
@@ -86,6 +86,7 @@
     paint();
   }
   root.addEventListener('click',function(e){
+    var ce=e.target.closest('[data-cedit]');if(ce){if(window.SKCCO)SKCCO.edit(+ce.getAttribute('data-cedit'));return}
     var ch=e.target.closest('[data-chat]');if(ch){openChat(+ch.getAttribute('data-chat'));return}
     var cc=e.target.closest('.tr-card.tr-chatable');
     if(cc&&!e.target.closest('button,a,input,select,textarea,form,details,summary,label')){openChat(+cc.getAttribute('data-id'));return}
