@@ -26,7 +26,7 @@
   function rng(c){return (+c.pmin>0&&+c.pmin<+c.p)?pkr(c.pmin)+' - '+pkr(c.p):pkr(c.p)}
   function pkr(n){n=Math.round(+n||0);return window.SKM&&SKM.fmt?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   function mb(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
-  function token(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
+  function token(){if(window.SKTok)return window.SKTok();try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
   function words(t){t=t.trim();return t?t.split(/\s+/).length:0}
   var ov=null,st=null,cfg=null;
 

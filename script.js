@@ -558,3 +558,15 @@ var yrEl=document.getElementById('yr');if(yrEl)yrEl.textContent=new Date().getFu
   b.addEventListener('click',function(){if(history.length>1&&document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='index.html'});
   bar.insertBefore(b,bar.firstChild);
 })();
+
+/* a login token that is always fresh: if the saved one is expired it is renewed first (used by every page that talks to the server) */
+window.SKTok=function(){try{
+  var s=JSON.parse(localStorage.getItem('sk_sess')||'null');if(!s)return '';
+  var ex=+s.exp||0;if(!ex){try{ex=JSON.parse(atob(String(s.access).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){ex=0}}
+  if(!ex||Date.now()<ex-30000||!s.refresh)return s.access||'';
+  var C=window.SK_CFG||{};if(!C.url||!C.anon)return s.access||'';
+  var x=new XMLHttpRequest();x.open('POST',String(C.url).replace(/\/+$/,'')+'/auth/v1/token?grant_type=refresh_token',false);
+  x.setRequestHeader('apikey',C.anon);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({refresh_token:s.refresh}));
+  if(x.status>=200&&x.status<300){var j=JSON.parse(x.responseText);s.access=j.access_token;s.refresh=j.refresh_token||s.refresh;s.exp=Date.now()+(j.expires_in||3600)*1000;try{localStorage.setItem('sk_sess',JSON.stringify(s))}catch(e){}return s.access}
+  return s.access||'';
+}catch(e){return ''}};

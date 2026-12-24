@@ -4,7 +4,7 @@
   var C=window.SK_CFG||{};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function pkr(n){n=Math.round(+n||0);return window.SKM&&SKM.fmt?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
-  function token(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
+  function token(){if(window.SKTok)return window.SKTok();try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
   function email(){try{var u=JSON.parse(localStorage.getItem('sk_user')||'null');return u&&u.email||''}catch(e){return ''}}
   function prov(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.provider||'password'}catch(e){return 'password'}}
   function base(){return C.url.replace(/\/+$/,'')}

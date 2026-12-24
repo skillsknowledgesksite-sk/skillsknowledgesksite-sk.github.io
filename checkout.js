@@ -87,7 +87,7 @@
     a.addEventListener('click',function(){if(window.SKM)SKM.setPk(!pk);methods()});box.appendChild(a);
     if(!pk){var r=document.querySelector('input[name=method]');if(r){r.checked=true;r.dispatchEvent(new Event('change'))}}}
   function err(t){var e=$('#co-err');e.textContent=t;e.hidden=!t}
-  function token(){try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
+  function token(){if(window.SKTok)return window.SKTok();try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
   $('#co-form').addEventListener('submit',function(e){e.preventDefault();err('');
     var n=$('#co-name').value.trim(),em=$('#co-email').value.trim(),ph=$('#co-phone').value.trim(),note=$('#co-note').value.trim(),ref=($('#co-ref')||{}).value||'';
     if(!n){err('Please enter your name.');return}
