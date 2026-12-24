@@ -65,9 +65,28 @@
     return token().then(function(t){
       if(!t)return null;
       return api('/auth/v1/user',{token:t}).then(function(u){
+        slim(u);
         return getProfile(t,u.id).then(function(pr){var x=shape(u,pr);wr(UKEY,x);return x},function(){var x=shape(u,{});wr(UKEY,x);return x});
       },function(e){var c=rd(UKEY)||{};if(/banned|blocked/i.test(e.message||'')){banned=true;return null}if(e.status===401||e.status===403){return checkBlocked(c.email||c.username).then(function(b){if(b){banned=true;return null}clear();return null})}return rd(UKEY)});
     });
+  }
+  /* The profile photo used to be saved INSIDE the login token (as a 20-40 KB picture text). Such a token is too big for Supabase's
+     function gateway (error 400, shown as "Failed to fetch"), so uploads and other functions failed for people with a photo.
+     Now the photo is a file in Storage and the token only carries its short address. */
+  var slimBusy=false;
+  function uploadAvatar(blob,uid){
+    var C=window.SK_CFG||{};
+    return token().then(function(t){if(!t)throw new Error('Please log in again.');
+      return fetch(String(C.url).replace(/\/+$/,'')+'/storage/v1/object/uploads/avatars/'+uid+'.jpg',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=3600'},body:blob})}).then(function(r){
+      if(!r.ok)throw new Error('The photo could not be saved (error '+r.status+').');
+      return String(C.url).replace(/\/+$/,'')+'/storage/v1/object/public/uploads/avatars/'+uid+'.jpg?v='+Date.now()})
+  }
+  function freshToken(){var x=rd(KEY);if(x){x.exp=0;wr(KEY,x)}return token()}
+  function slim(u){
+    var m=u&&u.user_metadata||{},a=m.custom_avatar||'';
+    if(slimBusy||String(a).indexOf('data:')!==0)return;slimBusy=true;
+    fetch(a).then(function(r){return r.blob()}).then(function(b){return uploadAvatar(b,u.id)}).then(function(url){
+      return token().then(function(t){return api('/auth/v1/user',{method:'PUT',token:t,body:{data:{custom_avatar:url}}})})}).then(function(){return freshToken()}).then(function(){return loadUser()}).catch(function(){}).then(function(){slimBusy=false});
   }
   function saveMeta(patch){
     return token().then(function(t){if(!t)throw new Error('Please log in again.');return api('/auth/v1/user',{method:'PUT',token:t,body:{data:patch}})}).then(function(){return loadUser()});
@@ -1171,9 +1190,10 @@
       var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
         var c=document.createElement('canvas'),s=Math.min(im.width,im.height),S=256;c.width=c.height=S;
         c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S);
-        saveMeta({custom_avatar:c.toDataURL('image/jpeg',.85)}).then(function(x){done(x,'Photo updated.')},function(er){msg(er.message,true)})};
+        c.toBlob(function(bl){if(!bl){msg('That image could not be read.',true);return}var me=rd(UKEY)||{};
+          uploadAvatar(bl,me.id).then(function(url){return saveMeta({custom_avatar:url})}).then(function(x){freshToken();done(x,'Photo updated.')},function(er){msg(er.message,true)})},'image/jpeg',.85)};
         im.onerror=function(){msg('That image could not be read.',true)};im.src=r.result};r.readAsDataURL(f)});
-    var rs=$('#p-reset');if(rs)rs.addEventListener('click',function(){saveMeta({custom_avatar:''}).then(function(x){done(x,'Photo removed.')},function(er){msg(er.message,true)})});
+    var rs=$('#p-reset');if(rs)rs.addEventListener('click',function(){saveMeta({custom_avatar:''}).then(function(x){freshToken();done(x,'Photo removed.')},function(er){msg(er.message,true)})});
     function prefs(){var th=document.querySelector('input[name=s-theme]:checked');var v={theme:th?th.value:'light',reduceMotion:$('#s-motion').checked,bigText:$('#s-big').checked,updates:$('#s-news').checked,noIntro:!$('#s-intro').checked,noIntroReload:!$('#s-introre').checked};wr(PKEY,v);applyPrefs(v);
       saveMeta({prefs:v}).then(function(){msg('Preferences saved.')},function(er){msg(er.message,true)})}
     ['#s-motion','#s-big','#s-news','#s-intro','#s-introre'].forEach(function(s){$(s).addEventListener('change',prefs)});[].forEach.call(document.querySelectorAll('input[name=s-theme]'),function(r){r.addEventListener('change',prefs)});
