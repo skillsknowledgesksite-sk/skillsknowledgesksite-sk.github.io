@@ -156,11 +156,11 @@ window.SK_DEFAULTS={
     {title:'Fair, clear pricing',text:'You see the package and the price before anything starts, with no surprises.'}
   ],
 'about:a-steps':[
-    {n:'01',title:'2021',text:'Built my first websites and learned how much the small details matter.'},
-    {n:'02',title:'Next',text:'Added graphic design, so pages and visuals could come from one person.'},
-    {n:'03',title:'Then',text:'Learned video editing for reels, ads and longer videos.'},
-    {n:'04',title:'Now',text:'Taking on small projects and sending working builds early.'}
+    {n:'01',title:'7 Nov 2026',text:'SkillsKnowledge opens, founded by Skaiya, as a place to order skills instead of hunting for freelancers.'},
+    {n:'02',title:'Four skills',text:'Graphics design, Video editing, Coding and Ads, each sold in a Basic and an Advance mode.'},
+    {n:'03',title:'Made for you',text:'Create a custom order, watch it on the tracking page, chat about it and edit it until it is received.'},
+    {n:'04',title:'Next',text:'A fifth skill is coming soon. It will be announced here first.'}
   ],
-'_texts':{lead:'Frontend developer. I write HTML, CSS and JavaScript from the first sketch to the last pixel, and reach for React and Node when the job needs them.',badge:'1 Year of Experience with 100% Authentic Work',statsTitle:'My Abilities of Work',statYearsValue:'1',statYearsLabel:'Year Experience',statGradeValue:'A',statGradeLabel:'Grade'},
+'_texts':{lead:'Four skills in one place: Graphics design, Video editing, Coding and Ads. Each comes in a Basic and an Advance mode, and a fifth skill is on its way.',badge:'Opened 7 November 2026 · Founded by Skaiya',statsTitle:'What You Get',statYearsValue:'2026',statYearsLabel:'Opened',statGradeValue:'2',statGradeLabel:'Modes'},
 '_icons':{"home": ["layout", "stack", "bolt", "video", "palette", "code", "ads", "dot"], "graphics": ["logo", "poster", "social", "thumb", "ads", "ui"], "video": ["reel", "cut", "ads", "caption", "sun", "wave"], "code": ["page", "grid", "phone", "click", "bug", "bolt"]}
 };

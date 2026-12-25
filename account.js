@@ -51,7 +51,7 @@
     return {id:u.id,email:u.email||'',username:pr.username||'',
       name:pr.display_name||m.display_name||m.full_name||m.name||(u.email||'').split('@')[0]||'Member',
       photo:m.custom_avatar||'',bio:pr.bio||'',phone:pr.phone||'',phoneOk:!!pr.phone_verified,phoneAsked:pr.phone_verify_asked||'',
-      unchanged:pr.username_changed_at||'',waived:!!pr.username_cooldown_waived,
+      since:pr.created_at||u.created_at||'',unchanged:pr.username_changed_at||'',waived:!!pr.username_cooldown_waived,
       role:pr.role||'member',blocked:!!pr.blocked&&(!pr.blocked_until||new Date(pr.blocked_until).getTime()>Date.now()),reason:pr.block_reason||'',code:pr.block_code||'',website:pr.website||'',location:pr.location||'',
       provider:(u.app_metadata&&u.app_metadata.provider)||'google',emailOk:!!pr.email_verified,emailSrc:pr.email_source||'password',ids:(u.identities||[]).map(function(i){return {id:i.identity_id||i.id,provider:i.provider}}),pwAt:m.pw_changed_at||'',hasPw:!!m.pw_changed_at||!!pr.pw_set||((u.app_metadata&&u.app_metadata.provider)||'google')==='email',created:u.created_at,unlockAt:pr.points_unlock_at||(u.created_at?new Date(new Date(u.created_at).getTime()+3600000).toISOString():''),until:pr.blocked_until||'',last:u.last_sign_in_at,prefs:m.prefs||{},ready:ready};
   }
@@ -220,7 +220,7 @@
   '.un-box.rf-box{width:min(560px,100%);padding:2.6rem 2rem;text-align:center;border-radius:26px}.rf-view{justify-items:center;gap:1rem}.rf-view h2{font-size:1.7rem;margin:0}.rf-view p{margin:0;max-width:40ch;line-height:1.6}'+
   '.rf-ic{width:72px;height:72px;fill:none;stroke:#0369a1;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'+
   '.rf-go{margin-top:.6rem;width:min(360px,100%);padding:1.15rem 1.5rem;border:0;border-radius:16px;background:#0369a1;color:#fff;font:800 1.3rem var(--f-body);cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:transform .15s}.rf-go:hover{transform:translateY(-2px)}.rf-go:disabled{opacity:.6;cursor:wait;transform:none}'+
-  '.ntf-modal{width:min(520px,100%);text-align:center;display:grid;justify-items:center;gap:.8rem;padding:2.3rem 1.9rem;border-radius:28px;animation:ph-pop .28s cubic-bezier(.2,.9,.3,1.15) both}.ntf-modal h2{margin:0;font-size:1.45rem}.ntf-modal p{margin:0;line-height:1.65;opacity:.88}.ntf-modal time{font:600 .78rem var(--f-body);opacity:.6}.ntf-modal .ntf-ic{width:58px;height:58px}.ntf-modal .ntf-ic svg{width:28px;height:28px}.ntf-modal.warn h2{color:#dc2626}.ntf-modal.warn .ntf-ic{background:rgba(220,38,38,.12);color:#dc2626}'+
+  '.ntf-modal{width:min(480px,100%);text-align:center;display:grid;justify-items:center;gap:.7rem;padding:0 1.7rem 1.6rem;border-radius:26px;overflow:hidden;animation:nmIn .42s cubic-bezier(.2,.9,.3,1.1) both}.un-back.out .ntf-modal{animation:nmOut .22s ease both}@keyframes nmIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}@keyframes nmOut{to{opacity:0;transform:translateY(14px) scale(.96)}}.ntf-modal>*:not(.nm-hero){opacity:0;animation:nmRise .45s ease forwards}.ntf-modal>.nm-chip{animation-delay:.12s}.ntf-modal>h2{animation-delay:.18s}.ntf-modal>.nm-body{animation-delay:.24s}.ntf-modal>.nm-meta{animation-delay:.3s}.ntf-modal>.ntf-mb{animation-delay:.36s}@keyframes nmRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.nm-hero{width:calc(100% + 3.4rem);display:grid;place-items:center;padding:1.8rem 0 1.4rem;margin:0 -1.7rem;background:linear-gradient(160deg,rgba(47,107,255,.16),rgba(124,58,237,.1))}.ntf-modal.warn .nm-hero{background:linear-gradient(160deg,rgba(220,38,38,.16),rgba(245,158,11,.1))}.nm-hero .ntf-ic{animation:nmPop .6s cubic-bezier(.2,1.3,.3,1) .1s both}@keyframes nmPop{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}.nm-chip{font:700 .68rem var(--f-body);letter-spacing:.12em;text-transform:uppercase;padding:.25rem .7rem;border-radius:999px;background:rgba(47,107,255,.12);color:#2f6bff}.ntf-modal.warn .nm-chip{background:rgba(220,38,38,.12);color:#dc2626}.ntf-modal h2{margin:0;font-size:1.4rem}.ntf-modal p{margin:0;line-height:1.65;opacity:.88;text-align:left;max-width:100%}.nm-meta{display:flex;gap:.5rem;font:600 .78rem var(--f-body);opacity:.6}.ntf-modal .ntf-ic{width:64px;height:64px}.ntf-modal .ntf-ic svg{width:30px;height:30px}.ntf-modal.warn h2{color:#dc2626}.ntf-modal.warn .ntf-ic{background:rgba(220,38,38,.12);color:#dc2626}.ntf-rm{border:0;background:none;color:#dc2626;font:600 .9rem var(--f-body);cursor:pointer;padding:.5rem .8rem;border-radius:999px}.ntf-rm:hover{background:rgba(220,38,38,.1)}'+
   '.ntf-mb{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;margin-top:.6rem}.ntf-go,.ntf-x{padding:.72rem 1.55rem;border-radius:999px;font:700 .94rem var(--f-body);cursor:pointer;text-decoration:none;border:0}.ntf-go{background:#0369a1;color:#fff}.ntf-go:hover{background:#075985}.ntf-x{background:rgba(15,23,42,.1);color:inherit}:root[data-theme=dark] .ntf-x{background:rgba(148,163,184,.18)}'+
   '.un-box.wide{width:min(640px,100%);padding:2rem 1.8rem}.un-view{display:grid;gap:.8rem}.un-view[hidden]{display:none}.un-big textarea{min-height:220px;resize:none}.un-end{justify-content:flex-end}'+
   '.un-x{position:absolute;top:.7rem;right:.85rem;width:2rem;height:2rem;border:0;background:none;color:inherit;font:400 1.8rem/1 var(--f-body);cursor:pointer}'+
@@ -417,8 +417,11 @@
       markSingleRead(i);
       var ok=linkAllowed(i.link),ext=/^https:/i.test(i.link||''),cat=ntfCat(i);
       close();
-      var d=overlay('<div class="un-box ntf-modal'+(i.kind==='warn'||cat==='important'?' warn':'')+'" role="dialog" aria-modal="true" aria-labelledby="nm-h"><span class="ntf-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[i.kind]||ICONS[cat]||ICONS.bell)+'</svg></span><h2 id="nm-h">'+esc(i.title)+'</h2>'+(i.body?'<p>'+esc(i.body)+'</p>':'')+'<time>'+esc(fmt(i.created_at))+'</time>'+
-        '<div class="ntf-mb">'+(ok?'<a class="ntf-go" href="'+esc(i.link)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>See</a>':'')+'<button type="button" class="ntf-x">Close</button></div></div>');
+      var CH={important:'Important',appeal:'Appeal',comment:'Comment',general:'Website update'},label=i.kind==='welcome'?'Welcome':(CH[cat]||'Update');
+      var d=overlay('<div class="un-box ntf-modal'+(i.kind==='warn'||cat==='important'?' warn':'')+'" role="dialog" aria-modal="true" aria-labelledby="nm-h"><div class="nm-hero"><span class="ntf-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[i.kind]||ICONS[cat]||ICONS.bell)+'</svg></span></div><span class="nm-chip">'+esc(label)+'</span><h2 id="nm-h">'+esc(i.title)+'</h2>'+(i.body?'<p class="nm-body">'+esc(i.body).replace(/\n/g,'<br>')+'</p>':'')+
+        '<div class="nm-meta"><time>'+esc(fmt(i.created_at))+'</time><i>&middot;</i><span>'+esc(ago(i.created_at))+'</span></div>'+
+        '<div class="ntf-mb">'+(ok?'<a class="ntf-go" href="'+esc(i.link)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>See</a>':'')+'<button type="button" class="ntf-rm">Delete</button><button type="button" class="ntf-x">Close</button></div></div>');
+      d.querySelector('.ntf-rm').addEventListener('click',function(){delItem(i.id,null);shut()});
       var x=d.querySelector('.ntf-x');x.focus();
       function shut(){fade(d);document.removeEventListener('keydown',esc2)}
       function esc2(e){if(e.key==='Escape')shut()}
@@ -1077,6 +1080,20 @@
       });
     })});
   }
+  /* dim membership card: front shows the customer, back shows what a member gets */
+  function memberCard(u){
+    var h=0,id=String(u.id||u.email||'0');for(var k=0;k<id.length;k++)h=(h*31+id.charCodeAt(k))%10000;
+    var num='SK&nbsp;&nbsp;2026&nbsp;&nbsp;'+('0000'+h).slice(-4),since='';
+    try{if(u.since)since=new Date(u.since).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}catch(e){}
+    var logo='<svg class="cc-logo" viewBox="1.1 1.5 131.8 97.0" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg>';
+    return '<figure class="cc-wrap ac-card" aria-label="Your member card"><button class="cc mb" type="button" aria-pressed="false" aria-label="Your member card. Press to turn it over."><span class="cc-tilt"><span class="cc-flip">'+
+      '<span class="cc-face cc-front"><span class="cc-top">'+logo+'<span class="cc-est">Member</span></span>'+
+      '<span class="cc-mid"><span class="cc-est">'+(since?'Since '+esc(since):'SkillsKnowledge')+'</span><b class="cc-brand">'+esc(u.name||'Member')+'</b><span class="cc-role">'+(u.username?'@'+esc(u.username):esc(u.email||''))+'</span></span>'+
+      '<span class="cc-bot"><span class="cc-num">'+num+'</span><span class="cc-hint">Tap to turn over</span></span></span>'+
+      '<span class="cc-face cc-back"><span class="cc-stripe" aria-hidden="true"></span><dl class="cc-facts"><dt>Points</dt><dd>Earned on every order</dd><dt>Track</dt><dd>Live order page and chat</dd><dt>Edit</dt><dd>Until it is received</dd><dt>Drafts</dt><dd>Saved for 24 hours</dd></dl><span class="cc-sign">'+esc(u.name||'Member')+'</span><span class="cc-hint">Tap to turn back</span></span>'+
+      '</span></span></button></figure>';
+  }
+  document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.cc.mb');if(c)c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true')});
   function page(u){
     var root=$('#acct');if(!root)return;
     if(u.owner===undefined&&u.ready){u.owner=false;token().then(function(t){return t&&api('/rest/v1/rpc/admin_whoami',{method:'POST',token:t,body:{}})}).then(function(me){if(me&&me.is_owner){u.owner=true;page(u)}}).catch(function(){})}
@@ -1119,7 +1136,7 @@
       '<div class="ac-row"><button class="btn btn-ghost btn-sm" type="button" id="a-dl">Download my data</button><button class="btn btn-ghost btn-sm ac-danger" type="button" id="a-del">Delete account</button></div>'+
       '<div class="ac-del" id="ac-dl" hidden></div>'+
       '<div class="ac-del" id="ac-del" hidden><p class="ac-note">This cannot be undone. Type <b>DELETE</b> to confirm.</p><div class="ac-row"><input id="d-in" type="text" autocomplete="off" aria-label="Type DELETE"><button class="btn btn-solid btn-sm ac-danger" type="button" id="d-go" disabled>Delete forever</button></div></div></section>'+
-    '<div class="ac-ease"><b>User Ease Card</b>: more ECOs, 1 GB of files and a free project. <b>Coming soon.</b></div></div>';
+    '<div class="ac-ease"><b>User Ease Card</b>: more ECOs, 1 GB of files and a free project. <b>Coming soon.</b></div>'+memberCard(u)+'</div>';
     function msg(t,bad){var m=$('#ac-msg');m.hidden=true;m.textContent=t;m.className='ac-msg'+(bad?' bad':'');void m.offsetWidth;m.hidden=false}
     function done(x,t){var y=window.scrollY;header(x);page(x);var m=$('#ac-msg');m.hidden=true;m.textContent=t;m.className='ac-msg';void m.offsetWidth;m.hidden=false;window.scrollTo(0,y)}
 

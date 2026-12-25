@@ -546,17 +546,17 @@ var yrEl=document.getElementById('yr');if(yrEl)yrEl.textContent=new Date().getFu
   c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true')});
 })();
 
-/* back arrow in the top bar (every page except the home page) */
+/* back arrow: a small pill under the top bar (every page except the home page), so the bar itself keeps logo, links and account in place */
 (function(){
-  var bar=document.querySelector('header.top .bar');if(!bar||document.querySelector('.nav-back'))return;
+  var hd=document.querySelector('header.top');if(!hd||document.querySelector('.nav-back'))return;
   var p=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');if(p===''||p==='index')return;
   if(!document.getElementById('nav-back-css')){var st=document.createElement('style');st.id='nav-back-css';
-    st.textContent='.nav-back{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;margin-right:.6rem;border:0;border-radius:50%;background:rgba(127,127,127,.14);color:inherit;cursor:pointer;transition:background .2s,transform .2s}.nav-back:hover{background:rgba(127,127,127,.26);transform:translateX(-2px)}.nav-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
+    st.textContent='.nav-back{position:absolute;left:clamp(14px,3vw,52px);top:70px;z-index:40;display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .85rem 0 .6rem;border:1px solid rgba(127,127,127,.22);border-radius:999px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#2a3350;font:600 .8rem var(--f-body,inherit);cursor:pointer;transition:transform .2s,background .2s}.nav-back:hover{transform:translateX(-2px);background:#fff}.nav-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
     document.head.appendChild(st)}
   var b=document.createElement('button');b.type='button';b.className='nav-back';b.setAttribute('aria-label','Go back');b.title='Back';
-  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back';
   b.addEventListener('click',function(){if(history.length>1&&document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='index.html'});
-  bar.insertBefore(b,bar.firstChild);
+  hd.insertAdjacentElement('afterend',b);
 })();
 
 /* a login token that is always fresh: if the saved one is expired it is renewed first (used by every page that talks to the server) */
