@@ -761,6 +761,17 @@
   function overlay(inner){var d=document.createElement('div');d.className='un-back';d.innerHTML=inner;document.body.appendChild(d);return d}
   function terminated(u){
     if($('.un-back.term'))return;
+    var c0=rd(UKEY)||{},k=(u&&(u.email||u.username))||c0.email||c0.username||'';
+    if(k&&!(u&&(u.reason||u._f))){
+      api('/rest/v1/rpc/account_block_info',{method:'POST',body:{identifier:k}}).then(function(j){
+        var o=Object.assign({email:/@/.test(k)?k:'',username:/@/.test(k)?'':k},u||{},{_f:1});
+        if(j&&typeof j==='object'){if(j.reason)o.reason=j.reason;if(j.code)o.code=j.code;if(j.until)o.until=j.until}
+        terminated2(o)},function(){terminated2(Object.assign({},u||{},{_f:1}))});
+      return}
+    terminated2(u);
+  }
+  function terminated2(u){
+    if($('.un-back.term'))return;
     var old=$('.un-back');if(old)old.remove();
     var acc=$('.acct');if(acc)acc.remove();var main=$('#acct');if(main)main.innerHTML='';
     var who=(u&&(u.username?'@'+u.username:u.email))||'',known=(u&&(u.email||u.username))||'';
