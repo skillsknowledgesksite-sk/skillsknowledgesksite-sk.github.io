@@ -794,6 +794,13 @@
     d.classList.add('term');
     $('#tm-out',d).addEventListener('click',function(){clear();try{localStorage.removeItem(PKEY)}catch(e){}go('index')});
   }
+  function warnPhone(go){
+    var d=overlay('<div class="un-box" role="alertdialog" aria-modal="true" aria-labelledby="pw-w"><h2 id="pw-w">Change your verified number?</h2><p>Your current number is verified. If you save a new one, this happens:</p>'+
+      '<ul class="ph-warn"><li><b>Up to 24 hours wait.</b> We check every new number by hand, and it takes up to 24 hours.</li><li><b>No Points</b> until the new number is verified.</li><li><b>Order problems.</b> Custom orders (CCO) and edit requests (ECO) need a phone number. It is not optional there, and a number that is not verified can delay your order.</li></ul>'+
+      '<div class="un-row"><button class="un-link" type="button" id="pw-n">Keep my number</button><button class="btn btn-solid btn-sm" type="button" id="pw-y">Change it anyway</button></div></div>');
+    $('#pw-n',d).addEventListener('click',function(){fade(d)});
+    $('#pw-y',d).addEventListener('click',function(){fade(d);go()});
+  }
   function passDialog(){
     if($('.un-back'))return;
     var d=overlay('<form class="un-box" novalidate role="dialog" aria-modal="true" aria-labelledby="pw-h"><h2 id="pw-h">Set a new password</h2><p>Choose a password with at least 8 characters.</p>'+
@@ -1212,10 +1219,12 @@
         phoneChanged=(pv.val||'')!==(u.phone||'');
         patch.phone=pv.val;patch.bio=bioEl.value.trim();patch.website=w;patch.location=$('#p-loc').value.trim();
       }
-      saveProfile(patch).then(function(x){
+      var go=function(){saveProfile(patch).then(function(x){
         if(phoneChanged&&x){x.phoneOk=false;x.phoneAsked='';wr(UKEY,x)}
         done(x,'Changes saved');
-      },function(er){msg(er.message,true)})});
+      },function(er){msg(er.message,true)})};
+      if(phoneChanged&&u.phone&&u.phoneOk){warnPhone(go);return}
+      go()});
     phoneUi(u,checkDirty);
 
     var avb=$('#av-btn'),avm=$('#av-menu');

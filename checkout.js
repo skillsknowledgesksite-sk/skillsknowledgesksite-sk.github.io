@@ -20,7 +20,7 @@
     (rdy3&&rdy3.then?rdy3:Promise.resolve(null)).then(function(d){
       var s=d&&d.cco&&d.cco.skills&&d.cco.skills[bf.skill],arr=s?(bf.skill==='ads'?s[bf.platform||'google']:s.cats):null,c=(arr||[]).filter(function(x){return x&&x.id===bf.cat&&+x.p>0})[0];
       if(!c){location.replace('index.html');return}
-      bf.price=Math.round(+c.p);bf.cname=String(c.n||bf.cat);window.__ckCco=bf;start();
+      bf.price=Math.round(+c.p);bf.cname=String(c.n||bf.cat);window.__ckCco=bf;try{var _l=document.querySelector('#co-phone');if(_l&&_l.parentNode){var _o=_l.parentNode.querySelector('.opt');if(_o)_o.remove()}}catch(e){}start();
     });
     return;
   }
@@ -92,6 +92,7 @@
     var n=$('#co-name').value.trim(),em=$('#co-email').value.trim(),ph=$('#co-phone').value.trim(),note=$('#co-note').value.trim(),ref=($('#co-ref')||{}).value||'';
     if(!n){err('Please enter your name.');return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err('Please enter a valid email.');return}
+    if(window.__ckCco&&ph.replace(/\D/g,'').length<7){err('A phone number is required for custom orders. Please enter it.');return}
     if(!method){err('Please choose a payment method.');return}
     if((method==='jazzcash'||method==='easypaisa'||method==='sadapay'||method==='bank')&&ref.trim().length<4){err('Enter the transaction ID or reference after you pay.');return}
     var go=$('#co-go');go.disabled=true;go.textContent='Placing order…';
