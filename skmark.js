@@ -1,6 +1,7 @@
 /* Top skills animation (timeline driven, one loop = 9.6 seconds). The old one is kept in <template id="mark-5c">; live setting bars.mark = "5c" brings it back. */
 (function(){
   var box=document.getElementById('skmark');if(!box)return;
+  var hero=box.closest('.hero');
   var tpl=document.getElementById('mark-5c');
   var LOGO='<svg class="sm-logo" viewBox="1.1 1.5 131.8 97.0" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg>';
   var IC={
@@ -44,20 +45,30 @@
       word.style.opacity=1-soft((hk-.1)/.75);
       var shift=hk*((tw+lw+gap)/2-lw/2);
       row.style.transform='translate(-50%,-50%) translateX('+shift+'px) scale('+rowS+')';
-      var dk=soft((t-3.6)/.5),rk=soft((t-3.6)/.9),ck=soft((t-4.8)/.8),tk=soft((t-5)/.8),ek=soft((t-7.4)/1),ang=(t-3.6)*1.25;
-      row.style.opacity=t<3.6?rowO:(t<8?1-tk:0);
-      var R=Math.min(W*.33,170)*rk*(1-ek),B=R*.42,rot=-16*Math.PI/180,cs=Math.cos(rot),sn=Math.sin(rot);
-      ring.style.width=(2*R)+'px';ring.style.height=(2*B)+'px';ring.style.opacity=Math.max(0,rk*ck*.7*(1-ek*1.4));
-      cap.style.opacity=Math.min(tk,1-soft((t-7.3)/.5));
+      /* 4 five dots fly in from the edges of the hero in zigzags, 5 meet in the middle and circle, 6 collide into SK, which pops and stays. */
+      var cl=function(x){return x<0?0:x>1?1:x},pop=1+.16*Math.sin(Math.PI*cl((t-7.75)/.7));
+      row.style.transform='translate(-50%,-50%) translateX('+shift+'px) scale('+(rowS*pop)+')';
+      row.style.opacity=t<3.6?rowO:(t<9.2?1:1-soft((t-9.2)/.4));
+      var ck=soft((t-5.1)/.7),R0=Math.min(W*.3,125),col=soft((t-7.2)/.65),R=R0*(1-col),spin=(t-5.2)*3.4;
+      ring.style.width=(2*R0)+'px';ring.style.height=(2*R0)+'px';ring.style.transform='translate(-50%,-50%)';
+      ring.style.opacity=Math.max(0,soft((t-5.2)/.6)*.6*(1-col));
+      cap.style.opacity=0;
+      var hr=hero?hero.getBoundingClientRect():null,br=box.getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height*.54,
+          hw=hr?hr.width:W*2,hh=hr?hr.height:W,L=hr?hr.left:cx-hw/2,Tp=hr?hr.top:cy-hh/2;
+      var START=[[L+hw*.3-cx,Tp-cy-30],[L+hw-cx+30,Tp+hh*.3-cy],[L+hw*.62-cx,Tp+hh-cy+30],[L-cx-30,Tp+hh*.68-cy],[L+hw*.86-cx,Tp-cy-30]];
       chips.forEach(function(c,i){
-        if(t<3.6||t>=8.7){c.style.opacity=0;return}
-        var a=ang+i*2*Math.PI/5,ox=R*Math.cos(a),oy=B*Math.sin(a),dep=(Math.sin(a)+1)/2,
-            X=ox*cs-oy*sn,Y=ox*sn+oy*cs,sc=lerp(.2,.7+.5*dep,ck)*(1-.85*ek),o=dk*(1-Math.max(0,(ek-.75)/.25));
+        if(t<3.7||t>=8.2){c.style.opacity=0;return}
+        var a=i*2*Math.PI/5+(t>5.2?spin:0),tx=R0*Math.cos(i*2*Math.PI/5),ty=R0*Math.sin(i*2*Math.PI/5),sp=START[i],
+            k=soft(cl((t-3.7-i*.14)/1.7)),X,Y,sc,o;
+        if(t<5.2){
+          var dx=tx-sp[0],dy=ty-sp[1],ln=Math.sqrt(dx*dx+dy*dy)||1,zz=Math.sin(k*Math.PI*4)*80*(1-k);
+          X=lerp(sp[0],tx,k)+(-dy/ln)*zz;Y=lerp(sp[1],ty,k)+(dx/ln)*zz;sc=.55;o=Math.min(1,k*6)
+        }else{X=R*Math.cos(a);Y=R*Math.sin(a);sc=lerp(.55,1,ck)*(1-.7*col);o=1-Math.max(0,(col-.8)/.2)}
         if(ck<.5){c.style.background='#3b6bff';c.style.borderColor='#3b6bff';c.style.boxShadow='0 0 12px 3px rgba(59,107,255,.5)'}
         else{c.style.background='#fff';c.style.borderColor='#4f6bff';c.style.boxShadow='0 8px 18px rgba(47,107,255,.18)'}
         c.firstChild.style.opacity=ck<.5?0:(ck-.5)*2;
-        c.style.zIndex=Math.round(dep*10)+1;c.style.opacity=o*(ck<.5?1:.55+.45*dep);
-        c.style.transform='translate('+X+'px,'+Y+'px) scale('+sc+')'
+        c.style.zIndex=5;c.style.opacity=o;
+        c.style.transform='translate('+X+'px,'+Y+'px) scale('+(sc*(t<5.2?.35:1))+')'
       });
       raf=requestAnimationFrame(frame)
     }

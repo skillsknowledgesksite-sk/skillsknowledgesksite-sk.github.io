@@ -1,1 +1,12 @@
-.flow-grid.two{grid-template-columns:1fr 1fr;gap:12px}.flow-fields>section+section{border-top:1px solid var(--line);padding-top:20px}.eyebrow{color:#526ff2;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:800}.appeal-shell{position:relative;width:min(850px,calc(100% - 32px));margin:clamp(34px,8vh,90px) auto}.appeal-shell .flow-heading{padding-right:58px}.appeal-shell .flow-heading h1{font-size:clamp(2rem,5vw,3.35rem)}.appeal-shell .flow-card{padding:clamp(24px,5vw,48px)}.appeal-shell textarea{min-height:clamp(260px,43vh,430px);font-size:1rem;line-height:1.7}.close-only{position:absolute;right:0;top:0;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #dfe5f5;color:#45516e;text-decoration:none;font-size:1.9rem;line-height:1;box-shadow:0 8px 20px rgba(58,77,136,.08)}.close-only:hover{background:#edf1ff;color:#334fd1}.appeal-shell .flow-success{margin:0 auto;min-height:420px;display:flex;flex-direction:column;justify-content:center;align-items:center}.appeal-shell .flow-success[hidden]{display:none}@media(max-width:620px){.flow-grid.two{grid-template-columns:1fr}}
+/* "how an order works" panel (replaces the old card on the home and About pages) */
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:0;max-width:420px;position:relative;counter-reset:fl}
+.flow li{position:relative;padding:0 0 1.5rem 3.4rem;counter-increment:fl}
+.flow li:last-child{padding-bottom:0}
+.flow li::before{content:counter(fl);position:absolute;left:0;top:0;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #4f6bff;color:#3b5bff;font:800 .95rem var(--f-display,inherit);z-index:1;animation:flPulse 4s ease-in-out infinite}
+.flow li:nth-child(2)::before{animation-delay:1s}.flow li:nth-child(3)::before{animation-delay:2s}.flow li:nth-child(4)::before{animation-delay:3s}
+.flow li::after{content:"";position:absolute;left:1.15rem;top:2.4rem;bottom:0;width:2px;background:linear-gradient(#4f6bff,rgba(79,107,255,.15))}
+.flow li:last-child::after{display:none}
+.flow b{display:block;font:800 1.05rem var(--f-display,inherit);color:#1c2542}
+.flow span{display:block;margin-top:.2rem;color:#5b6684;font-size:.9rem;line-height:1.5}
+@keyframes flPulse{0%,70%,100%{box-shadow:0 0 0 0 rgba(79,107,255,0)}20%{box-shadow:0 0 0 9px rgba(79,107,255,.18)}}
+@media(prefers-reduced-motion:reduce){.flow li::before{animation:none}}

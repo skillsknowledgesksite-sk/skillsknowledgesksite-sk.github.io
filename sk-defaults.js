@@ -161,6 +161,6 @@ window.SK_DEFAULTS={
     {n:'03',title:'Made for you',text:'Create a custom order, watch it on the tracking page, chat about it and edit it until it is received.'},
     {n:'04',title:'Next',text:'A fifth skill is coming soon. It will be announced here first.'}
   ],
-'_texts':{lead:'Four skills in one place: Graphics design, Video editing, Coding and Ads. Each comes in a Basic and an Advance mode, and a fifth skill is on its way.',badge:'Opened 7 November 2026 · Founded by Skaiya',statsTitle:'What You Get',statYearsValue:'2026',statYearsLabel:'Opened',statGradeValue:'2',statGradeLabel:'Modes'},
+'_texts':{lead:'Four skills in one place: Graphics design, Video editing, Coding and Ads. Each comes in a Basic and an Advance mode, and a fifth skill is on its way.',badge:'Opened 7 November 2026 · Founded by Skaiya',statsTitle:'My Abilities of Work',statYearsValue:'1',statYearsLabel:'Year Experience',statGradeValue:'A',statGradeLabel:'Grade'},
 '_icons':{"home": ["layout", "stack", "bolt", "video", "palette", "code", "ads", "dot"], "graphics": ["logo", "poster", "social", "thumb", "ads", "ui"], "video": ["reel", "cut", "ads", "caption", "sun", "wave"], "code": ["page", "grid", "phone", "click", "bug", "bolt"]}
 };

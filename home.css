@@ -265,5 +265,5 @@ dialog.fbx{border-radius:24px;background:var(--s-surface)}
 .tile.t-shape{background:none!important;border:0!important;box-shadow:none!important;overflow:visible;padding:0}
 #about{padding-block:clamp(6rem,12vw,10rem)!important}
 
-/* blue dots flying into the hero from every side (herodots.js) */
-.hd-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.hd-dot{position:absolute;border-radius:50%;background:#3b6bff;will-change:transform,opacity}.hero>.wrap{position:relative;z-index:1}
+/* the skills animation has no card behind it and may travel across the whole hero */
+.tile.t-shape{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}.tile.t-shape::before,.tile.t-shape::after{display:none!important}.mark.sm{overflow:visible!important}.hero{overflow:hidden}

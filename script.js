@@ -551,10 +551,10 @@ var yrEl=document.getElementById('yr');if(yrEl)yrEl.textContent=new Date().getFu
   var hd=document.querySelector('header.top');if(!hd||document.querySelector('.nav-back'))return;
   var p=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');if(p===''||p==='index')return;
   if(!document.getElementById('nav-back-css')){var st=document.createElement('style');st.id='nav-back-css';
-    st.textContent='.nav-back{position:absolute;left:clamp(14px,3vw,52px);top:70px;z-index:40;display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .85rem 0 .6rem;border:1px solid rgba(127,127,127,.22);border-radius:999px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#2a3350;font:600 .8rem var(--f-body,inherit);cursor:pointer;transition:transform .2s,background .2s}.nav-back:hover{transform:translateX(-2px);background:#fff}.nav-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
+    st.textContent='.nav-back{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;width:34px;height:30px;margin:8px 0 0 clamp(12px,2.6vw,48px);padding:0;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;transition:transform .2s}:root[data-theme=dark] .nav-back,.nav-back.lt{color:#f1f4ff}.nav-back:hover{transform:translateX(-3px)}.nav-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
     document.head.appendChild(st)}
   var b=document.createElement('button');b.type='button';b.className='nav-back';b.setAttribute('aria-label','Go back');b.title='Back';
-  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   b.addEventListener('click',function(){if(history.length>1&&document.referrer&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='index.html'});
   hd.insertAdjacentElement('afterend',b);
 })();
