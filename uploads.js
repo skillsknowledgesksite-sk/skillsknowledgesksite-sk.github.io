@@ -140,8 +140,8 @@
     var host=el.querySelector('.up-media')||el.querySelector('.thumb');if(!host)return;
     var f=host.querySelector('img');if(f)f.style.visibility='hidden';
     var w=document.createElement('div');w.className='up-sl';
-    w.innerHTML='<div class="up-slt">'+pics.map(function(u){return '<img src="'+esc(u)+'" alt="" loading="lazy" draggable="false">'}).join('')+'</div><button type="button" class="up-sa prev" aria-label="Previous picture" hidden>&#8249;</button><button type="button" class="up-sa next" aria-label="Next picture">&#8250;</button><span class="up-sd">'+pics.map(function(u,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</span>';
-    host.appendChild(w);var i=0,tr=w.querySelector('.up-slt'),pv=w.querySelector('.prev'),nx=w.querySelector('.next'),ds=w.querySelectorAll('.up-sd i');
+    w.innerHTML='<div class="up-slt">'+pics.map(function(u){return '<img src="'+esc(u)+'" alt="" loading="lazy" draggable="false">'}).join('')+'</div><button type="button" class="up-sa prev" aria-label="Previous picture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" class="up-sa next" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><span class="up-sd">'+pics.map(function(u,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</span>';
+    host.appendChild(w);el.classList.add('has-sl');var i=0,tr=w.querySelector('.up-slt'),pv=w.querySelector('.prev'),nx=w.querySelector('.next'),ds=w.querySelectorAll('.up-sd i');
     function go(n){i=Math.max(0,Math.min(pics.length-1,n));tr.style.transform='translateX(-'+(i*100)+'%)';pv.hidden=i===0;nx.hidden=i===pics.length-1;[].forEach.call(ds,function(d,k){d.classList.toggle('on',k===i)})}
     pv.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();go(i-1)});
     nx.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();go(i+1)});
