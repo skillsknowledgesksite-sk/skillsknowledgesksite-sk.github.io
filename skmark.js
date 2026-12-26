@@ -14,22 +14,22 @@
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'};
   function still(){box.innerHTML='<div class="sm-row" style="top:50%">'+LOGO+'<span class="sm-word" style="width:auto">SkillsKnowledge</span></div>'}
   function build(){
-    box.innerHTML='<div class="sm-ring"></div>'+SK.map(function(s){return '<div class="sm-chip">'+svg(s[0])+'</div>'}).join('')+
+    box.innerHTML='<div class="sm-ring"></div>'+Array.apply(null,Array(24)).map(function(){return '<i class="sm-dot"></i>'}).join('')+SK.map(function(s){return '<div class="sm-chip">'+svg(s[0])+'</div>'}).join('')+
       '<div class="sm-row">'+LOGO+'<span class="sm-word"><span class="sm-wi">SkillsKnowledge</span></span></div><div class="sm-cap">5 Skills</div>';
     run()
   }
-  var T=9.6,raf=0,vis=true,t0=0;
+  var T=15,SL=1.4,raf=0,vis=true,t0=0;
   function ease(x){x=x<0?0:x>1?1:x;return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
   function soft(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
   function lerp(a,b,k){return a+(b-a)*k}
   function run(){
     var row=box.querySelector('.sm-row'),logo=row.querySelector('.sm-logo'),word=box.querySelector('.sm-word'),wi=box.querySelector('.sm-wi'),ring=box.querySelector('.sm-ring'),cap=box.querySelector('.sm-cap'),
-        chips=[].slice.call(box.querySelectorAll('.sm-chip')),tw=0,mm=0;
+        chips=[].slice.call(box.querySelectorAll('.sm-chip')),dots=[].slice.call(box.querySelectorAll('.sm-dot')),tw=0,mm=0;
     function measure(){word.style.width='auto';tw=wi.offsetWidth+6;word.style.width='0px'}
     measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
     function frame(now){
       if(!vis){raf=0;return}
-      var t=((now-t0)/1000)%T,W=box.clientWidth||520;
+      var t=((now-t0)/1000/SL)%T,W=box.clientWidth||520;
       if(t<.3&&!mm){measure();mm=1}else if(t>.6)mm=0;
       /* 1 SK appears in the centre. 2 the name writes out, SK slides left.
          3 the name slides left, crosses SK and fades out far away while SK moves to the centre.
@@ -45,30 +45,45 @@
       word.style.opacity=1-soft((hk-.1)/.75);
       var shift=hk*((tw+lw+gap)/2-lw/2);
       row.style.transform='translate(-50%,-50%) translateX('+shift+'px) scale('+rowS+')';
-      /* 4 five dots fly in from the edges of the hero in zigzags, 5 meet in the middle and circle, 6 collide into SK, which pops and stays. */
-      var cl=function(x){return x<0?0:x>1?1:x},pop=1+.16*Math.sin(Math.PI*cl((t-7.75)/.7));
+      /* Slow sequence: many dots stream in from all four edges (zigzag), all vanish except the five, the five orbit on a tilted ellipse,
+         turn into the five skill logos while the centre reads "5 Skills", everything folds together, then SK comes back and stays. */
+      var cl=function(x){return x<0?0:x>1?1:x},pop=1+.16*Math.sin(Math.PI*cl((t-12.1)/.7));
       row.style.transform='translate(-50%,-50%) translateX('+shift+'px) scale('+(rowS*pop)+')';
-      row.style.opacity=t<3.6?rowO:(t<9.2?1:1-soft((t-9.2)/.4));
-      var ck=soft((t-5.1)/.7),R0=Math.min(W*.3,125),col=soft((t-7.2)/.65),R=R0*(1-col),spin=(t-5.2)*3.4;
-      ring.style.width=(2*R0)+'px';ring.style.height=(2*R0)+'px';ring.style.transform='translate(-50%,-50%)';
-      ring.style.opacity=Math.max(0,soft((t-5.2)/.6)*.6*(1-col));
-      cap.style.opacity=0;
+      row.style.opacity=t<3.6?rowO:(t<8?1:(t<8.6?1-soft((t-8)/.6):(t<11.8?0:(t<14.4?soft((t-11.8)/.5):1-soft((t-14.4)/.6)))));
+      var R0=Math.min(W*.3,125)*1.35,RX=R0,RY=R0*.42,TH=-16*Math.PI/180,cT=Math.cos(TH),sT=Math.sin(TH),
+          col=soft((t-11)/.95),ck=soft((t-8.4)/.8),oa=t>7.3?(t-7.3)*2.1:0;
+      ring.style.width=(2*RX*(1-col))+'px';ring.style.height=(2*RY*(1-col))+'px';ring.style.transform='translate(-50%,-50%) rotate(-16deg)';
+      ring.style.opacity=Math.max(0,soft((t-7.4)/.8)*.7*(1-col));
+      cap.style.opacity=Math.max(0,soft((t-8.7)/.6)*(1-soft((t-10.6)/.5)));
       var hr=hero?hero.getBoundingClientRect():null,br=box.getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height*.54,
           hw=hr?hr.width:W*2,hh=hr?hr.height:W,L=hr?hr.left:cx-hw/2,Tp=hr?hr.top:cy-hh/2;
-      var START=[[L+hw*.3-cx,Tp-cy-30],[L+hw-cx+30,Tp+hh*.3-cy],[L+hw*.62-cx,Tp+hh-cy+30],[L-cx-30,Tp+hh*.68-cy],[L+hw*.86-cx,Tp-cy-30]];
+      function edge(e,r){var x,y;if(e===0){x=L+hw*r;y=Tp-30}else if(e===1){x=L+hw+30;y=Tp+hh*r}else if(e===2){x=L+hw*r;y=Tp+hh+30}else{x=L-30;y=Tp+hh*r}return [x-cx,y-cy]}
+      function rnd(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+      function fly(sp,tg,k,amp,ph){var dx=tg[0]-sp[0],dy=tg[1]-sp[1],ln=Math.sqrt(dx*dx+dy*dy)||1,zz=Math.sin(k*Math.PI*3+ph)*amp*(1-k);return [lerp(sp[0],tg[0],k)+(-dy/ln)*zz,lerp(sp[1],tg[1],k)+(dx/ln)*zz]}
+      /* the many extra dots */
+      dots.forEach(function(d,i){
+        if(t<3.3||t>=8.1){d.style.opacity=0;return}
+        var sp=edge(i%4,.08+.84*rnd(i+3)),a=rnd(i+40)*6.283,rr=Math.sqrt(rnd(i+80)),tg=[Math.cos(a)*RX*1.7*rr,Math.sin(a)*RY*2.6*rr],
+            k=soft(cl((t-3.3-rnd(i+9)*1.9)/2)),pt=fly(sp,tg,k,55+30*rnd(i+5),rnd(i)*6),
+            fl=k>=1?Math.sin(t*1.7+i)*3:0,out=soft((t-7-rnd(i+17)*.5)/.6);
+        d.style.opacity=(1-out)*Math.min(1,k*5);
+        d.style.transform='translate('+(pt[0]+fl)+'px,'+(pt[1]+fl)+'px) scale('+(1-.8*out)+')'
+      });
+      var START=[edge(0,.3),edge(1,.3),edge(2,.62),edge(3,.68),edge(0,.86)];
       chips.forEach(function(c,i){
-        if(t<3.7||t>=8.2){c.style.opacity=0;return}
-        var a=i*2*Math.PI/5+(t>5.2?spin:0),tx=R0*Math.cos(i*2*Math.PI/5),ty=R0*Math.sin(i*2*Math.PI/5),sp=START[i],
-            k=soft(cl((t-3.7-i*.14)/1.7)),X,Y,sc,o;
-        if(t<5.2){
-          var dx=tx-sp[0],dy=ty-sp[1],ln=Math.sqrt(dx*dx+dy*dy)||1,zz=Math.sin(k*Math.PI*4)*80*(1-k);
-          X=lerp(sp[0],tx,k)+(-dy/ln)*zz;Y=lerp(sp[1],ty,k)+(dx/ln)*zz;sc=.55;o=Math.min(1,k*6)
-        }else{X=R*Math.cos(a);Y=R*Math.sin(a);sc=lerp(.55,1,ck)*(1-.7*col);o=1-Math.max(0,(col-.8)/.2)}
+        if(t<3.4||t>=12.2){c.style.opacity=0;return}
+        var a0=i*2*Math.PI/5,a=a0+oa,ex=RX*(1-col),ey=RY*(1-col),
+            ox=ex*Math.cos(a),oy=ey*Math.sin(a),X=ox*cT-oy*sT,Y=ox*sT+oy*cT,
+            fr=(Math.sin(a)+1)/2,sc,o=1,k=soft(cl((t-3.4-i*.2)/2.4));
+        if(t<7.3){
+          var tx=RX*Math.cos(a0),ty=RY*Math.sin(a0),tg=[tx*cT-ty*sT,tx*sT+ty*cT],pt=fly(START[i],tg,k,70,i*1.3);
+          X=pt[0]+(k>=1?Math.sin(t*1.7+i*2)*3:0);Y=pt[1];sc=.35;o=Math.min(1,k*6)
+        }else{sc=lerp(.35,.72+.4*fr,ck)*(1-.7*col);o=1-Math.max(0,(col-.8)/.2)}
         if(ck<.5){c.style.background='#3b6bff';c.style.borderColor='#3b6bff';c.style.boxShadow='0 0 12px 3px rgba(59,107,255,.5)'}
         else{c.style.background='#fff';c.style.borderColor='#4f6bff';c.style.boxShadow='0 8px 18px rgba(47,107,255,.18)'}
         c.firstChild.style.opacity=ck<.5?0:(ck-.5)*2;
-        c.style.zIndex=5;c.style.opacity=o;
-        c.style.transform='translate('+X+'px,'+Y+'px) scale('+(sc*(t<5.2?.35:1))+')'
+        c.style.zIndex=3+Math.round(fr*4);c.style.opacity=o;
+        c.style.transform='translate('+X+'px,'+Y+'px) scale('+sc+')'
       });
       raf=requestAnimationFrame(frame)
     }

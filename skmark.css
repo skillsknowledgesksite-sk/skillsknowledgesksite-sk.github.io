@@ -17,3 +17,4 @@
 :root[data-theme=dark] .sm-chip{background:#1b2140;border-color:#6f88ff;color:#9fb2ff;box-shadow:0 8px 18px rgba(0,0,0,.35)}
 :root[data-theme=dark] .tile.t-shape,:root[data-theme=dark] .t-shape{background:none!important;border:0!important;box-shadow:none!important}
 :root[data-theme=dark] .tile.t-shape::before,:root[data-theme=dark] .tile.t-shape::after{display:none!important}
+.sm-dot{position:absolute;left:50%;top:54%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#3b6bff;box-shadow:0 0 10px 2px rgba(59,107,255,.45);opacity:0;will-change:transform,opacity}

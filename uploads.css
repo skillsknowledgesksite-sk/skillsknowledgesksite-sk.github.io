@@ -106,3 +106,4 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-sw i::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}
 .up-sw input:checked+i{background:#7c3aed}.up-sw input:checked+i::after{transform:translateX(13px)}
 .up-cs{margin:4px 0;font-size:.85rem;opacity:.75}
+.up-hp{position:relative}.up-sw-h{position:absolute;right:0;top:.7rem;margin:0}

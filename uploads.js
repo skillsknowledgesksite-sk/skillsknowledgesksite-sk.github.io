@@ -126,10 +126,12 @@
     var h='';
     if(cats.length)h+='<div class="up-pills" data-k="c"><button type="button" class="up-pl'+(FC?'':' on')+'" data-v="">All</button>'+cats.map(function(c){return '<button type="button" class="up-pl'+(FC===c?' on':'')+'" data-v="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
     if(subs.length)h+='<div class="up-pills sub" data-k="s"><button type="button" class="up-pl'+(FS?'':' on')+'" data-v="">All</button>'+subs.map(function(c){return '<button type="button" class="up-pl'+(FS===c?' on':'')+'" data-v="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
-    h+='<label class="up-sw"><span>Hover effects</span><input type="checkbox" '+(hovOn()?'checked':'')+' aria-label="Hover effects on or off"><i></i></label>';
-    b.innerHTML=h;box.parentNode.insertBefore(b,box);
+    var sec=box.closest('section')||box.parentNode,hd=sec.querySelector('h2'),hp=hd?hd.parentNode:null,sw0=document.getElementById('up-swh');if(sw0)sw0.remove();
+    var sw=document.createElement('label');sw.id='up-swh';sw.className='up-sw up-sw-h';sw.innerHTML='<span>Hover effects</span><input type="checkbox" '+(hovOn()?'checked':'')+' aria-label="Hover effects on or off"><i></i>';
+    if(hp){hp.classList.add('up-hp');hp.appendChild(sw)}else h+=sw.outerHTML;
+    b.innerHTML=h;if(h)box.parentNode.insertBefore(b,box);
     b.addEventListener('click',function(e){var x=e.target.closest('.up-pl');if(!x)return;var k=x.parentNode.getAttribute('data-k'),v=x.getAttribute('data-v');if(k==='c'){FC=v;FS=''}else FS=v;bar(box,pk);applyF(box)});
-    b.querySelector('.up-sw input').addEventListener('change',function(e){try{localStorage.setItem('sk_hover',e.target.checked?'1':'0')}catch(x){}hov(box)});
+    var swi=document.querySelector('#up-swh input')||b.querySelector('.up-sw input');if(swi)swi.addEventListener('change',function(e){try{localStorage.setItem('sk_hover',e.target.checked?'1':'0')}catch(x){}hov(box)});
     applyF(box);
   }
   function render(d){

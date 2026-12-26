@@ -50,9 +50,9 @@
     var m=u.user_metadata||{};pr=pr||{};
     return {id:u.id,email:u.email||'',username:pr.username||'',
       name:pr.display_name||m.display_name||m.full_name||m.name||(u.email||'').split('@')[0]||'Member',
-      photo:m.custom_avatar||'',bio:pr.bio||'',phone:pr.phone||'',phoneOk:!!pr.phone_verified,phoneAsked:pr.phone_verify_asked||'',
+      photo:m.custom_avatar||'',bio:pr.bio||'',phone:pr.phone||'',phoneOk:!!pr.phone_verified,phoneAsked:pr.phone_verify_asked||'',phoneNo:pr.phone_rejected||'',phoneNote:pr.phone_reject_note||'',
       since:pr.created_at||u.created_at||'',unchanged:pr.username_changed_at||'',waived:!!pr.username_cooldown_waived,
-      role:pr.role||'member',blocked:!!pr.blocked&&(!pr.blocked_until||new Date(pr.blocked_until).getTime()>Date.now()),reason:pr.block_reason||'',code:pr.block_code||'',website:pr.website||'',location:pr.location||'',
+      role:pr.role||'member',blocked:!!pr.blocked&&(!pr.blocked_until||new Date(pr.blocked_until).getTime()>Date.now()),reason:pr.block_reason||'',code:pr.block_code||'',until:(pr.blocked_until&&new Date(pr.blocked_until).getTime()>Date.now())?pr.blocked_until:'',biz:!!pr.block_biz,website:pr.website||'',location:pr.location||'',
       provider:(u.app_metadata&&u.app_metadata.provider)||'google',emailOk:!!pr.email_verified,emailSrc:pr.email_source||'password',ids:(u.identities||[]).map(function(i){return {id:i.identity_id||i.id,provider:i.provider}}),pwAt:m.pw_changed_at||'',hasPw:!!m.pw_changed_at||!!pr.pw_set||((u.app_metadata&&u.app_metadata.provider)||'google')==='email',created:u.created_at,unlockAt:pr.points_unlock_at||(u.created_at?new Date(new Date(u.created_at).getTime()+3600000).toISOString():''),until:pr.blocked_until||'',last:u.last_sign_in_at,prefs:m.prefs||{},ready:ready};
   }
   function getProfile(t,id){
@@ -762,14 +762,17 @@
   function terminated(u){
     if($('.un-back.term'))return;
     var c0=rd(UKEY)||{},k=(u&&(u.email||u.username))||c0.email||c0.username||'';
-    if(k&&!(u&&(u.reason||u._f))){
+    if(k&&!(u&&u._f)){
       api('/rest/v1/rpc/account_block_info',{method:'POST',body:{identifier:k}}).then(function(j){
         var o=Object.assign({email:/@/.test(k)?k:'',username:/@/.test(k)?'':k},u||{},{_f:1});
-        if(j&&typeof j==='object'){if(j.reason)o.reason=j.reason;if(j.code)o.code=j.code;if(j.until)o.until=j.until}
+        if(j&&typeof j==='object'){if(j.reason)o.reason=j.reason;if(j.code)o.code=j.code;if(j.until)o.until=j.until;o.biz=!!j.biz}
         terminated2(o)},function(){terminated2(Object.assign({},u||{},{_f:1}))});
       return}
     terminated2(u);
   }
+  function daysTxt(until,biz){var e=new Date(until),n=new Date(),c=0;if(!(e>n))return 'a moment';
+    if(biz){var d=new Date(n);d.setHours(12,0,0,0);while(d<e){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6)c++}c=Math.max(1,c);return c+(c===1?' business day':' business days')}
+    c=Math.max(1,Math.ceil((e-n)/864e5));return c+(c===1?' day':' days')}
   function terminated2(u){
     if($('.un-back.term'))return;
     var old=$('.un-back');if(old)old.remove();
@@ -781,7 +784,7 @@
       '<h2 id="tm-h">'+(u&&u.until?'Your account is suspended':'Your account has been terminated')+'</h2>'+
       '<p>'+(who?esc(who)+' has':'This account has')+' been blocked by the site owner, so you can no longer use your profile or settings.</p>'+
       (rich?'<div class="un-reason">'+rich+'</div>':'')+(u&&u.code?'<p class="un-code">Code: '+esc(u.code)+'</p>':'')+
-      (u&&u.until?'<p>You can use the website again on <b>'+esc(fmt(u.until))+'</b>.</p>':'<p>If you think this is a mistake, you can send an appeal. Otherwise log out.</p>')+
+      (u&&u.until?'<p>You will be unblocked in about <b>'+daysTxt(u.until,u.biz)+'</b>.</p>':'<p>If you think this is a mistake, you can send an appeal. Otherwise log out.</p>')+
       '<div class="un-row"><button class="un-link" type="button" id="tm-out">Log out</button><a class="btn btn-solid btn-sm" id="tm-ap" href="'+(web?'appeal':'appeal.html')+q+'">Appeal</a></div></div>');
     d.classList.add('term');
     $('#tm-out',d).addEventListener('click',function(){clear();try{localStorage.removeItem(PKEY)}catch(e){}go('index')});
@@ -889,9 +892,10 @@
   function phoneField(u){
     var L=window.SKM?SKM.countries():[],sp=phoneSplit(u.phone),dis=u.ready?'':' disabled';
     var curObj=L.filter(function(c){return c.iso===sp.iso})[0]||null;
-    var st=!u.phone?'':u.phoneOk?'<small class="ph-st ok">Verified</small>':'<small class="ph-st">Unverified</small>';
+    var rej=!!(u.phone&&!u.phoneOk&&u.phoneNo&&u.phoneNo===u.phone);
+    var st=!u.phone?'':u.phoneOk?'<small class="ph-st ok">Verified</small>':rej?'<small class="ph-st bad">Not verified</small>':'<small class="ph-st">Unverified</small>';
     var info='';
-    if(u.phone&&!u.phoneOk)info='<span class="ph-ib"><button type="button" class="ph-i" id="ph-i" aria-label="About phone verification" aria-expanded="false">i</button><span class="ph-tip" id="ph-tip" role="tooltip">'+(u.phoneAsked?'<b>Verification requested</b><span>We check numbers by hand. You will get a notification here when yours is verified.</span>':'<b>Verify your number</b><span>To use Points.</span><button type="button" class="ph-black ph-sm" id="ph-open">Verify</button>')+'</span></span>';
+    if(u.phone&&!u.phoneOk)info='<span class="ph-ib"><button type="button" class="ph-i" id="ph-i" aria-label="About phone verification" aria-expanded="false">i</button><span class="ph-tip" id="ph-tip" role="tooltip">'+(rej?'<b>Number not verified</b><span>'+esc(u.phoneNote||'We could not verify this number. Please enter your real, working number.')+'</span>':u.phoneAsked?'<b>Verification requested</b><span>We check numbers by hand. You will get a notification here when yours is verified.</span>':'<b>Verify your number</b><span>To use Points.</span><button type="button" class="ph-black ph-sm" id="ph-open">Verify</button>')+'</span></span>';
     if(!L.length)return '<label>Phone<input id="p-tel" type="tel" maxlength="20" placeholder="+92 300 0000000" value="'+esc(u.phone)+'" autocomplete="tel"'+dis+'></label>';
     var dialTxt=curObj?'+'+curObj.dial:'+Code';
     return '<div class="ph-field"><div class="ph-top"><span class="ph-lbl">Phone</span>'+st+'</div><div class="ph-row">'+
