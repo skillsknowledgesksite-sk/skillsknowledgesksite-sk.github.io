@@ -780,12 +780,17 @@
     var who=(u&&(u.username?'@'+u.username:u.email))||'',known=(u&&(u.email||u.username))||'';
     var rich=u&&u.reason?(window.skRich?window.skRich(u.reason):esc(u.reason)):'';
     var q='?k=account'+(known?'&i='+encodeURIComponent(known):'')+(u&&u.code?'&c='+encodeURIComponent(u.code):'');
+    if(!document.getElementById('tm-css')){var st=document.createElement('style');st.id='tm-css';st.textContent='.term-box{text-align:left;max-width:460px}.term-box .tm-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(220,38,38,.1);color:#dc2626;margin:0 0 .8rem}.term-box .tm-ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.term-box h2{margin:0 0 1rem}.tm-sec{margin:0 0 1rem}.tm-sec h3{margin:0 0 .4rem;font:800 .78rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.6}.tm-sec p{margin:.3rem 0}.tm-sec ul{margin:.3rem 0 0;padding-left:1.1rem;display:grid;gap:.25rem}.tm-code{font-size:.85rem;opacity:.75}.tm-note{font-size:.88rem;opacity:.75}';document.head.appendChild(st)}
+    var sus=!!(u&&u.until),ap=(web?'appeal':'appeal.html')+q;
     var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true" aria-labelledby="tm-h">'+
-      '<h2 id="tm-h">'+(u&&u.until?'Your account is suspended':'Your account has been terminated')+'</h2>'+
-      '<p>'+(who?esc(who)+' has':'This account has')+' been blocked by the site owner, so you can no longer use your profile or settings.</p>'+
-      (rich?'<div class="un-reason">'+rich+'</div>':'')+(u&&u.code?'<p class="un-code">Code: '+esc(u.code)+'</p>':'')+
-      (u&&u.until?'<p>You will be unblocked in about <b>'+daysTxt(u.until,u.biz)+'</b>.</p>':'<p>If you think this is a mistake, you can send an appeal. Otherwise log out.</p>')+
-      '<div class="un-row"><button class="un-link" type="button" id="tm-out">Log out</button><a class="btn btn-solid btn-sm" id="tm-ap" href="'+(web?'appeal':'appeal.html')+q+'">Appeal</a></div></div>');
+      '<div class="tm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg></div>'+
+      '<h2 id="tm-h">'+(sus?'Your account is suspended':'Your account was terminated')+'</h2>'+
+      '<div class="tm-sec"><h3>What happened</h3><p>'+(who?'<b>'+esc(who)+'</b>':'This account')+' was '+(sus?'suspended':'terminated')+' by the site owner, so you can no longer use your profile or settings.</p>'+
+      (rich?'<div class="un-reason">'+rich+'</div>':'')+(u&&u.code?'<p class="tm-code">Reference code <b>'+esc(u.code)+'</b></p>':'')+'</div>'+
+      '<div class="tm-sec"><h3>What you can do</h3>'+
+      (sus?'<p>You will be unblocked in about <b>'+daysTxt(u.until,u.biz)+'</b>. You do not need to do anything.</p><ul><li>You can still send an appeal if you think this is a mistake.</li></ul>'
+        :'<p>If you think this was a mistake, you can:</p><ul><li>Send an appeal and explain what happened.</li><li>Keep your reference code, it helps us find your case.</li></ul><p class="tm-note">If the appeal is accepted, your account is restored.</p>')+'</div>'+
+      '<div class="un-row"><button class="un-link" type="button" id="tm-out">Log out</button><a class="btn btn-solid btn-sm" id="tm-ap" href="'+ap+'">Send an appeal</a></div></div>');
     d.classList.add('term');
     $('#tm-out',d).addEventListener('click',function(){clear();try{localStorage.removeItem(PKEY)}catch(e){}go('index')});
   }
