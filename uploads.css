@@ -108,7 +108,7 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-cs{margin:4px 0;font-size:.85rem;opacity:.75}
 .up-hp{position:relative}.up-sw-h{position:absolute;right:0;top:.7rem;margin:0}
 .up-sl{position:absolute;inset:0;overflow:hidden;z-index:2;border-radius:inherit}.up-slt{display:flex;height:100%;transition:transform .5s cubic-bezier(.4,0,.2,1)}.up-slt img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block}
-.up-sa{position:absolute;top:8px;width:20px;height:20px;padding:0;border-radius:50%;border:0;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center;z-index:5;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;box-shadow:0 0 10px 3px rgba(124,92,255,.75),0 0 22px 8px rgba(47,155,255,.45)}.up-sa svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.up-sa.prev{left:8px}.up-sa.next{right:8px}.up-sa[hidden]{display:none}
+.up-sa{position:absolute;top:8px;width:20px;height:20px;padding:0;border-radius:50%;border:0;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center;z-index:5;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;box-shadow:0 0 5px 1px rgba(0,214,200,.85),0 0 11px 2px rgba(30,150,255,.4)}.up-sa svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.up-sa.prev{left:8px}.up-sa.next{right:8px}.up-sa[hidden]{display:none}
 .up-classic:hover .up-sa,.up-classic:focus-within .up-sa{opacity:1;transform:none}@media (hover:none){.up-sa{opacity:1;transform:none}}
 .up-tag,.up-cap,.up-cart{z-index:4}.up-classic .thumb>span{z-index:4}
 
@@ -118,3 +118,9 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-dot{flex:none;width:8px;height:8px;min-width:8px;aspect-ratio:1/1;margin-right:.45em}
 .up-classic:hover .up-dot{width:6px;height:6px;min-width:6px}
 @media (hover:none){.up-classic .thumb>span{left:0}}
+
+/* full preview: arrows and label pill */
+.up-pv .up-sa{top:50%;margin-top:-14px;width:28px;height:28px;opacity:0;transform:none}.up-pv .up-sa svg{width:16px;height:16px}
+.up-pv:hover .up-sa,.up-pv:focus-within .up-sa{opacity:1}@media (hover:none){.up-pv .up-sa{opacity:1}}
+.up-pv .up-sa.prev{left:12px}.up-pv .up-sa.next{right:12px}
+.up-pvl{position:absolute;left:0;top:14px;z-index:4;display:inline-flex;align-items:center;padding:.25rem .7rem .25rem .6rem;border-radius:0 99px 99px 0;background:rgba(10,12,22,.78);color:#fff;font:700 .72rem/1.3 var(--f-body,inherit)}

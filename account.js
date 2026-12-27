@@ -418,9 +418,10 @@
       var ok=linkAllowed(i.link),ext=/^https:/i.test(i.link||''),cat=ntfCat(i);
       close();
       var CH={important:'Important',appeal:'Appeal',comment:'Comment',general:'Website update'},label=i.kind==='welcome'?'Welcome':(CH[cat]||'Update');
+      var bt=nmBtn(i.body);
       var d=overlay('<div class="un-box ntf-modal'+(i.kind==='warn'||cat==='important'?' warn':'')+'" role="dialog" aria-modal="true" aria-labelledby="nm-h"><div class="nm-hero"><span class="ntf-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[i.kind]||ICONS[cat]||ICONS.bell)+'</svg></span></div><h2 id="nm-h">'+esc(i.title)+'</h2>'+(i.body?'<p class="nm-body">'+nmBody(i.body,1)+'</p>':'')+
         '<div class="nm-meta"><time>'+esc(fmt(i.created_at))+'</time><i>&middot;</i><span>'+esc(ago(i.created_at))+'</span></div>'+
-        '<div class="ntf-mb">'+(ok?'<a class="ntf-go" href="'+esc(i.link)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>See</a>':'')+'<button type="button" class="ntf-rm">Delete</button><button type="button" class="ntf-x">Close</button></div></div>');
+        '<div class="ntf-mb">'+(ok?'<a class="ntf-go" href="'+esc(i.link)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(bt.see)+'</a>':'')+'<button type="button" class="ntf-rm">'+esc(bt.del)+'</button><button type="button" class="ntf-x">'+esc(bt.close)+'</button></div></div>');
       d.querySelector('.ntf-rm').addEventListener('click',function(){delItem(i.id,null);shut()});
       var x=d.querySelector('.ntf-x');x.focus();
       function shut(){fade(d);document.removeEventListener('keydown',esc2)}
@@ -758,7 +759,8 @@
     setTimeout(function(){emIn.focus()},50);
   }
 
-  function nmBody(b,br){var m=/^\[([a-z]{2})\]\s*/.exec(b||''),f='',t=String(b||'');if(m){f='<img class="nm-flag" src="https://flagcdn.com/w40/'+m[1]+'.png" alt="" onerror="this.remove()"> ';t=t.slice(m[0].length)}var h=esc(t);if(br)h=h.replace(/\n/g,'<br>');return f+h}
+  function nmBtn(b){var m=/\[btn:([^\]]*)\]\s*$/.exec(b||''),p=m?m[1].split('|'):[];return {see:(p[0]||'').trim()||'See',del:(p[1]||'').trim()||'Delete',close:(p[2]||'').trim()||'Close'}}
+  function nmBody(b,br){b=String(b||'').replace(/\s*\[btn:[^\]]*\]\s*$/,'');if(!br&&/\n\s*History\n/.test(b))b=b.split(/\n\s*\n/).slice(0,2).join(' · ');var m=/^\[([a-z]{2})\]\s*/.exec(b||''),f='',t=String(b||'');if(m){f='<img class="nm-flag" src="https://flagcdn.com/w40/'+m[1]+'.png" alt="" onerror="this.remove()"> ';t=t.slice(m[0].length)}var h=esc(t);if(br)h=h.replace(/\n/g,'<br>');return f+h}
   function overlay(inner){var d=document.createElement('div');d.className='un-back';d.innerHTML=inner;document.body.appendChild(d);return d}
   function terminated(u){
     if($('.un-back.term')||$('.un-back.dev'))return;

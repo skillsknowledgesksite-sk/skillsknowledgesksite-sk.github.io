@@ -91,9 +91,10 @@
     var s=find(id);if(!s)return;
     var img=safeUrl(s.img),t=tags(s.tags),pr=priceTxt(s.price);
     var more=(s.gallery||[]).map(safeUrl).filter(Boolean);
+    var pvPics=[img].concat((s.slides||[]).map(safeUrl)).filter(Boolean),pvI=0;
     var ov=document.createElement('div');ov.className='up-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
     ov.innerHTML='<div class="up-dt'+(cfgG.previewLayout==='stack'?' stack':'')+'"><button class="up-x" type="button" aria-label="Close">&times;</button>'+
-      '<div class="up-pv" style="--fit:'+(cfgG.previewFit==='cover'?'cover':'contain')+';--ratio:'+esc(cfgG.previewRatio)+(s.bg?';--bgc:'+esc(s.bg).replace(/;/g,''):'')+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(s.title)+'">':'')+'</div>'+
+      '<div class="up-pv" style="--fit:'+(cfgG.previewFit==='cover'?'cover':'contain')+';--ratio:'+esc(cfgG.previewRatio)+(s.bg?';--bgc:'+esc(s.bg).replace(/;/g,''):'')+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(s.title)+'">':'')+(s.label?'<span class="up-pvl">'+dot(s)+esc(s.label)+'</span>':'')+(pvPics.length>1?'<button type="button" class="up-sa prev" aria-label="Previous picture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" class="up-sa next" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>':'')+'</div>'+
       '<div class="up-bd"><section class="up-sec"><h2 class="up-h up-h0">'+ico('t')+esc(s.title)+'</h2>'+
       '<div class="up-row">'+(s.year?'<span class="ad-muted">'+esc(s.year)+'</span>':'')+(pr?'<span class="up-price">'+esc(pr)+'</span>':'')+(s.buyOn&&+s.price>0?'<a class="up-b buy" href="checkout.html?item=upload&plan='+encodeURIComponent(s.id)+'">'+esc(s.buyText||'Buy')+'</a>':'')+cartBtn(s,'in-dt')+'</div>'+
       ((s.cat||s.sub)?'<p class="up-cs">'+esc([s.cat,s.sub].filter(Boolean).join(' › '))+'</p>':'')+(t.length?'<ul class="chips"'+tcs(s)+'>'+t.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</section>'+
@@ -110,6 +111,9 @@
       if(e.target===ov||e.target.closest('.up-x'))return close();
       var m=e.target.closest('.up-mt');if(m){var im=ov.querySelector('.up-pv img');if(!im){im=document.createElement('img');ov.querySelector('.up-pv').appendChild(im)}im.src=m.getAttribute('data-src')}
     });
+    var pvp=ov.querySelector('.up-pv .prev'),pvn=ov.querySelector('.up-pv .next');
+    function pvGo(n){pvI=Math.max(0,Math.min(pvPics.length-1,n));var im=ov.querySelector('.up-pv img');if(!im){im=document.createElement('img');ov.querySelector('.up-pv').insertBefore(im,ov.querySelector('.up-pv').firstChild)}im.src=pvPics[pvI];pvp.hidden=pvI===0;pvn.hidden=pvI===pvPics.length-1}
+    if(pvp&&pvn){pvp.addEventListener('click',function(e){e.stopPropagation();pvGo(pvI-1)});pvn.addEventListener('click',function(e){e.stopPropagation();pvGo(pvI+1)})}
     var x=ov.querySelector('.up-x');if(x)x.focus();
   }
   /* category filter (graphics, video and code pages only) and the hover on/off switch (home) */

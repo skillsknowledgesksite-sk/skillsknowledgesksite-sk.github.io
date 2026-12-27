@@ -59,7 +59,12 @@
   function pkr(n){return window.SKM?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   var P={bal:0,rate:28,use:0,disc:0};
   function calc(){var on=$('#pt-use')&&$('#pt-use').checked;var max=Math.floor(plan.p/P.rate);P.use=on?Math.min(P.bal,max):0;P.disc=Math.floor(P.use*P.rate)}
-  function sum(){calc();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0));$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}
+  var FEES=[];
+  function feeOf(f){return f.pct?Math.round(plan.p*(+f.amount||0)/100):Math.round(+f.amount||0)}
+  function feeTot(){return FEES.reduce(function(a,f){return a+feeOf(f)},0)}
+  function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f);return '<div class="co-line co-fee"><span><b>'+esc2(f.big)+'</b>'+(f.small?'<small>'+esc2(f.small)+'</small>':'')+'</span><b>'+(f.pct?esc2(f.amount)+'% · ':'')+pkr(a)+'</b></div>'}).join('')}
+  function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function sum(){calc();feeHtml();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0)+feeTot());$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}
   function plans(){if(window.__ckCco){var c=window.__ckCco,E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
       $('#co-plans').className='co-items co-cco';
       $('#co-plans').innerHTML='<details class="ct-it" open><summary><span class="ct-th co-ccoic">CCO</span><span class="ct-n"><b>'+E(c.title)+'</b><small>Create Custom Order</small></span><span class="ct-p">'+pkr(c.price)+'</span><a class="co-edit" href="'+({graphics:'graphics',code:'code',video:'video',ads:'ads'}[c.skill]||'index')+'.html?cco='+E(c.skill)+'" aria-label="Edit this order" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a><svg class="ct-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="ct-bd"><p><b>'+E(plan.n)+'</b></p><p class="cc-desc">'+E(c.desc)+'</p>'+(c.files&&c.files.length?'<ul class="chips">'+c.files.map(function(f){return '<li>'+E(f.name)+'</li>'}).join('')+'</ul>':'<p>No attachments.</p>')+'</div></details>';return}
@@ -145,5 +150,6 @@
   if(window.__ckCart){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   if(window.__ckCart&&!window.__ckCco){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   document.title='Checkout - '+it.name+' | SkillsKnowledge';plans();methods();sum();loadPts();
+  (function(){var C=window.SK_CFG||{};if(!(C.url&&C.anon))return;fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/fees_get',{method:'POST',headers:{apikey:C.anon,'Content-Type':'application/json'},body:JSON.stringify({p_kind:window.__ckCco?'cco':'common'})}).then(function(r){return r.ok?r.json():[]}).then(function(l){if(Array.isArray(l)&&l.length){FEES=l;sum()}}).catch(function(){})})();
   }
 })();
