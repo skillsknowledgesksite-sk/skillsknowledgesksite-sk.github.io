@@ -108,7 +108,13 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-cs{margin:4px 0;font-size:.85rem;opacity:.75}
 .up-hp{position:relative}.up-sw-h{position:absolute;right:0;top:.7rem;margin:0}
 .up-sl{position:absolute;inset:0;overflow:hidden;z-index:2;border-radius:inherit}.up-slt{display:flex;height:100%;transition:transform .5s cubic-bezier(.4,0,.2,1)}.up-slt img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block}
-.up-sa{position:absolute;top:8px;width:24px;height:24px;padding:0;border-radius:50%;border:0;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.3)}.up-sa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.up-sa.prev{left:8px}.up-sa.next{right:8px}.up-sa[hidden]{display:none}
-.has-sl.up-classic .thumb>span{left:40px}.has-sl .up-tag{margin-left:32px}
-.up-sd{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:5px;justify-content:center;z-index:3;pointer-events:none}.up-sd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}.up-sd i.on{background:#fff}
+.up-sa{position:absolute;top:8px;width:20px;height:20px;padding:0;border-radius:50%;border:0;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center;z-index:5;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;box-shadow:0 0 10px 3px rgba(124,92,255,.75),0 0 22px 8px rgba(47,155,255,.45)}.up-sa svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.up-sa.prev{left:8px}.up-sa.next{right:8px}.up-sa[hidden]{display:none}
+.up-classic:hover .up-sa,.up-classic:focus-within .up-sa{opacity:1;transform:none}@media (hover:none){.up-sa{opacity:1;transform:none}}
 .up-tag,.up-cap,.up-cart{z-index:4}.up-classic .thumb>span{z-index:4}
+
+/* label pill: flush with the left edge; on hover slides to a small pill at top centre */
+.up-classic .thumb>span{left:0;top:12px;display:inline-flex;align-items:center;border-radius:0 99px 99px 0;transition:left .3s,top .3s,transform .3s,font-size .3s,padding .3s,border-radius .3s}
+.up-classic:hover .thumb>span,.up-classic:focus-within .thumb>span{left:50%;top:8px;transform:translateX(-50%);font-size:.6rem;padding:.15rem .5rem;border-radius:99px}
+.up-dot{flex:none;width:8px;height:8px;min-width:8px;aspect-ratio:1/1;margin-right:.45em}
+.up-classic:hover .up-dot{width:6px;height:6px;min-width:6px}
+@media (hover:none){.up-classic .thumb>span{left:0}}

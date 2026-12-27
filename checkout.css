@@ -75,3 +75,13 @@
 .co-logo{pointer-events:none;-webkit-user-drag:none}
 .co-edit{display:inline-grid;place-items:center;width:34px;height:34px;margin-left:.5rem;border-radius:50%;color:inherit;border:1px solid rgba(127,127,127,.35);flex:none}
 .co-edit:hover{background:rgba(127,127,127,.15)}.co-edit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* Place order button: steady shape on hover (no sweep, no lift, no edge lines) */
+#co-go.btn-solid,#co-go.btn-solid:hover,#co-go.btn-solid:focus-visible{border:0;border-radius:999px;transform:none;filter:none;animation:none;outline:0}
+#co-go.btn-solid{transition:background-color .25s,box-shadow .25s}
+#co-go.btn-solid:hover:not(:disabled),#co-go.btn-solid:focus-visible{background:#6d5ef0;background-image:none;box-shadow:0 8px 22px rgba(109,94,240,.38)}
+/* Use my points: small styled checkbox, left aligned */
+.co-ptuse{justify-content:flex-start;text-align:left;gap:10px}
+.co-ptuse input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:2px solid #9aa4c7;border-radius:6px;background:#fff;display:inline-grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.co-ptuse input[type=checkbox]::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-2px;transition:transform .15s}
+.co-ptuse input[type=checkbox]:checked{background:#6d5ef0;border-color:#6d5ef0}
+.co-ptuse input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}

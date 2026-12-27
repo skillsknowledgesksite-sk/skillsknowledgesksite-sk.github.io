@@ -761,7 +761,11 @@
   function nmBody(b,br){var m=/^\[([a-z]{2})\]\s*/.exec(b||''),f='',t=String(b||'');if(m){f='<img class="nm-flag" src="https://flagcdn.com/w40/'+m[1]+'.png" alt="" onerror="this.remove()"> ';t=t.slice(m[0].length)}var h=esc(t);if(br)h=h.replace(/\n/g,'<br>');return f+h}
   function overlay(inner){var d=document.createElement('div');d.className='un-back';d.innerHTML=inner;document.body.appendChild(d);return d}
   function terminated(u){
-    if($('.un-back.term'))return;
+    if($('.un-back.term')||$('.un-back.dev'))return;
+    api('/rest/v1/rpc/device_status',{method:'POST',body:{p_device:devId()}}).then(function(r){if(r&&r.blocked)lockScreen(r);else terminated1(u)},function(){terminated1(u)});
+  }
+  function terminated1(u){
+    if($('.un-back.term')||$('.un-back.dev'))return;
     var c0=rd(UKEY)||{},k=(u&&(u.email||u.username))||c0.email||c0.username||'';
     if(k&&!(u&&u._f)){
       api('/rest/v1/rpc/account_block_info',{method:'POST',body:{identifier:k}}).then(function(j){
@@ -781,12 +785,12 @@
     var who=(u&&(u.username?'@'+u.username:u.email))||'',known=(u&&(u.email||u.username))||'';
     var rich=u&&u.reason?(window.skRich?window.skRich(u.reason):esc(u.reason)):'';
     var q='?k=account'+(known?'&i='+encodeURIComponent(known):'')+(u&&u.code?'&c='+encodeURIComponent(u.code):'');
-    if(!document.getElementById('tm-css')){var st=document.createElement('style');st.id='tm-css';st.textContent='.term-box{text-align:left;max-width:460px}.term-box .tm-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(220,38,38,.1);color:#dc2626;margin:0 0 .8rem}.term-box .tm-ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.term-box h2{margin:0 0 1rem}.tm-sec{margin:0 0 1rem}.tm-sec h3{margin:0 0 .4rem;font:800 .78rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.6}.tm-sec p{margin:.3rem 0}.tm-sec ul{margin:.3rem 0 0;padding-left:1.1rem;display:grid;gap:.25rem}.tm-code{font-size:.85rem;opacity:.75}.tm-note{font-size:.88rem;opacity:.75}';document.head.appendChild(st)}
-    var sus=!!(u&&u.until),ap=(web?'appeal':'appeal.html')+q;
+    tmCss();
+    var sys=!!(u&&/^ECC00SMK/.test(u.code||'')),sus=!!(u&&u.until),ap=(web?'appeal':'appeal.html')+q;
     var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true" aria-labelledby="tm-h">'+
       '<div class="tm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg></div>'+
-      '<h2 id="tm-h">'+(sus?'Your account is suspended':'Your account was terminated')+'</h2>'+
-      '<div class="tm-sec"><h3>What happened</h3><p>'+(who?'<b>'+esc(who)+'</b>':'This account')+' was '+(sus?'suspended':'terminated')+' by the site owner, so you can no longer use your profile or settings.</p>'+
+      '<h2 id="tm-h">'+(sys?'Log in is locked':sus?'Your account is suspended':'Your account was terminated')+'</h2>'+
+      '<div class="tm-sec"><h3>What happened</h3><p>'+(who?'<b>'+esc(who)+'</b>':'This account')+' was '+(sys?'locked by our security system because of too many log ins and log outs in a short time.':(sus?'suspended':'terminated')+' by the site owner, so you can no longer use your profile or settings.')+'</p>'+
       (rich?'<div class="un-reason">'+rich+'</div>':'')+(u&&u.code?'<p class="tm-code">Reference code <b>'+esc(u.code)+'</b></p>':'')+'</div>'+
       '<div class="tm-sec"><h3>What you can do</h3>'+
       (sus?'<p>You will be unblocked in about <b>'+daysTxt(u.until,u.biz)+'</b>. You do not need to do anything.</p><ul><li>You can still send an appeal if you think this is a mistake.</li></ul>'
@@ -832,13 +836,24 @@
     return token().then(function(t){return t&&api('/rest/v1/rpc/auth_event',{method:'POST',token:t,body:{p_device:devId(),p_kind:kind}})}).then(function(r){
       if(r&&r.acct_blocked&&kind==='login'){var c=rd(UKEY)||{};clear();terminated({email:c.email||'',username:c.username||'',code:r.code||''})}return r},function(){return null});
   }
+  function tmCss(){if(document.getElementById('tm-css'))return;var st=document.createElement('style');st.id='tm-css';st.textContent='.term-box{text-align:left;max-width:460px}.term-box .tm-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(220,38,38,.1);color:#dc2626;margin:0 0 .8rem}.term-box .tm-ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.term-box h2{margin:0 0 1rem}.tm-sec{margin:0 0 1rem}.tm-sec h3{margin:0 0 .4rem;font:800 .78rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.6}.tm-sec p{margin:.3rem 0}.tm-sec ul{margin:.3rem 0 0;padding-left:1.1rem;display:grid;gap:.25rem}.tm-code{font-size:.85rem;opacity:.75}.tm-note{font-size:.88rem;opacity:.75}';document.head.appendChild(st)}
+  function lockTxt(r){
+    if(r.forever)return 'This device is blocked. If you think this is a mistake, please contact us.';
+    var ms=new Date(r.until)-new Date(),h=Math.max(1,Math.ceil(ms/36e5));
+    return 'You can try again in about '+(h>=48?Math.ceil(h/24)+' days':h+(h===1?' hour':' hours'))+'.';
+  }
+  function lockScreen(r){
+    if(!r||!r.blocked)return;
+    var o=$('.un-back.dev');if(o)return;
+    var old=$('.un-back.term');if(old)old.remove();
+    var acc=$('.acct');if(acc)acc.remove();
+    tmCss();var code=r.code||'ECC00SMKDKE';
+    var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true"><div class="tm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h2>Log in is locked</h2><p>Our security system noticed too many log ins and log outs in a short time, so it paused this device.</p><div class="un-reason" style="color:#dc2626;border-color:#dc2626"><b>Error '+esc(code)+'</b></div><p>'+lockTxt(r)+'</p><p class="tm-note">This lock ends by itself. You do not need to do anything.</p></div>');
+    d.classList.add('dev');d.style.zIndex=99999;
+  }
+  window.skLock=lockScreen;
   function devGate(){
-    api('/rest/v1/rpc/device_status',{method:'POST',body:{p_device:devId()}}).then(function(r){
-      if(!r||!r.blocked||$('.un-back.dev'))return;
-      var msg=r.forever?'<p>This device is blocked. If you think this is a mistake, please contact us.</p>':'<p>You can enter the website again in about <b>'+daysTxt(r.until,false).replace(/^(\d+) days?$/,function(m,n){return m})+'</b>.</p>';
-      if(!r.forever){var ms=new Date(r.until)-new Date(),h=Math.ceil(ms/36e5);if(h<48)msg='<p>You can enter the website again in about <b>'+Math.max(1,h)+(h<=1?' hour':' hours')+'</b>.</p>'}
-      var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true"><h2>Access paused</h2><p>We noticed too many log ins from this device in a short time.</p>'+msg+'</div>');d.classList.add('dev');d.style.zIndex=99999;
-    }).catch(function(){});
+    api('/rest/v1/rpc/device_status',{method:'POST',body:{p_device:devId()}}).then(lockScreen).catch(function(){});
   }
   function devSession(){try{var s0=sess(),a=s0&&s0.access?s0.access.split('.')[1]:'';if(!a)return;var j=JSON.parse(atob(a.replace(/-/g,'+').replace(/_/g,'/')));var sid=j.session_id||'';
     if(sid&&localStorage.getItem('sk_ev_s')!==sid){localStorage.setItem('sk_ev_s',sid);devLog('login')}}catch(e){}}

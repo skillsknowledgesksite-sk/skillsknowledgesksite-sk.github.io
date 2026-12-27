@@ -14,7 +14,7 @@
   var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'};
   function still(){box.innerHTML='<div class="sm-row" style="top:50%">'+LOGO+'<span class="sm-word" style="width:auto">SkillsKnowledge</span></div>'}
   function build(){
-    box.innerHTML='<div class="sm-ring"></div>'+Array.apply(null,Array(24)).map(function(){return '<i class="sm-dot"></i>'}).join('')+SK.map(function(s){return '<div class="sm-chip">'+svg(s[0])+'</div>'}).join('')+
+    box.innerHTML='<div class="sm-ring"></div>'+Array.apply(null,Array(4)).map(function(){return '<i class="sm-dot"></i>'}).join('')+SK.map(function(s){return '<div class="sm-chip">'+svg(s[0])+'</div>'}).join('')+
       '<div class="sm-row">'+LOGO+'<span class="sm-word"><span class="sm-wi">SkillsKnowledge</span></span></div><div class="sm-cap">5 Skills</div>';
     run()
   }
@@ -25,7 +25,7 @@
   function run(){
     var row=box.querySelector('.sm-row'),logo=row.querySelector('.sm-logo'),word=box.querySelector('.sm-word'),wi=box.querySelector('.sm-wi'),ring=box.querySelector('.sm-ring'),cap=box.querySelector('.sm-cap'),
         chips=[].slice.call(box.querySelectorAll('.sm-chip')),dots=[].slice.call(box.querySelectorAll('.sm-dot')),tw=0,mm=0;
-    function measure(){word.style.width='auto';tw=wi.offsetWidth+6;word.style.width='0px'}
+    function measure(){word.style.width='auto';tw=wi.offsetWidth+6;word.style.width=tw+'px'}
     measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
     function frame(now){
       if(!vis){raf=0;return}
@@ -35,11 +35,10 @@
          3 the name slides left, crosses SK and fades out far away while SK moves to the centre.
          4 dots revolve around SK and turn into the five logos while SK turns into "5 Skills". 5 all fold together and vanish. */
       var rowS=1,rowO=1,wp=0,hk=0;
-      if(t<.8){var p=soft(t/.8);rowO=p;rowS=.4+.6*p}
-      if(t>=.8&&t<1.8)wp=soft((t-.8)/1);else if(t>=1.8)wp=1;
-      if(t>=2.6)hk=soft((t-2.6)/1.2);
+      wp=1;
+      if(t>=2.6&&t<13.4)hk=soft((t-2.6)/1.2);else if(t>=13.4)hk=1-soft((t-13.4)/1.2);
       var lw=logo.getBoundingClientRect().width/(rowS||1)||60,gap=11;
-      word.style.overflow=t<2.6?'hidden':'visible';
+      word.style.overflow='visible';
       word.style.width=(tw*wp)+'px';
       wi.style.transform='translateX('+(-hk*(tw+lw*1.2+120))+'px)';
       word.style.opacity=1-soft((hk-.1)/.75);
@@ -49,7 +48,7 @@
          turn into the five skill logos while the centre reads "5 Skills", everything folds together, then SK comes back and stays. */
       var cl=function(x){return x<0?0:x>1?1:x},pop=1+.16*Math.sin(Math.PI*cl((t-12.1)/.7));
       row.style.transform='translate(-50%,-50%) translateX('+shift+'px) scale('+(rowS*pop)+')';
-      row.style.opacity=t<3.6?rowO:(t<8?1:(t<8.6?1-soft((t-8)/.6):(t<11.8?0:(t<14.4?soft((t-11.8)/.5):1-soft((t-14.4)/.6)))));
+      row.style.opacity=1;
       var R0=Math.min(W*.3,125)*1.35,RX=R0,RY=R0*.42,TH=-16*Math.PI/180,cT=Math.cos(TH),sT=Math.sin(TH),
           col=soft((t-11)/.95),ck=soft((t-8.4)/.8),oa=t>7.3?(t-7.3)*2.1:0;
       ring.style.width=(2*RX*(1-col))+'px';ring.style.height=(2*RY*(1-col))+'px';ring.style.transform='translate(-50%,-50%) rotate(-16deg)';

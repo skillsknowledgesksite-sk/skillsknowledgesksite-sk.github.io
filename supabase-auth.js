@@ -41,6 +41,15 @@
       return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}return {status:r.status,j:j}})},
       function(){return {status:0,j:null}});
   }
+  function devId(){var d='';try{d=localStorage.getItem('sk_dev')||''}catch(e){}return d}
+  /* a locked device never reaches the account: show the real error right in the form */
+  function lockCheck(){
+    return api('/rest/v1/rpc/device_status',{p_device:devId()}).then(function(r){
+      if(r&&r.blocked){
+        var t;if(r.forever)t='This device is blocked. Please contact us if you think this is a mistake.';
+        else{var h=Math.max(1,Math.ceil((new Date(r.until)-new Date())/36e5));t='Try again in about '+(h>=48?Math.ceil(h/24)+' days':h+(h===1?' hour':' hours'))+'.'}
+        throw new Error('Log in is locked. Error '+(r.code||'ECC00SMKDKE')+'. Too many log ins and log outs in a short time. '+t)}
+    },function(){})}
   window.skAuth={
     social:function(provider){
       if(provider!=='google'&&provider!=='azure')return Promise.reject(new Error('That sign-in is not switched on.'));
@@ -50,8 +59,10 @@
     },
     login:function(id,pw){
       id=String(id||'').trim();
+      return lockCheck().then(function(){
       /* the server looks the username up itself, so the browser never learns anybody's email */
-      return fn({action:'login',identifier:id,password:pw}).then(function(r){
+      return fn({action:'login',identifier:id,password:pw})}).then(function(r){
+        if(!(r.j&&r.j.access_token))return lockCheck().then(function(){return r});return r}).then(function(r){
         if(r.status===404||r.status===0)return legacyLogin(id,pw);
         if(r.j&&r.j.access_token){saveSession(r.j);setTimeout(home,600);return}
         if(r.j&&r.j.blocked&&window.skTerminated){window.skTerminated({email:/@/.test(id)?id:'',username:/@/.test(id)?'':id,reason:r.j.reason||'',code:r.j.code||'',until:r.j.until||''});return new Promise(function(){})}
