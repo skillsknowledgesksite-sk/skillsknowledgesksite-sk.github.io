@@ -136,7 +136,7 @@
   }
   /* pictures slide inside the card like a social post */
   function slider(el,q){
-    var pics=[q.img].concat(Array.isArray(q.gallery)?q.gallery:[]).map(safeUrl).filter(Boolean);if(pics.length<2)return;
+    var pics=[q.img].concat(Array.isArray(q.slides)?q.slides:[]).map(safeUrl).filter(Boolean);if(pics.length<2)return;
     var host=el.querySelector('.up-media')||el.querySelector('.thumb');if(!host)return;
     var f=host.querySelector('img');if(f)f.style.visibility='hidden';
     var w=document.createElement('div');w.className='up-sl';
