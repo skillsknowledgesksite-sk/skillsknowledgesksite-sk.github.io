@@ -84,3 +84,4 @@
 .co-ptuse input[type=checkbox]:checked{background:#6d5ef0;border-color:#6d5ef0}
 .co-ptuse input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}
 .co-fee span{display:grid;gap:2px}.co-fee span b{font-size:.95rem}.co-fee span small{font-size:.75rem;opacity:.65;font-weight:500}
+.co-att{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem}.co-att li{display:flex;align-items:center;gap:.55rem;padding:.5rem .75rem;border-radius:10px;background:rgba(127,127,127,.16);border:0;font-size:.85rem;min-width:0}.co-att svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.65}.co-att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

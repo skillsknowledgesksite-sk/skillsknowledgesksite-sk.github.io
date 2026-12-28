@@ -124,3 +124,22 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-pv:hover .up-sa,.up-pv:focus-within .up-sa{opacity:1}@media (hover:none){.up-pv .up-sa{opacity:1}}
 .up-pv .up-sa.prev{left:12px}.up-pv .up-sa.next{right:12px}
 .up-pvl{position:absolute;left:0;top:14px;z-index:4;display:inline-flex;align-items:center;padding:.25rem .7rem .25rem .6rem;border-radius:0 99px 99px 0;background:rgba(10,12,22,.78);color:#fff;font:700 .72rem/1.3 var(--f-body,inherit)}
+/* ===== update 38: solid, readable cards and full preview ===== */
+.up-b.view{background:#fff!important;color:#1f57e6!important;border-color:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.up-info{background:linear-gradient(160deg,#2a1552,#1a1033)!important;color:#f6f1ff!important;border:1px solid rgba(255,255,255,.14);border-top:0;box-shadow:0 18px 40px rgba(0,0,0,.45)!important}
+.up-info h3{color:#fff}.up-info p{color:#e2d8f7!important}
+.up-info ul.chips li{color:#fff!important;border-color:rgba(255,255,255,.55)!important;background:rgba(255,255,255,.08)!important}
+:root[data-theme=dark] .up-classic{background:linear-gradient(160deg,#2a1552,#1a1033)!important;border:1px solid rgba(255,255,255,.14)}
+:root[data-theme=dark] .up-classic .proj-body h3,:root[data-theme=dark] .up-classic .proj-body h4{color:#fff}
+:root[data-theme=dark] .up-classic .proj-body p{color:#e2d8f7}
+:root[data-theme=dark] .up-classic ul.chips li{color:#fff!important;border-color:rgba(255,255,255,.55)!important;background:rgba(255,255,255,.08)!important}
+/* full preview: the picture is always shown whole, never cut */
+.up-pv img{object-fit:contain!important;max-width:100%;max-height:100%;width:auto;height:auto;margin:auto}
+.up-pv{display:flex;align-items:center;justify-content:center}
+.up-dt.stack .up-pv{max-height:none}
+/* full preview: readable text on dark themes */
+:root[data-theme=dark] .up-dt{background:linear-gradient(160deg,#2a1552,#1a1033)}
+:root[data-theme=dark] .up-ov .up-bd,:root[data-theme=dark] .up-ov .up-bd p,:root[data-theme=dark] .up-ov .up-bd h1,:root[data-theme=dark] .up-ov .up-bd h2,:root[data-theme=dark] .up-ov .up-bd h3,:root[data-theme=dark] .up-ov .up-bd h4,:root[data-theme=dark] .up-ov .up-bd .up-h,:root[data-theme=dark] .up-ov .up-bd .ad-muted,:root[data-theme=dark] .up-ov .up-bd .up-price{color:#f6f1ff}
+:root[data-theme=dark] .up-bd .up-sec{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
+:root[data-theme=dark] .up-ov .up-bd .chips li{color:#fff;border-color:rgba(255,255,255,.6)}
+:root[data-theme=dark] .up-bd{border-left-color:rgba(255,255,255,.12)}

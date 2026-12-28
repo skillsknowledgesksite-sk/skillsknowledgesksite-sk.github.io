@@ -132,3 +132,10 @@ footer{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filte
 /* header: full width and stuck to the top; only the two bottom corners are rounded */
 .top{background:none!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0;pointer-events:none}
 .top .bar{pointer-events:auto;background:var(--hd,rgba(var(--bg-rgb),.9));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(60,80,150,.1);border-top:0;border-radius:0 0 28px 28px;padding-inline:1.2rem;box-shadow:0 8px 24px rgba(20,30,80,.08)}
+/* lighter look on weak devices (set by perf.js) */
+.perf-lite *,.perf-lite *::before,.perf-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+.perf-lite .bgfx,.perf-lite .bgfx *{display:none!important}
+.perf-lite .btn-shine::after{display:none!important}
+.perf-lite .up-card,.perf-lite .card{box-shadow:none!important;transition-duration:.12s!important}
+.perf-lite [class*=sk-pulse],.perf-lite .up-pulse::after{animation:none!important}
+.perf-lite .sm-ring{display:none!important}
