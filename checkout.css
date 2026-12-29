@@ -87,3 +87,13 @@
 .co-att{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem}.co-att li{display:flex;align-items:center;gap:.55rem;padding:.5rem .75rem;border-radius:10px;background:rgba(127,127,127,.16);border:0;font-size:.85rem;min-width:0}.co-att svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.65}.co-att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .co-ptn{display:flex;align-items:center;gap:.6rem;margin:.4rem 0 0;font-size:.85rem;font-weight:600}.co-ptn input{width:110px;padding:.45rem .6rem;border-radius:10px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit}.co-ptn button{border:0;background:rgba(127,127,127,.18);color:inherit;border-radius:99px;padding:.35rem .8rem;font:inherit;font-weight:700;cursor:pointer}
 .co-fee em{font-style:normal;font-weight:800;margin-left:.4rem}.co-i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#94a0c4;color:#fff;font:700 11px/1 Arial;font-style:normal;margin-left:.35rem;position:relative;cursor:help;vertical-align:middle}.co-i:hover::after,.co-i:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:220px;background:#14193b;color:#fff;font:500 12px/1.4 Arial;padding:.5rem .65rem;border-radius:10px;z-index:9;white-space:normal;text-align:left}
+
+/* charges: text on the left, price on the right, like the other lines */
+.co-fee span{display:flex;align-items:center;gap:.35rem;min-width:0}.co-fee b{font-weight:700;white-space:nowrap}.co-line.sm.co-fee{margin-top:-.15rem}.co-line.sm.co-fee b{font-weight:600}
+.co-fee em{margin-left:0}
+.co-i{width:14px;height:14px;background:transparent!important;color:inherit!important;border:1px solid currentColor;opacity:.6;font:700 9px/1 Arial;margin-left:.15rem}
+
+/* points: small checkbox on the left, the box and the total on the right */
+.co-ptr{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:6px}.co-ptr .co-ptuse{margin:0;flex:1;min-width:0}
+.co-ptuse input[type=checkbox]{width:16px!important;height:16px!important;border-width:1.5px!important;border-radius:5px!important}
+.co-ptn{margin:0!important;gap:.4rem!important}.co-ptn input{width:72px!important;padding:.3rem .45rem!important;text-align:right}.co-ptn b{font-weight:600;opacity:.7;white-space:nowrap}

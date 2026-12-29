@@ -133,10 +133,10 @@
       var sw=document.createElement('label');sw.id='up-swh';sw.className='up-sw up-sw-h';sw.innerHTML='<span>Hover effects</span><input type="checkbox" '+(hovOn()?'checked':'')+' aria-label="Hover effects on or off"><i></i>';
       if(hp){hp.classList.add('up-hp');hp.appendChild(sw);sw.querySelector('input').addEventListener('change',function(e){try{localStorage.setItem('sk_hover',e.target.checked?'1':'0')}catch(x){}hov(box)})}
       return}
-    var tree=catTree(cfgG.cats),b;if(!tree.length)return;
+    var tree=catTree(cfgG.cats).map(function(t){var ss=(slots||[]).filter(function(q){return q.cat===t.n});return {n:t.n,s:t.s.filter(function(x){return ss.some(function(q){return q.sub===x})}),c:ss.length}}).filter(function(t){return t.c>0}),b;if(!tree.length)return;if(FC&&!tree.some(function(t){return t.n===FC})){FC='';FS=''}
     var cur=tree.filter(function(t){return t.n===FC})[0];
     b=document.createElement('div');b.id='up-bar';b.className='up-bar';
-    b.innerHTML=pills('c',tree.map(function(t){return t.n}),FC)+(cur&&cur.s.length?pills('s',cur.s,FS):'');
+    b.innerHTML=pills('c',tree.map(function(t){return t.n}),FC)+(cur&&cur.s.length?'<div class="up-subrow">'+pills('s',cur.s,FS)+'</div>':'');
     box.parentNode.insertBefore(b,box);
     b.addEventListener('click',function(e){var x=e.target.closest('.up-pl');if(!x)return;var k=x.parentNode.getAttribute('data-k'),v=x.getAttribute('data-v');if(k==='c'){FC=v;FS=''}else FS=v;bar(box,pk);applyF(box)});
     applyF(box);

@@ -12,7 +12,10 @@
       function(){throw new Error('Cannot reach the server. Check your connection.')});
   }
   function nice(m){
-    if(/err9042|please wait for/i.test(m))return 'Sign in is paused on this device for a short time. Please try again later.';
+    if(/err\d{4}|can.?t log ?in|error code|please wait for/i.test(m)){
+      /* the server paused sign in: no red bar with its raw text, just the calm window */
+      setTimeout(function(){api('/rest/v1/rpc/device_status',{p_device:devId()}).then(function(r){if(window.skLock)window.skLock(r&&r.blocked?r:{blocked:true,until:new Date(Date.now()+15*6e4).toISOString(),code:'ECC00SMKDKE'})},function(){})},300);
+      return 'Sign in is paused on this device for a short time.'}
     if(/invalid login/i.test(m))return 'Wrong details or password.';
     if(/banned|blocked/i.test(m))return 'This account has been terminated. Contact the site owner to appeal.';
     if(/not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox.';

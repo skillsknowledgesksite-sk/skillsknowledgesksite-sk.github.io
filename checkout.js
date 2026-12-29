@@ -62,12 +62,14 @@
   function pkr(n){return window.SKM?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   var P={bal:0,rate:28,use:0,disc:0};
   function calc(){var on=$('#pt-use')&&$('#pt-use').checked,max=Math.min(P.bal,Math.floor(plan.p/P.rate)),inp=$('#pt-n');
-    if(on&&inp){if(P.want==null||P.want>max)P.want=max;var v=Math.floor(+inp.value);if(document.activeElement===inp&&inp.value!==''&&v>=0)P.want=Math.min(v,max);inp.max=max;if(document.activeElement!==inp)inp.value=P.want}
+    if(on&&inp){if(P.want==null||P.want>max)P.want=max;var v=Math.floor(+inp.value);if(document.activeElement===inp&&inp.value!==''&&v>=0)P.want=Math.min(v,max);inp.max=max;var of=$('#pt-of');if(of)of.textContent='/ '+max;if(document.activeElement!==inp)inp.value=P.want}
     P.use=on?Math.min(P.want==null?max:P.want,max):0;P.disc=Math.floor(P.use*P.rate);var w=$('#pt-nw');if(w)w.hidden=!on}
   var FEES=[];
   function feeOf(f){return f.pct?Math.round(plan.p*(+f.amount||0)/100):Math.round(+f.amount||0)}
   function feeTot(){return FEES.reduce(function(a,f){return a+feeOf(f)},0)}
-  function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f);var pr=(f.pct?esc2(f.amount)+'% · ':'')+pkr(a),pi=f.price_in||'big';return '<div class="co-line co-fee"><span><b>'+esc2(f.big)+(pi!=='small'?' <em>'+pr+'</em>':'')+(f.info?' <i class="co-i" tabindex="0" data-tip="'+esc2(f.info)+'">i</i>':'')+'</b>'+(f.small||pi!=='big'?'<small>'+esc2(f.small||'')+(pi!=='big'?' <em>'+pr+'</em>':'')+'</small>':'')+'</span></div>'}).join('')}
+  function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f),pr=(f.pct?esc2(f.amount)+'% · ':'')+pkr(a),pi=f.price_in||'big',hb=!!String(f.big||'').trim(),hs=!!String(f.small||'').trim();
+    var onB=hb&&(pi==='big'||pi==='both'||!hs),onS=hs&&(pi==='small'||pi==='both'||!hb),ic=f.info?'<i class="co-i" tabindex="0" data-tip="'+esc2(f.info)+'">i</i>':'';
+    return (hb?'<div class="co-line co-fee"><span>'+esc2(f.big)+ic+'</span><b>'+(onB?pr:'')+'</b></div>':'')+(hs?'<div class="co-line sm co-fee"><span>'+esc2(f.small)+(hb?'':ic)+'</span><b>'+(onS?pr:'')+'</b></div>':'')}).join('')}
   function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sum(){calc();feeHtml();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0)+feeTot());$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}
   function plans(){if(window.__ckCco){var c=window.__ckCco,E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
@@ -152,7 +154,7 @@
   if(!token()){var g=document.createElement('section');g.className='co-gate card';g.innerHTML='<h2>Please log in to buy</h2><p>You need an account to place an order, so we can keep your order and points safe.</p><a class="btn btn-solid" href="login.html">Log in or create an account</a>';var gr=document.querySelector('.co-grid');if(gr){gr.hidden=true;gr.parentNode.insertBefore(g,gr)}var cs=$('#co-steps');if(cs)cs.hidden=true;return}
   function loadPts(){var t=token();if(!t||!(C.url&&C.anon))return;
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/points_status',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'})
-      .then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||!s.balance)return;P.bal=s.balance;P.rate=s.usd_per_point*s.usd_to_pkr;$('#pt-bal').textContent=s.balance+' point'+(s.balance>1?'s':'')+' ('+pkr(Math.floor(s.balance*P.rate))+')';$('#co-pts').hidden=false;$('#pt-use').addEventListener('change',function(){P.want=null;sum()});$('#pt-n').addEventListener('input',sum);$('#pt-n').addEventListener('blur',sum);$('#pt-all').addEventListener('click',function(){P.want=null;sum()})}).catch(function(){})}
+      .then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||!s.balance)return;P.bal=s.balance;P.rate=s.usd_per_point*s.usd_to_pkr;$('#pt-bal').textContent=s.balance+' point'+(s.balance>1?'s':'')+' ('+pkr(Math.floor(s.balance*P.rate))+')';$('#co-pts').hidden=false;$('#pt-use').addEventListener('change',function(){P.want=null;sum()});$('#pt-n').addEventListener('input',sum);$('#pt-n').addEventListener('blur',sum);}).catch(function(){})}
   if(window.__ckCart){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   if(window.__ckCart&&!window.__ckCco){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   document.title='Checkout - '+it.name+' | SkillsKnowledge';plans();methods();sum();loadPts();
