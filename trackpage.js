@@ -48,6 +48,12 @@
         [].forEach.call(root.querySelectorAll('.tr-rate'),function(f){var w=SKRATE&&SKRATE.input(f.querySelector('.tr-rin'),{onchange:function(v){f._v=v}});f._w=w});
         rpc('my_downloads',{},token()).then(function(dl){(dl||[]).forEach(function(d){var c=root.querySelector('.tr-card[data-id="'+d.id+'"]');if(c&&!c.querySelector('.tr-dl'))c.insertAdjacentHTML('beforeend','<div class="tr-act"><a class="btn btn-solid btn-sm tr-dl" href="download.html?k='+encodeURIComponent(d.key)+'">Download your files</a></div>')})},function(){});
       LAST.forEach(function(o){if(!o.archived&&o.delivered){var c=root.querySelector('.tr-card[data-id="'+o.id+'"]');if(c&&!c.querySelector('.tr-eco'))c.insertAdjacentHTML('beforeend','<div class="tr-act"><button type="button" class="btn btn-ghost btn-sm tr-eco" data-eco="'+o.id+'" data-plan="'+esc(o.plan||'')+'">ECO · Edit my order</button></div>')}});
+      /* the steps of each edit request (ECO) as a second column with a black heading */
+      rpc('my_eco_steps',{},token()).then(function(ec){(ec||[]).forEach(function(e){var c=root.querySelector('.tr-card[data-id="'+e.order_id+'"]');if(!c)return;var ol=c.querySelector('.tr-steps');if(!ol)return;
+        var cols=ol.parentNode.classList.contains('tr-cols')?ol.parentNode:null;if(!cols){cols=document.createElement('div');cols.className='tr-cols';ol.parentNode.insertBefore(cols,ol);cols.appendChild(ol)}
+        var col=document.createElement('div');col.className='tr-ecoc';
+        col.innerHTML='<h4>ECO '+e.seq+(e.status==='closed'?' · closed':'')+'</h4><ol class="tr-steps">'+((e.steps||[]).length?e.steps.map(function(x){return '<li><i></i><span><b>'+esc(x.label)+'</b><small>'+esc(fmt(x.at))+'</small></span></li>'}).join(''):'<li><span><b>Received</b><small>We will update the steps here.</small></span></li>')+'</ol>';
+        cols.appendChild(col)})},function(){});
       firstRate();
     },function(){root.innerHTML='<p class="ct-sub">Could not load your orders. Please try again later.</p>'});
   }

@@ -126,3 +126,12 @@
 /* header: full width and stuck to the top; only the two bottom corners are rounded */
 .top{background:none!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0;pointer-events:none}
 .top .bar{pointer-events:auto;background:rgba(var(--bg-rgb),.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(60,80,150,.1);border-top:0;border-radius:0 0 28px 28px;padding-inline:1.2rem;box-shadow:0 8px 24px rgba(20,30,80,.08)}
+/* sample designs: solid cards that match the page, never squeezed narrow */
+.works{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))!important;gap:18px}
+.work.card{background:linear-gradient(170deg,#2c1240,#1c0b2b)!important;border:1px solid rgba(var(--hi),.35)!important;border-radius:20px;overflow:hidden;min-width:0;box-shadow:0 14px 30px rgba(8,0,16,.45);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s}
+.work.card:hover{transform:translateY(-5px);border-color:rgb(var(--acc));box-shadow:0 20px 40px rgba(8,0,16,.55),0 0 0 1px rgba(var(--acc),.5)}
+.work .frame{aspect-ratio:4/3;background:#150822}
+.work .art{width:100%;height:100%!important;aspect-ratio:auto!important;object-fit:cover;border-bottom:0!important}
+.work .cap{background:linear-gradient(180deg,#34164b,#2a113d);padding:.95rem 1.1rem 1.05rem;border-top:2px solid rgb(var(--acc))}
+.work .cap h3{color:#fff;font-size:1.02rem}
+.work .cap .kind{color:#e2c2f5;font-size:.8rem;font-weight:600}

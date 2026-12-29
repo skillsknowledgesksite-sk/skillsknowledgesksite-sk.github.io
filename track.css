@@ -65,3 +65,7 @@
 .trc-ok{color:#16a34a;font-weight:700}
 .tr-pen{display:inline-grid;place-items:center;width:34px;height:34px;margin-left:.5rem;border-radius:50%;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;cursor:pointer;flex:none}
 .tr-pen:hover{background:rgba(127,127,127,.16)}.tr-pen svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ECO steps: second column */
+.tr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem 2rem;align-items:start}
+.tr-ecoc h4{margin:0 0 .7rem;padding:.35rem .8rem;border-radius:10px;background:#111;color:#fff;font:800 .82rem var(--f-body,inherit);display:inline-block}

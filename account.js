@@ -418,10 +418,9 @@
       var ok=linkAllowed(i.link),ext=/^https:/i.test(i.link||''),cat=ntfCat(i);
       close();
       var CH={important:'Important',appeal:'Appeal',comment:'Comment',general:'Website update'},label=i.kind==='welcome'?'Welcome':(CH[cat]||'Update');
-      var bt=nmBtn(i.body);
       var d=overlay('<div class="un-box ntf-modal'+(i.kind==='warn'||cat==='important'?' warn':'')+'" role="dialog" aria-modal="true" aria-labelledby="nm-h"><div class="nm-hero"><span class="ntf-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[i.kind]||ICONS[cat]||ICONS.bell)+'</svg></span></div><h2 id="nm-h">'+esc(i.title)+'</h2>'+(i.body?'<p class="nm-body">'+nmBody(i.body,1)+'</p>':'')+
         '<div class="nm-meta"><time>'+esc(fmt(i.created_at))+'</time><i>&middot;</i><span>'+esc(ago(i.created_at))+'</span></div>'+
-        '<div class="ntf-mb">'+(ok?'<a class="ntf-go" href="'+esc(i.link)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(bt.see)+'</a>':'')+'<button type="button" class="ntf-rm">'+esc(bt.del)+'</button><button type="button" class="ntf-x">'+esc(bt.close)+'</button></div></div>');
+        '<div class="ntf-mb">'+(ok?'<a class="ntf-go" href="'+esc(i.link)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>See</a>':'')+'<button type="button" class="ntf-rm">Delete</button><button type="button" class="ntf-x">Close</button></div></div>');
       d.querySelector('.ntf-rm').addEventListener('click',function(){delItem(i.id,null);shut()});
       var x=d.querySelector('.ntf-x');x.focus();
       function shut(){fade(d);document.removeEventListener('keydown',esc2)}
@@ -759,8 +758,7 @@
     setTimeout(function(){emIn.focus()},50);
   }
 
-  function nmBtn(b){var m=/\[btn:([^\]]*)\]\s*$/.exec(b||''),p=m?m[1].split('|'):[];return {see:(p[0]||'').trim()||'See',del:(p[1]||'').trim()||'Delete',close:(p[2]||'').trim()||'Close'}}
-  function nmBody(b,br){b=String(b||'').replace(/\s*\[btn:[^\]]*\]\s*$/,'');if(!br&&/\n\s*History\n/.test(b))b=b.split(/\n\s*\n/).slice(0,2).join(' · ');var m=/^\[([a-z]{2})\]\s*/.exec(b||''),f='',t=String(b||'');if(m){f='<img class="nm-flag" src="https://flagcdn.com/w40/'+m[1]+'.png" alt="" onerror="this.remove()"> ';t=t.slice(m[0].length)}var h=esc(t);if(br)h=h.replace(/\n/g,'<br>');return f+h}
+  function nmBody(b,br){var m=/^\[([a-z]{2})\]\s*/.exec(b||''),f='',t=String(b||'');if(m){f='<img class="nm-flag" src="https://flagcdn.com/w40/'+m[1]+'.png" alt="" onerror="this.remove()"> ';t=t.slice(m[0].length)}var h=esc(t);if(br)h=h.replace(/\n/g,'<br>');return f+h}
   function overlay(inner){var d=document.createElement('div');d.className='un-back';d.innerHTML=inner;document.body.appendChild(d);return d}
   function terminated(u){
     if($('.un-back.term')||$('.un-back.dev'))return;
@@ -841,8 +839,8 @@
   function tmCss(){if(document.getElementById('tm-css'))return;var st=document.createElement('style');st.id='tm-css';st.textContent='.term-box{text-align:left;max-width:460px}.term-box .tm-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(220,38,38,.1);color:#dc2626;margin:0 0 .8rem}.term-box .tm-ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.term-box h2{margin:0 0 1rem}.tm-sec{margin:0 0 1rem}.tm-sec h3{margin:0 0 .4rem;font:800 .78rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.6}.tm-sec p{margin:.3rem 0}.tm-sec ul{margin:.3rem 0 0;padding-left:1.1rem;display:grid;gap:.25rem}.tm-code{font-size:.85rem;opacity:.75}.tm-note{font-size:.88rem;opacity:.75}';document.head.appendChild(st)}
   function lockTxt(r){
     if(r.forever)return 'This device is blocked. If you think this is a mistake, please contact us.';
-    var ms=new Date(r.until)-new Date(),h=Math.max(1,Math.ceil(ms/36e5));
-    return 'You can try again in about '+(h>=48?Math.ceil(h/24)+' days':h+(h===1?' hour':' hours'))+'.';
+    var mn=Math.max(1,Math.ceil((new Date(r.until)-new Date())/6e4));
+    return 'You can try again in about '+(mn<60?(mn<=15?15:Math.ceil(mn/5)*5)+' minutes':mn<2880?Math.ceil(mn/60)+(Math.ceil(mn/60)===1?' hour':' hours'):Math.ceil(mn/1440)+' days')+'.';
   }
   function lockScreen(r){
     if(!r||!r.blocked)return;
@@ -850,7 +848,7 @@
     var old=$('.un-back.term');if(old)old.remove();
     var acc=$('.acct');if(acc)acc.remove();
     tmCss();var code=r.code||'ECC00SMKDKE';
-    var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true"><div class="tm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h2>Log in is locked</h2><p>Our security system noticed too many log ins and log outs in a short time, so it paused this device.</p><div class="un-reason" style="color:#dc2626;border-color:#dc2626"><b>Error '+esc(code)+'</b></div><p>'+lockTxt(r)+'</p><p class="tm-note">This lock ends by itself. You do not need to do anything.</p></div>');
+    var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true"><div class="tm-ico" aria-hidden="true" style="background:#eef1ff;color:#3b5bdb"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h2>Sign in is temporarily unavailable</h2><p>For your security, sign in is paused on this device after several sign-ins and sign-outs in a short time.</p><p><b>'+lockTxt(r)+'</b></p><p class="tm-note">Nothing is wrong with your account. This pause ends by itself.<br>Reference: '+esc(code)+'</p></div>');
     d.classList.add('dev');d.style.zIndex=99999;
   }
   window.skLock=lockScreen;

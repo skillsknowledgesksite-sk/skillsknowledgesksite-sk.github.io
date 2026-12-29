@@ -12,6 +12,7 @@
       function(){throw new Error('Cannot reach the server. Check your connection.')});
   }
   function nice(m){
+    if(/err9042|please wait for/i.test(m))return 'Sign in is paused on this device for a short time. Please try again later.';
     if(/invalid login/i.test(m))return 'Wrong details or password.';
     if(/banned|blocked/i.test(m))return 'This account has been terminated. Contact the site owner to appeal.';
     if(/not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox.';
@@ -47,8 +48,9 @@
     return api('/rest/v1/rpc/device_status',{p_device:devId()}).then(function(r){
       if(r&&r.blocked){
         var t;if(r.forever)t='This device is blocked. Please contact us if you think this is a mistake.';
-        else{var h=Math.max(1,Math.ceil((new Date(r.until)-new Date())/36e5));t='Try again in about '+(h>=48?Math.ceil(h/24)+' days':h+(h===1?' hour':' hours'))+'.'}
-        throw new Error('Log in is locked. Error '+(r.code||'ECC00SMKDKE')+'. Too many log ins and log outs in a short time. '+t)}
+        else{var mn=Math.max(1,Math.ceil((new Date(r.until)-new Date())/6e4));t='Please try again in about '+(mn<60?(mn<=15?15:Math.ceil(mn/5)*5)+' minutes':mn<2880?Math.ceil(mn/60)+(Math.ceil(mn/60)===1?' hour':' hours'):Math.ceil(mn/1440)+' days')+'.'}
+        if(window.skLock)window.skLock(r);
+        throw new Error('Sign in is paused on this device. '+t)}
     },function(){})}
   window.skAuth={
     social:function(provider){

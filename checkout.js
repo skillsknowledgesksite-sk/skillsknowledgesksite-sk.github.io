@@ -8,7 +8,10 @@
     (rdy&&rdy.then?rdy:Promise.resolve(null)).then(function(d){
       var sl=((d&&d.uploads&&d.uploads.slots)||[]).filter(function(x){return x&&x.id===UPQ.get('plan')&&x.on!==false&&x.buyOn&&+x.price>0})[0];
       if(!sl){location.replace('index.html');return}
-      window.__ckCart=[sl];window.__ckSingle=1;start();
+      var C0=window.SK_CFG||{},go0=function(){window.__ckCart=[sl];window.__ckSingle=1;start()};
+      if(sl.keep||!(C0.url&&C0.anon)){go0();return}
+      /* a ready-made project that somebody already bought is not for sale any more */
+      fetch(C0.url.replace(/\/+$/,'')+'/rest/v1/rpc/sold_slots',{method:'POST',headers:{apikey:C0.anon,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(ids){if((ids||[]).indexOf(sl.id)>-1){alert('Sorry, this project was just bought by someone else.');location.replace('index.html');return}go0()});
     });
     return;
   }
@@ -58,11 +61,13 @@
   var plan=it.plans[0],method=null;
   function pkr(n){return window.SKM?SKM.fmt(n):'PKR '+n.toLocaleString('en-US')}
   var P={bal:0,rate:28,use:0,disc:0};
-  function calc(){var on=$('#pt-use')&&$('#pt-use').checked;var max=Math.floor(plan.p/P.rate);P.use=on?Math.min(P.bal,max):0;P.disc=Math.floor(P.use*P.rate)}
+  function calc(){var on=$('#pt-use')&&$('#pt-use').checked,max=Math.min(P.bal,Math.floor(plan.p/P.rate)),inp=$('#pt-n');
+    if(on&&inp){if(P.want==null||P.want>max)P.want=max;var v=Math.floor(+inp.value);if(document.activeElement===inp&&inp.value!==''&&v>=0)P.want=Math.min(v,max);inp.max=max;if(document.activeElement!==inp)inp.value=P.want}
+    P.use=on?Math.min(P.want==null?max:P.want,max):0;P.disc=Math.floor(P.use*P.rate);var w=$('#pt-nw');if(w)w.hidden=!on}
   var FEES=[];
   function feeOf(f){return f.pct?Math.round(plan.p*(+f.amount||0)/100):Math.round(+f.amount||0)}
   function feeTot(){return FEES.reduce(function(a,f){return a+feeOf(f)},0)}
-  function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f);return '<div class="co-line co-fee"><span><b>'+esc2(f.big)+'</b>'+(f.small?'<small>'+esc2(f.small)+'</small>':'')+'</span><b>'+(f.pct?esc2(f.amount)+'% · ':'')+pkr(a)+'</b></div>'}).join('')}
+  function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f);var pr=(f.pct?esc2(f.amount)+'% · ':'')+pkr(a),pi=f.price_in||'big';return '<div class="co-line co-fee"><span><b>'+esc2(f.big)+(pi!=='small'?' <em>'+pr+'</em>':'')+(f.info?' <i class="co-i" tabindex="0" data-tip="'+esc2(f.info)+'">i</i>':'')+'</b>'+(f.small||pi!=='big'?'<small>'+esc2(f.small||'')+(pi!=='big'?' <em>'+pr+'</em>':'')+'</small>':'')+'</span></div>'}).join('')}
   function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sum(){calc();feeHtml();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0)+feeTot());$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}
   function plans(){if(window.__ckCco){var c=window.__ckCco,E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
@@ -134,19 +139,20 @@
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})
       .then(function(res){
-        /* tell the server which projects were bought, so the finished files can be packed for this order later */
+        /* tell the server which projects were bought, so the files can be packed and delivered for this order. We WAIT for it before opening the payment page. */
+        var att=Promise.resolve();
         if(window.__ckCart&&!window.__ckCco&&res&&res.id){var ids=window.__ckCart.map(function(x){return x.id});
-          try{fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/order_attach_items',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_order:res.id,p_ids:ids})}).catch(function(){})}catch(e){}}
+          try{att=fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/order_attach_items',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_order:res.id,p_ids:ids})}).then(function(r){if(!r.ok)return fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/order_attach_items',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_order:res.id,p_ids:ids})})}).catch(function(){})}catch(e){}}
         /* remember where the customer ordered from (shown to the admin only) */
         if(res&&res.id&&window.SKM){try{fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/order_set_origin',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify({p_order:res.id,p_country:SKM.country(),p_cur:SKM.code(),p_amount:null})}).catch(function(){})}catch(e){}}
-        return pay(res)},function(x){go.disabled=false;go.textContent='Place order';try{if(pw&&!pw.closed)pw.close()}catch(e){}(function(m){var b=/ORDERS_BLOCKED\|([^|]*)\|(.*)/.exec(m||'');err(b?'Orders are blocked on your account. '+(b[2]?b[2]+' ':'')+(b[1]?'Code: '+b[1]+'. ':'')+'You can send an appeal from the log in page.':'Could not place the order. '+(m||'')+' Please try again.')})(x&&x.message)});
+        return att.then(function(){return pay(res)})},function(x){go.disabled=false;go.textContent='Place order';try{if(pw&&!pw.closed)pw.close()}catch(e){}(function(m){var b=/ORDERS_BLOCKED\|([^|]*)\|(.*)/.exec(m||'');err(b?'Orders are blocked on your account. '+(b[2]?b[2]+' ':'')+(b[1]?'Code: '+b[1]+'. ':'')+'You can send an appeal from the log in page.':'Could not place the order. '+(m||'')+' Please try again.')})(x&&x.message)});
   });
   window.addEventListener('sk-rates',function(){try{plans();sum()}catch(e){}});
   /* only logged-in people can buy */
   if(!token()){var g=document.createElement('section');g.className='co-gate card';g.innerHTML='<h2>Please log in to buy</h2><p>You need an account to place an order, so we can keep your order and points safe.</p><a class="btn btn-solid" href="login.html">Log in or create an account</a>';var gr=document.querySelector('.co-grid');if(gr){gr.hidden=true;gr.parentNode.insertBefore(g,gr)}var cs=$('#co-steps');if(cs)cs.hidden=true;return}
   function loadPts(){var t=token();if(!t||!(C.url&&C.anon))return;
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/points_status',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'})
-      .then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||!s.balance)return;P.bal=s.balance;P.rate=s.usd_per_point*s.usd_to_pkr;$('#pt-bal').textContent=s.balance+' point'+(s.balance>1?'s':'')+' ('+pkr(Math.floor(s.balance*P.rate))+')';$('#co-pts').hidden=false;$('#pt-use').addEventListener('change',sum)}).catch(function(){})}
+      .then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||!s.balance)return;P.bal=s.balance;P.rate=s.usd_per_point*s.usd_to_pkr;$('#pt-bal').textContent=s.balance+' point'+(s.balance>1?'s':'')+' ('+pkr(Math.floor(s.balance*P.rate))+')';$('#co-pts').hidden=false;$('#pt-use').addEventListener('change',function(){P.want=null;sum()});$('#pt-n').addEventListener('input',sum);$('#pt-n').addEventListener('blur',sum);$('#pt-all').addEventListener('click',function(){P.want=null;sum()})}).catch(function(){})}
   if(window.__ckCart){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   if(window.__ckCart&&!window.__ckCco){var lg=document.querySelector('#co-plans').closest('fieldset').querySelector('legend');if(lg)lg.textContent='1. Your items'}
   document.title='Checkout - '+it.name+' | SkillsKnowledge';plans();methods();sum();loadPts();

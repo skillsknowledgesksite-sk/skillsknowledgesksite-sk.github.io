@@ -71,6 +71,6 @@
   var timer=setTimeout(function(){if(cached)apply(cached.d);else res(null)},1500);
   fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/site_live_get',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+C.anon,'Content-Type':'application/json'},body:'{}'})
     .then(function(r){return r.ok?r.json():null})
-    .then(function(d){clearTimeout(timer);if(d&&typeof d==='object'){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}if(done){/* an older copy was already used: the new one applies on the next page */}else apply(d)}else if(!done){if(cached)apply(cached.d);else res(null)}})
+    .then(function(d){clearTimeout(timer);if(d&&typeof d==='object'){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}if(done){/* an older copy (or none) was already used: tell the parts that draw lists so they redraw with the new copy */try{window.SK_LIVE=d;window.dispatchEvent(new CustomEvent('sk-live-late',{detail:d}))}catch(x){}}else apply(d)}else if(!done){if(cached)apply(cached.d);else res(null)}})
     .catch(function(){clearTimeout(timer);if(!done){if(cached)apply(cached.d);else res(null)}});
 })();
