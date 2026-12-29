@@ -98,15 +98,19 @@
     a.textContent=pk?'Paying from another country? Click here.':'Paying from Pakistan? Click here for local methods.';
     a.addEventListener('click',function(){if(window.SKM)SKM.setPk(!pk);methods()});box.appendChild(a);
     if(!pk){var r=document.querySelector('input[name=method]');if(r){r.checked=true;r.dispatchEvent(new Event('change'))}}}
-  function err(t){var e=$('#co-err');e.textContent=t;e.hidden=!t}
+  function err(t){var e=$('#co-err');e.textContent=t;e.hidden=!t;[].forEach.call(document.querySelectorAll('.co-bad'),function(x){x.classList.remove('co-bad')});[].forEach.call(document.querySelectorAll('.co-req'),function(x){x.remove()})}
+  /* a missing or wrong field: red border, a short message under it, and the page scrolls to it */
+  function req(el,msg){err('');if(!el)return;el.classList.add('co-bad');var m=document.createElement('small');m.className='co-req';m.textContent=msg;el.insertAdjacentElement('afterend',m);
+    try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{el.focus({preventScroll:true})}catch(e){}},250);
+    var clr=function(){el.classList.remove('co-bad');if(m.parentNode)m.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)}
   function token(){if(window.SKTok)return window.SKTok();try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
   $('#co-form').addEventListener('submit',function(e){e.preventDefault();err('');
     var n=$('#co-name').value.trim(),em=$('#co-email').value.trim(),ph=$('#co-phone').value.trim(),note=$('#co-note').value.trim(),ref=($('#co-ref')||{}).value||'';
-    if(!n){err('Please enter your name.');return}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err('Please enter a valid email.');return}
-    if(window.__ckCco&&ph.replace(/\D/g,'').length<7){err('A phone number is required for custom orders. Please enter it.');return}
-    if(!method){err('Please choose a payment method.');return}
-    if((method==='jazzcash'||method==='easypaisa'||method==='sadapay'||method==='bank')&&ref.trim().length<4){err('Enter the transaction ID or reference after you pay.');return}
+    if(!n){req($('#co-name'),'Your name is required.');return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){req($('#co-email'),$('#co-email').value.trim()?'Please enter a valid email.':'Your email is required.');return}
+    if(window.__ckCco&&ph.replace(/\D/g,'').length<7){req($('#co-phone'),'Your phone number is required for custom orders.');return}
+    if(!method){req($('#co-methods'),'Please choose a payment method.');return}
+    if((method==='jazzcash'||method==='easypaisa'||method==='sadapay'||method==='bank')&&ref.trim().length<4){req($('#co-ref'),'The transaction ID is required.');return}
     var go=$('#co-go');go.disabled=true;go.textContent='Placing order…';
     var pw=null;if(method==='card'||method==='gpay'){try{pw=window.open('','_blank');if(pw){pw.document.title='Safepay';pw.document.body.style.cssText='font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;color:#334155';pw.document.body.textContent='Opening Safepay…'}}catch(e){pw=null}}
     var body={p_item:it.name,p_plan:plan.n,p_amount:plan.p,p_name:n,p_email:em,p_phone:ph,p_note:note,p_method:method==='gpay'?'card':method,p_reference:ref.trim(),p_points:P.use};
@@ -136,7 +140,20 @@
       var show=function(){h.textContent='Payment not completed';t.textContent='No payment was received for order #'+id+'. Nothing was charged by this website. If you already paid, it will show as paid in Track orders within a minute. Otherwise you can try again.';
         if(!bx.querySelector('.co-retry')){var b=document.createElement('button');b.type='button';b.className='btn btn-solid co-retry';b.textContent='Try payment again';b.onclick=function(){try{pw=window.open('','_blank');if(pw){pw.document.title='Safepay';pw.document.body.textContent='Opening Safepay\u2026'}}catch(e){pw=null}bx.hidden=true;$('.co-grid').hidden=false;pay(res)};t.after(b)}};
       setTimeout(function(){fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/my_orders',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():[]}).then(function(a){var o=(a||[]).filter(function(x){return x&&+x.id===+id})[0],st=o&&String(o.status||'').toLowerCase();if(/paid|done|complete|deliver|process/.test(st)){h.textContent='Payment received';t.textContent='Thank you. Order #'+id+' is paid. You can follow it in Track orders.'}else show()},show)},3000)};
-    var done=function(res){if(window.__ckCart&&window.SKCART&&!window.__ckCco)window.__ckCart.forEach(function(x){SKCART.remove(x.id)});var id=res&&typeof res==='object'?res.id:res,dsc=res&&res.discount||0;$('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;$('#co-done-t').textContent='Order'+(id?' #'+id:'')+' for '+it.name+' ('+plan.n+', '+pkr(plan.p-dsc)+(dsc?' after '+pkr(dsc)+' points discount':'')+') is saved.'+(res&&res.noPay?' Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+' Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';if(res&&res.key){var kb=document.createElement('b');kb.className='co-key';kb.textContent=res.key;var kp=document.createElement('p');kp.textContent='Your Order Key (keep it to track your order):';$('#co-done-t').after(kp,kb)}};
+    var done=function(res){if(window.__ckCart&&window.SKCART&&!window.__ckCco)window.__ckCart.forEach(function(x){SKCART.remove(x.id)});var id=res&&typeof res==='object'?res.id:res,dsc=res&&res.discount||0;
+      var tot=($('#s-tot')||{}).textContent||pkr(Math.max(plan.p-dsc,0)),mt=get(method),mn=method==='gpay'?'Google Pay':method==='card'?'Card (Safepay)':(mt&&mt.n)||method||'',d=new Date(),
+        ds=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      $('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;
+      $('#co-done').querySelector('h1').textContent='Order placed';
+      $('#co-done-t').textContent=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+'Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';
+      var old=document.getElementById('co-rc');if(old)old.remove();
+      var rc=document.createElement('div');rc.id='co-rc';rc.className='co-rc';
+      function row(k,v){return '<div class="rc-r"><span>'+k+'</span><b>'+esc2(v)+'</b></div>'}
+      rc.innerHTML='<div class="rc-top"><span>Amount</span><strong>'+esc2(tot)+'</strong></div>'+
+        row('Item',it.name+' ('+plan.n+')')+row('Recipient','SkillsKnowledge')+(id?row('Order ID','#'+id):'')+(dsc?row('Points discount','- '+pkr(dsc)):'')+row('Payment mode',mn)+(($('#co-ref')||{}).value?row('Transaction ID',$('#co-ref').value.trim()):'')+row('Date & time',ds)+row('Sent to',em)+
+        '<p class="rc-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Your payment details are safe and secure.</p>';
+      $('#co-done-t').after(rc);
+      if(res&&res.key){var kb=document.createElement('b');kb.className='co-key';kb.textContent=res.key;var kp=document.createElement('p');kp.textContent='Your Order Key (keep it to track your order):';rc.after(kp,kb)}};
     if(!(C.url&&C.anon)){done('');return}
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})

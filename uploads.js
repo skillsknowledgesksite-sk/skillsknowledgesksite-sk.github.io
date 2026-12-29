@@ -7,7 +7,7 @@
     return PAGES[p]?p:null;
   }
   function tcs(s){return /^#[0-9a-f]{6}$/i.test(s.tagCol||'')?' style="--tc:'+s.tagCol+'"':''}
-  function dot(s){return s.labelDot&&/^(green|red|grey|yellow)$/.test(s.labelDot)?'<i class="up-dot up-dot-'+s.labelDot+(cfgG&&cfgG.labelPulse===false?'':' up-pulse')+'"></i>':''}
+  function dot(s){return s.labelDot&&/^(green|red|grey|yellow)$/.test(s.labelDot)?'<i class="up-dot up-dot-'+s.labelDot+(cfgG&&cfgG.labelPulse===false||s.labelPulse===false?'':' up-pulse')+'"></i>':''}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function num(v,d,a,b){v=parseFloat(v);if(isNaN(v))v=d;return Math.min(b,Math.max(a,v))}
   function safeUrl(u){u=String(u||'').trim();return /^(https:\/\/|\/|[\w.\-\/]+$)/.test(u)?u:''}

@@ -39,7 +39,7 @@
     var api=window.skAuth&&window.skAuth[name];
     if(!api){alertBox(f,'The database is not connected yet, so nothing was sent or saved.');return}
     alertBox(f,'One moment...',true);
-    api.apply(null,args).then(function(r){alertBox(f,typeof r==='string'?r:okMsg,true)},function(err){alertBox(f,(err&&err.message)||'Something went wrong. Please try again.')});
+    api.apply(null,args).then(function(r){alertBox(f,typeof r==='string'?r:okMsg,true)},function(err){if(err&&err.message==='')clear(f);else alertBox(f,(err&&err.message)||'Something went wrong. Please try again.')});
   }
   [].forEach.call(document.querySelectorAll('[data-view-to]'),function(a){a.addEventListener('click',function(e){e.preventDefault();var v=a.dataset.viewTo;if(forms[v]){history.replaceState(null,'','#'+v);show(v)}})});
   [].forEach.call(document.querySelectorAll('[data-eye]'),function(b){b.addEventListener('click',function(){var i=b.parentNode.querySelector('input'),s=i.type==='password';i.type=s?'text':'password';b.setAttribute('aria-label',s?'Hide password':'Show password')})});
@@ -48,8 +48,9 @@
     if(!(window.skAuth&&window.skAuth.social)){call('social',[b.dataset.provider],f,'Signed in.');return}
     if(!window.skSx){call('social',[b.dataset.provider],f,'Signed in.');return}
     var p=b.dataset.provider,nm=p==='azure'?'Microsoft':'Google',ic=b.querySelector('svg');
-    var r=window.skSx.run({name:nm,icon:ic?ic.outerHTML:'',from:b,steps:['Authenticating','Establishing a secure connection','Trusted connection','Connecting to '+nm],trustAt:2});
-    r.done.then(function(){window.skAuth.social(p)});
+    var go=function(){var r=window.skSx.run({name:nm,icon:ic?ic.outerHTML:'',from:b,steps:['Authenticating','Establishing a secure connection','Trusted connection','Connecting to '+nm],trustAt:2});
+    r.done.then(function(){window.skAuth.social(p)})};
+    if(window.skAuth.precheck)window.skAuth.precheck().then(go,function(){});else go();
   })});
   var forgot=document.querySelector('[data-forgot]');
   if(forgot)forgot.addEventListener('click',function(e){

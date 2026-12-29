@@ -791,7 +791,7 @@
       '<div class="tm-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg></div>'+
       '<h2 id="tm-h">'+(sys?'Log in is locked':sus?'Your account is suspended':'Your account was terminated')+'</h2>'+
       '<div class="tm-sec"><h3>What happened</h3><p>'+(who?'<b>'+esc(who)+'</b>':'This account')+' was '+(sys?'locked by our security system because of too many log ins and log outs in a short time.':(sus?'suspended':'terminated')+' by the site owner, so you can no longer use your profile or settings.')+'</p>'+
-      (rich?'<div class="un-reason">'+rich+'</div>':'')+(u&&u.code?'<p class="tm-code">Reference code <b>'+esc(u.code)+'</b></p>':'')+'</div>'+
+      (rich?'<div class="un-reason">'+rich+'</div>':'')+(u&&u.code&&!sys?'<p class="tm-code">Reference code <b>'+esc(u.code)+'</b></p>':'')+'</div>'+
       '<div class="tm-sec"><h3>What you can do</h3>'+
       (sus?'<p>You will be unblocked in about <b>'+daysTxt(u.until,u.biz)+'</b>. You do not need to do anything.</p><ul><li>You can still send an appeal if you think this is a mistake.</li></ul>'
         :'<p>If you think this was a mistake, you can:</p><ul><li>Send an appeal and explain what happened.</li><li>Keep your reference code, it helps us find your case.</li></ul><p class="tm-note">If the appeal is accepted, your account is restored.</p>')+'</div>'+
@@ -842,14 +842,20 @@
     var mn=Math.max(1,Math.ceil((new Date(r.until)-new Date())/6e4));
     return 'You can try again in about '+(mn<60?(mn<=15?15:Math.ceil(mn/5)*5)+' minutes':mn<2880?Math.ceil(mn/60)+(Math.ceil(mn/60)===1?' hour':' hours'):Math.ceil(mn/1440)+' days')+'.';
   }
+  function lkCss(){if(document.getElementById('lk-css'))return;var st=document.createElement('style');st.id='lk-css';st.textContent='.lk-box{position:relative;display:flex;max-width:760px;width:calc(100vw - 28px);padding:0;overflow:hidden;text-align:left;border-radius:18px}.lk-l{flex:0 0 230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:1.6rem 1rem;background:linear-gradient(160deg,#fff5f5,#ffe3e3)}.lk-l img{width:84px;height:84px}.lk-l b.nm{font:800 1.05rem var(--f-body,system-ui)}.lk-ban{display:inline-flex;align-items:center;gap:.4rem;background:#dc2626;color:#fff;border-radius:999px;padding:.38rem .85rem;font:800 .78rem system-ui;letter-spacing:.1em;text-transform:uppercase}.lk-ban svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}.lk-r{flex:1;padding:1.6rem 1.7rem 1.5rem}.lk-r h2{margin:0 0 .7rem;font-size:1.3rem}.lk-r p{margin:.4rem 0}.lk-row{display:flex;gap:.6rem;align-items:baseline;margin:.7rem 0 0;padding:.65rem .8rem;border-radius:10px;background:rgba(220,38,38,.08);color:#b91c1c}.lk-row b{font-size:.95rem}.lk-ul{margin:.7rem 0 0;padding-left:1.1rem;display:grid;gap:.25rem;font-size:.9rem;opacity:.8}.lk-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.07);cursor:pointer;display:grid;place-items:center;padding:0}.lk-x:hover{background:rgba(0,0,0,.15)}.lk-x svg{width:14px;height:14px;stroke:#111;stroke-width:2.6;fill:none;stroke-linecap:round}@media(max-width:620px){.lk-box{flex-direction:column}.lk-l{flex:none;flex-direction:row;padding:1rem}.lk-l img{width:52px;height:52px}}';document.head.appendChild(st)}
   function lockScreen(r){
     if(!r||!r.blocked)return;
     var o=$('.un-back.dev');if(o)return;
     var old=$('.un-back.term');if(old)old.remove();
     var acc=$('.acct');if(acc)acc.remove();
-    tmCss();var code=r.code||'ECC00SMKDKE';
-    var d=overlay('<div class="un-box term-box" role="alertdialog" aria-modal="true"><div class="tm-ico" aria-hidden="true" style="background:#eef1ff;color:#3b5bdb"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h2>Sign in is temporarily unavailable</h2><p>For your security, sign in is paused on this device after several sign-ins and sign-outs in a short time.</p><p><b>'+lockTxt(r)+'</b></p><p class="tm-note">Nothing is wrong with your account. This pause ends by itself.<br>Reference: '+esc(code)+'</p></div>');
+    lkCss();
+    var d=overlay('<div class="un-box lk-box" role="alertdialog" aria-modal="true" aria-label="Sign in blocked"><button type="button" class="lk-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+      '<div class="lk-l"><img src="favicon.svg" alt="SkillsKnowledge"><b class="nm">SkillsKnowledge</b><span class="lk-ban"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Banned</span></div>'+
+      '<div class="lk-r"><h2>Sign in is blocked on this device</h2><p>We stopped sign in on this device because there were too many sign-in tries in a short time. This is automatic and protects your account.</p>'+
+      '<div class="lk-row"><span>Blocked for</span><b>'+(r.forever?'Until the owner unblocks it':esc(lockTxt(r).replace(/^You can try again in about /,'About ').replace(/\.$/,'')))+'</b></div>'+
+      '<ul class="lk-ul"><li>Your account is safe and nothing was changed.</li><li>You can close this window, but sign in stays blocked until the time is over.</li>'+(r.forever?'<li>Please contact us if you think this is a mistake.</li>':'<li>Trying again while blocked shows this window again.</li>')+'</ul></div></div>');
     d.classList.add('dev');d.style.zIndex=99999;
+    d.querySelector('.lk-x').onclick=function(){d.remove()};
   }
   window.skLock=lockScreen;
   function devGate(){

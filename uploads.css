@@ -167,3 +167,6 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-pv{min-height:0;height:100%}
 
 .up-bar{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}.up-subrow{display:block}
+/* sub categories follow the page colour (pink on graphics, blue on the others) */
+.up-pills.sub .up-pl{border-color:rgba(var(--acc,79,110,247),.6);color:rgb(var(--acc,79,110,247));opacity:1}
+.up-pills.sub .up-pl.on{background:rgb(var(--acc,79,110,247));border-color:rgb(var(--acc,79,110,247));color:#fff}

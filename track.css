@@ -71,3 +71,6 @@
 .tr-ecoc h4{margin:0 0 .7rem;padding:.35rem .8rem;border-radius:10px;background:#111;color:#fff;font:800 .82rem var(--f-body,inherit);display:inline-block}
 .tr-ecoc .tr-steps li::before{background:#111;opacity:.4}.tr-ecoc .tr-steps i{background:#111}
 :root[data-theme=dark] .tr-ecoc .tr-steps i{background:#fff}:root[data-theme=dark] .tr-ecoc .tr-steps i::after{border-color:#111}:root[data-theme=dark] .tr-ecoc .tr-steps li::before{background:#fff}
+
+.tr-rt[open] .tr-rate{animation:trdown .32s ease both;transform-origin:top}
+@keyframes trdown{from{opacity:0;transform:translateY(-8px) scaleY(.92)}to{opacity:1;transform:none}}

@@ -135,3 +135,10 @@
 .work .cap{background:rgba(var(--acc),.1);padding:.95rem 1.1rem 1.05rem;border-top:1px solid rgba(var(--acc),.3)}
 .work .cap h3{color:#fff;font-size:1.02rem}
 .work .cap .kind{color:#f0c9fb;font-size:.8rem;font-weight:600}
+/* graphics: solid dark-pink details window and hover panel, white text, pink icons (nothing see-through) */
+.up-dt{background:#24101f!important;color:#fff!important;border:1px solid rgba(var(--acc,255,79,163),.45)}
+.up-dt .up-bd,.up-dt .up-bd h2,.up-dt .up-bd h3,.up-dt .up-bd p,.up-dt .up-bd li,.up-dt .up-bd span,.up-dt .up-bd small,.up-dt .up-bd b{color:#fff!important;opacity:1!important}
+.up-dt .up-ic,.up-dt svg.up-ic{color:rgb(var(--acc,255,79,163))!important;stroke:rgb(var(--acc,255,79,163))!important}
+.up-info{background:#24101f!important;color:#fff!important;border:1px solid rgba(var(--acc,255,79,163),.45);border-top:0}
+.up-info h3,.up-info p,.up-info li{color:#fff!important}.up-info .up-ic{color:rgb(var(--acc,255,79,163))}
+.work.card,.work.card:hover{background:#24101f!important}
