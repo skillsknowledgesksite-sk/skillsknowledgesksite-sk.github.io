@@ -78,9 +78,13 @@
             .catch(function(er){files.splice(files.indexOf(row),1);list();busy=false;go.disabled=false;bar.style.width='0';msg(er.message||'Upload failed.')});
         })(0);
       }
+      function req(el,m){msg('');if(!el)return;el.classList.add('rq-bad');var x=document.createElement('small');x.className='rq-msg';x.textContent=m;el.insertAdjacentElement('afterend',x);
+        try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{el.focus({preventScroll:true})}catch(e){}},250);
+        var clr=function(){el.classList.remove('rq-bad');if(x.parentNode)x.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)}
       function save(){
+        [].forEach.call(card.querySelectorAll('.rq-msg'),function(x){x.remove()});[].forEach.call(card.querySelectorAll('.rq-bad'),function(x){x.classList.remove('rq-bad')});
         var t=card.querySelector('#eco-t').value.trim(),d=card.querySelector('#eco-d').value.trim();
-        if(!t){msg('Please write a short title.');return}
+        if(!t){req(card.querySelector('#eco-t'),'The title is required.');return}
         if(files.some(function(f){return f.up})||busy){msg('Please wait until the files are uploaded.');return}
         var go=card.querySelector('#eco-go');go.disabled=true;msg('');
         rpc('eco_save',{p_order:orderId,p_title:t,p_details:d,p_files:files.map(function(f){return {name:f.name,size:f.size,path:f.path}})}).then(function(ns){

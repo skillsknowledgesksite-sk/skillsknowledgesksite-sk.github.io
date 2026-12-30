@@ -74,3 +74,16 @@
 
 .tr-rt[open] .tr-rate{animation:trdown .32s ease both;transform-origin:top}
 @keyframes trdown{from{opacity:0;transform:translateY(-8px) scaleY(.92)}to{opacity:1;transform:none}}
+
+/* both columns start at the same height: each has its own small heading */
+.tr-mainc h4{margin:0 0 .7rem;padding:.35rem .8rem;border-radius:10px;background:#16a34a;color:#fff;font:800 .82rem var(--f-body,inherit);display:inline-block}
+.tr-steps span{min-width:0}.tr-steps small{display:block;opacity:.7;font-size:.78rem}
+/* order key form */
+.tr-pw .ct-clear{border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;border-radius:99px;padding:.42rem 1rem;font:700 .8rem var(--f-body,inherit);cursor:pointer}.tr-pw .ct-clear:hover{background:rgba(127,127,127,.12)}
+.tr-pw input:focus{outline:0!important;box-shadow:none!important;border-color:#2f6bff}
+.tr-pw input{background:#fff;color:#111;width:100%;box-sizing:border-box}
+
+/* required field: Google-style red border and message */
+.rq-bad{border:2px solid #d93025!important;box-shadow:none!important;outline:0!important}
+.rq-msg{display:flex;align-items:center;gap:.4rem;color:#d93025;font:500 .8rem/1.3 Roboto,Inter,system-ui,sans-serif;margin:.35rem 0 0 .1rem}
+.rq-msg::before{content:"!";flex:none;width:16px;height:16px;border-radius:50%;background:#d93025;color:#fff;font:700 11px/16px Arial;text-align:center}

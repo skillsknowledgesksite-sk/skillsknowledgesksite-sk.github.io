@@ -170,3 +170,6 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 /* category and sub-category buttons follow the page colour (pink on graphics, blue on the others) */
 .up-pills .up-pl{border-color:rgba(var(--acc,79,110,247),.6);color:rgb(var(--acc,79,110,247));opacity:1}
 .up-pills .up-pl.on{background:rgb(var(--acc,79,110,247));border-color:rgb(var(--acc,79,110,247));color:#fff;font-weight:700}
+/* pictures of projects: nothing to hold, drag or save */
+.up-pv img,.up-dt img,.up-card img,.up-grid img,.work img,.up-im{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.up-pv,.up-dt,.up-card,.work{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

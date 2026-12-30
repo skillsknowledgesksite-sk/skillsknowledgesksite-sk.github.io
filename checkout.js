@@ -144,7 +144,7 @@
       var tot=($('#s-tot')||{}).textContent||pkr(Math.max(plan.p-dsc,0)),mt=get(method),mn=method==='gpay'?'Google Pay':method==='card'?'Card (Safepay)':(mt&&mt.n)||method||'',d=new Date(),
         ds=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
       $('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;
-      $('#co-done').querySelector('h1').textContent='Order placed';
+      $('#co-done').querySelector('h1').textContent='Thank you'+((($('#co-name')||{}).value||'').trim()?', '+($('#co-name').value.trim().split(/\s+/)[0])+'!':'!');var oo=$('#co-done-o');if(oo)oo.textContent=id?'Order #'+id:'Order placed';
       $('#co-done-t').textContent=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+'Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';
       var old=document.getElementById('co-rc');if(old)old.remove();
       var rc=document.createElement('div');rc.id='co-rc';rc.className='co-rc';

@@ -142,12 +142,16 @@
       .then(function(j){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('PUT',j.put_url);x.upload.onprogress=function(e){if(e.lengthComputable){f.pct=Math.round(e.loaded/e.total*100);var b=ov&&ov.querySelectorAll('.cco-bar i')[st.files.indexOf(f)];if(b)b.style.width=f.pct+'%'}};
         x.onload=function(){x.status>=200&&x.status<300?res({name:f.name,size:f.size,url:j.url}):rej(new Error('upload failed ('+x.status+')'))};x.onerror=function(){rej(new Error('upload failed'))};x.send(f.file)})});
   }
+  /* a missing field: Google-style red border, a short message under it, and the page goes to it */
+  function req(el,m){err('');if(!el)return;el.classList.add('rq-bad');var x=document.createElement('small');x.className='rq-msg';x.textContent=m;el.insertAdjacentElement('afterend',x);
+    try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{el.focus({preventScroll:true})}catch(e){}},250);
+    var clr=function(){el.classList.remove('rq-bad');if(x.parentNode)x.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)}
   function go(){
-    err('');var t=ov.querySelector('#cco-title').value.trim(),d=ov.querySelector('#cco-desc').value;
-    if(!t){err('Please write a title.');return}
-    if(!st.cat&&!st.edit){err('Please choose what you need.');return}
-    var sh=ov.querySelector('#cco-short').value.trim();if(!sh){err('Please write the short detail.');return}
-    if(!d.trim()){err('Please write the big detail.');return}
+    err('');[].forEach.call(ov.querySelectorAll('.rq-msg'),function(x){x.remove()});[].forEach.call(ov.querySelectorAll('.rq-bad'),function(x){x.classList.remove('rq-bad')});var t=ov.querySelector('#cco-title').value.trim(),d=ov.querySelector('#cco-desc').value;
+    if(!t){req(ov.querySelector('#cco-title'),'The title is required.');return}
+    if(!st.cat&&!st.edit){req(ov.querySelector('#cco-cats'),'Please choose what you need.');return}
+    var sh=ov.querySelector('#cco-short').value.trim();if(!sh){req(ov.querySelector('#cco-short'),'The short detail is required.');return}
+    if(!d.trim()){req(ov.querySelector('#cco-desc'),'The big detail is required.');return}
     d=sh+'\n\n'+d;
     if(words(d)>MAXW){err('The description is longer than 5000 words.');return}
     var C=window.SK_CFG||{};if(st.files.length&&!(C.url&&C.anon)){err('File upload is not available right now.');return}

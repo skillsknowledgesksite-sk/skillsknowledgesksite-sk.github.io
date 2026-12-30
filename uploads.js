@@ -193,3 +193,11 @@
   window.addEventListener('storage',function(){try{syncCart()}catch(e){}});
   go();
 })();
+
+/* project pictures cannot be held, dragged or saved with a long press or right click; the buyer downloads the clean file from the order page */
+(function(){
+  var SEL='.up-pv,.up-dt,.up-card,.up-grid,.work,.up-sl,.up-pvs,.up-pvt,.up-im';
+  function inside(t){return t&&t.closest&&t.closest(SEL)}
+  ['contextmenu','dragstart','selectstart'].forEach(function(n){document.addEventListener(n,function(e){if(inside(e.target))e.preventDefault()},true)});
+  document.addEventListener('touchstart',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&inside(t))t.setAttribute('draggable','false')},{passive:true,capture:true});
+})();
