@@ -12,31 +12,26 @@
       function(){throw new Error('Cannot reach the server. Check your connection.')});
   }
   var BAR_TXT="You can't login right now Error code: err9042auth8821tim4409x7b2";
-  function barCss(){if(document.getElementById('sk-bar-css'))return;var st=document.createElement('style');st.id='sk-bar-css';st.textContent='#sk-lockbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;width:min(760px,calc(100vw - 24px));display:flex;align-items:center;gap:.8rem;background:#dc2626;color:#fff;border-radius:12px;padding:.85rem 1rem;box-shadow:0 12px 34px rgba(0,0,0,.35);font:600 .95rem/1.35 system-ui,sans-serif}#sk-lockbar span{flex:1;word-break:break-word}#sk-lockbar button{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}#sk-lockbar button:hover{background:rgba(255,255,255,.35)}#sk-lockbar svg{width:14px;height:14px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round}';document.head.appendChild(st)}
+  function barCss(){if(document.getElementById('sk-bar-css'))return;var st=document.createElement('style');st.id='sk-bar-css';st.textContent='#sk-lockbars{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;width:min(760px,calc(100vw - 24px));height:0;pointer-events:none}.sk-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.8rem;background:#d93025;color:#fff;border-radius:10px;padding:.6rem .8rem .6rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.3);font:500 .92rem/1.35 Inter,system-ui,sans-serif;pointer-events:auto;transition:transform .25s ease,opacity .25s ease}.sk-bar span{flex:1;word-break:break-word}.sk-bar button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}.sk-bar button:hover{background:rgba(255,255,255,.22)}.sk-bar svg{width:14px;height:14px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round}';document.head.appendChild(st)}
+  /* every press on Login while blocked adds one more bar, layer on layer, on the same spot */
+  function layout(){var c=document.getElementById('sk-lockbars');if(!c)return;var l=[].slice.call(c.children);l.forEach(function(el,i){var j=l.length-1-i;el.style.zIndex=String(100+i);el.style.transform='translateY('+(-Math.min(j,6)*9)+'px) scale('+(1-Math.min(j,6)*.018)+')';el.style.opacity=j>6?'0':String(1-j*.06)})}
   function showBar(){
-    barCss();var o=document.getElementById('sk-lockbar');if(o)o.remove();
-    var d=document.createElement('div');d.id='sk-lockbar';d.setAttribute('role','alert');
+    barCss();var c=document.getElementById('sk-lockbars');if(!c){c=document.createElement('div');c.id='sk-lockbars';document.body.appendChild(c)}
+    var d=document.createElement('div');d.className='sk-bar';d.setAttribute('role','alert');
     d.innerHTML='<span></span><button type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-    d.firstChild.textContent=BAR_TXT;d.querySelector('button').onclick=function(){d.remove()};
-    document.body.appendChild(d);
+    d.firstChild.textContent=BAR_TXT;d.querySelector('button').onclick=function(){d.remove();layout()};
+    c.appendChild(d);layout();
   }
-  /* admin-set numbers: how many tries show the red bar, and how many seconds later the window shows */
-  function cfg(){var c={tries:4,secs:5};try{var j=JSON.parse(localStorage.getItem('sk_authcfg')||'null');if(j&&j.tries)c=j}catch(e){}return c}
-  function loadCfg(){api('/rest/v1/rpc/auth_cfg_get',{}).then(function(j){if(j&&j.tries){try{localStorage.setItem('sk_authcfg',JSON.stringify(j))}catch(e){}}},function(){})}
+  function cfg(){var c={secs:5};try{var j=JSON.parse(localStorage.getItem('sk_authcfg')||'null');if(j&&j.secs!=null)c=j}catch(e){}return c}
+  function loadCfg(){api('/rest/v1/rpc/auth_cfg_get',{}).then(function(j){if(j&&j.secs!=null){try{localStorage.setItem('sk_authcfg',JSON.stringify(j))}catch(e){}}},function(){})}
   loadCfg();
   function locStat(){try{var j=JSON.parse(localStorage.getItem('sk_locallock')||'null');if(j&&new Date(j.until)>new Date())return {blocked:true,until:j.until}}catch(e){}return null}
   function trip(){
-    /* the red bar shows now, the window after the admin-set seconds (reload = at once) */
+    /* a raw "can't login" message from the server: bar now, window after the admin-set seconds */
     showBar();
-    var c=cfg();
-    api('/rest/v1/rpc/auth_try_block',{p_device:devId()}).then(function(r){return r&&r.blocked?r:null},function(){return null}).then(function(r){
-      if(!r){r={blocked:true,until:new Date(Date.now()+15*6e4).toISOString()};try{localStorage.setItem('sk_locallock',JSON.stringify({until:r.until}))}catch(e){}}
-      setTimeout(function(){if(window.skLock)window.skLock(r)},Math.max(0,(+c.secs||0))*1000)});
-  }
-  function counted(){
-    var now=Date.now(),a=[];try{a=JSON.parse(localStorage.getItem('sk_tries')||'[]')}catch(e){}
-    a=a.filter(function(t){return now-t<3e5});a.push(now);try{localStorage.setItem('sk_tries',JSON.stringify(a))}catch(e){}
-    return a.length>=(+cfg().tries||4);
+    api('/rest/v1/rpc/device_status',{p_device:devId()}).then(function(r){return r&&r.blocked?r:null},function(){return null}).then(function(r){
+      if(!r)r={blocked:true,until:new Date(Date.now()+15*6e4).toISOString()};
+      setTimeout(function(){if(window.skLock)window.skLock(r)},Math.max(0,(+cfg().secs||0))*1000)});
   }
   function nice(m){
     if(/err\d{4}|can.?t log ?in|error code|please wait for/i.test(m)){trip();return ''}
@@ -71,17 +66,16 @@
   }
   function devId(){var d='';try{d=localStorage.getItem('sk_dev')||''}catch(e){}return d}
   /* a locked device never reaches the account: show the real error right in the form */
-  function lockCheck(noCount){
+  function lockCheck(){
     var ls=locStat();
     return api('/rest/v1/rpc/device_status',{p_device:devId()}).then(function(r){return r&&r.blocked?r:ls},function(){return ls}).then(function(r){
-      if(r&&r.blocked){showBar();if(window.skLock)window.skLock(r);throw new Error('')}
-      if(!noCount&&counted()){trip();throw new Error('')}
+      if(r&&r.blocked){showBar();setTimeout(function(){if(window.skLock)window.skLock(r)},Math.max(0,(+cfg().secs||0))*1000);throw new Error('')}
     })}
   window.skAuth={
-    precheck:function(){return lockCheck().then(function(){window.__skPre=true})},
+    precheck:function(){return lockCheck()},
     social:function(provider){
       if(provider!=='google'&&provider!=='azure')return Promise.reject(new Error('That sign-in is not switched on.'));
-      return lockCheck(window.__skPre).then(function(){window.__skPre=false;
+      return lockCheck().then(function(){
       try{sessionStorage.setItem('sk_oauth',provider);sessionStorage.setItem('sk_oauth_go',provider)}catch(e){}
       location.href=url+'/auth/v1/authorize?provider='+provider+(provider==='azure'?'&scopes=email':'')+'&redirect_to='+encodeURIComponent(base());
       return new Promise(function(){})});
@@ -91,7 +85,7 @@
       return lockCheck().then(function(){
       /* the server looks the username up itself, so the browser never learns anybody's email */
       return fn({action:'login',identifier:id,password:pw})}).then(function(r){
-        if(!(r.j&&r.j.access_token))return lockCheck(true).then(function(){return r});return r}).then(function(r){
+        if(!(r.j&&r.j.access_token))return lockCheck().then(function(){return r});return r}).then(function(r){
         if(r.status===404||r.status===0)return legacyLogin(id,pw);
         if(r.j&&r.j.access_token){saveSession(r.j);setTimeout(home,600);return}
         if(r.j&&r.j.blocked&&window.skTerminated){window.skTerminated({email:/@/.test(id)?id:'',username:/@/.test(id)?'':id,reason:r.j.reason||'',code:r.j.code||'',until:r.j.until||''});return new Promise(function(){})}

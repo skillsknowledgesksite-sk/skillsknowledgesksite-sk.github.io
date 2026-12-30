@@ -32,14 +32,14 @@
   </div>
 </div>
 <script src="config.js"></script>
-<script src="account.js?v=62"></script>
+<script src="account.js?v=63"></script>
 <script>
 (function(){
   function $(i){return document.getElementById(i)}
   function msg(t,bad){var m=$('np-m');m.textContent=t||'';m.className='su-msg'+(bad?' bad':'')}
   var t0=0;try{t0=+sessionStorage.getItem('sk_pwchg')||0}catch(e){}
   if(!t0||Date.now()-t0>10*60*1000){location.replace('account.html');return}
-  $('np-eye').addEventListener('click',function(){var a=$('np-pw'),s=a.type==='password';a.type=s?'text':'password';$('np-pw2').type=a.type});
+  var eye=$('np-eye');if(eye)eye.addEventListener('click',function(){var a=$('np-pw'),s=a.type==='password';a.type=s?'text':'password';$('np-pw2').type=a.type});
   $('np-f').addEventListener('submit',function(e){
     e.preventDefault();var p=$('np-pw').value,b=$('np-go');
     if(p.length<8||!/[a-z]/i.test(p)||!/[0-9]/.test(p)){msg('Use at least 8 characters with a letter and a number.',true);return}

@@ -68,7 +68,7 @@
   function feeOf(f){return f.pct?Math.round(plan.p*(+f.amount||0)/100):Math.round(+f.amount||0)}
   function feeTot(){return FEES.reduce(function(a,f){return a+feeOf(f)},0)}
   function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f),pr=(f.pct?esc2(f.amount)+'% · ':'')+pkr(a),pi=f.price_in||'big',hb=!!String(f.big||'').trim(),hs=!!String(f.small||'').trim();
-    var onB=hb&&(pi==='big'||pi==='both'||!hs),onS=hs&&(pi==='small'||pi==='both'||!hb),ic=f.info?'<i class="co-i" tabindex="0" data-tip="'+esc2(f.info)+'">i</i>':'';
+    var onB=hb&&(pi==='big'||pi==='both'||!hs),onS=hs&&(pi==='small'||pi==='both'||!hb),ic=f.info?'<i class="co-i" tabindex="0">i<span class="co-tip"><b>'+esc2(hb||hs||'')+'</b>'+esc2(f.info)+'</span></i>':'';
     return (hb?'<div class="co-line co-fee"><span>'+esc2(f.big)+ic+'</span><b>'+(onB?pr:'')+'</b></div>':'')+(hs?'<div class="co-line sm co-fee"><span>'+esc2(f.small)+(hb?'':ic)+'</span><b>'+(onS?pr:'')+'</b></div>':'')}).join('')}
   function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sum(){calc();feeHtml();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0)+feeTot());$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}

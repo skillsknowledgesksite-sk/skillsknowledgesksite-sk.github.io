@@ -107,3 +107,16 @@
 
 .co-i:hover::after,.co-i:focus::after{background:#fff!important;color:#222!important;border:1px solid rgba(0,0,0,.08);box-shadow:0 12px 32px rgba(0,0,0,.2);max-width:260px;font:500 .82rem/1.45 system-ui,sans-serif!important;padding:.75rem .9rem!important;border-radius:14px!important}
 .co-i:hover::before,.co-i:focus::before{content:"";position:absolute;left:50%;bottom:calc(100% + 3px);width:10px;height:10px;background:#fff;transform:translateX(-50%) rotate(45deg);z-index:10;box-shadow:2px 2px 4px rgba(0,0,0,.08)}
+
+/* the i window: pure white, solid, with the fee heading in bold */
+.co-i{opacity:1!important;color:rgba(20,25,59,.6)!important;border-color:rgba(20,25,59,.5)!important}
+.co-i::after,.co-i::before,.co-i:hover::after,.co-i:focus::after,.co-i:hover::before,.co-i:focus::before{content:none!important;display:none!important}
+.co-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:250px;z-index:50;background:#fff;color:#202124;border:1px solid rgba(0,0,0,.1);border-radius:14px;padding:.8rem .95rem;box-shadow:0 12px 32px rgba(0,0,0,.22);font:500 .84rem/1.45 Inter,system-ui,sans-serif;text-align:left;white-space:normal;opacity:1}
+.co-tip b{display:block;font:700 .92rem/1.3 Inter,system-ui,sans-serif;color:#111;margin-bottom:.25rem}
+.co-tip::after{content:"";position:absolute;left:50%;top:100%;width:10px;height:10px;background:#fff;border-right:1px solid rgba(0,0,0,.1);border-bottom:1px solid rgba(0,0,0,.1);transform:translate(-50%,-5px) rotate(45deg)}
+.co-i:hover .co-tip,.co-i:focus .co-tip{display:block}
+/* required field: Google-style red border and message, the other fields keep their place */
+.co-two{align-items:start}.co-two>label,.co-grid label{align-content:start}
+.co-bad{border:2px solid #d93025!important;box-shadow:none!important;outline:0!important;background:#fff!important}
+.co-req{display:flex!important;align-items:center;gap:.4rem;color:#d93025;font:500 .8rem/1.3 Roboto,Inter,system-ui,sans-serif!important;margin:.35rem 0 0 .1rem!important}
+.co-req::before{content:"!";flex:none;width:16px;height:16px;border-radius:50%;background:#d93025;color:#fff;font:700 11px/16px Arial;text-align:center}
