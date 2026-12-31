@@ -1,0 +1,36 @@
+/* SK Assistant: a small help chat (login, log out, privacy and security) */
+#ska-b{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:.5rem;border:0;border-radius:999px;padding:.75rem 1.05rem .75rem .85rem;background:#2f6bff;color:#fff;font:700 .9rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(20,40,120,.35)}
+#ska-b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ska-b:hover{filter:brightness(1.08)}#ska-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ska-w{position:fixed;right:18px;bottom:18px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 36px));display:none;flex-direction:column;border-radius:20px;overflow:hidden;background:#fff;color:#1c2542;border:1px solid rgba(20,40,120,.14);box-shadow:0 24px 60px rgba(10,20,60,.35);font-family:Inter,system-ui,sans-serif}
+#ska-w.on{display:flex}
+#ska-w header{display:flex;align-items:center;gap:.6rem;padding:.8rem .9rem;background:#2f6bff;color:#fff}
+#ska-w header .av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+#ska-w header .av svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ska-w header b{display:block;font-size:.95rem}#ska-w header small{display:block;font-size:.72rem;opacity:.85}
+#ska-w header button{margin-left:auto;border:0;background:transparent;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;padding:.2rem .4rem;border-radius:8px}
+#ska-w header button:hover{background:rgba(255,255,255,.18)}
+#ska-m{flex:1;overflow:auto;padding:.9rem;display:flex;flex-direction:column;gap:.55rem;background:#f4f6fc;scrollbar-width:thin}
+.ska-r{max-width:88%;padding:.6rem .8rem;border-radius:14px;font-size:.88rem;line-height:1.5;word-wrap:break-word}
+.ska-r a{color:#1d4fd8;font-weight:600}
+.ska-r.bot{align-self:flex-start;background:#fff;border:1px solid rgba(20,40,120,.1);border-bottom-left-radius:4px}
+.ska-r.me{align-self:flex-end;background:#2f6bff;color:#fff;border-bottom-right-radius:4px}
+.ska-r ul{margin:.3rem 0 0;padding-left:1.1rem}.ska-r li{margin:.15rem 0}
+.ska-ty{display:inline-flex;gap:4px}.ska-ty i{width:6px;height:6px;border-radius:50%;background:#8a94b8;animation:ska-d 1s infinite}.ska-ty i:nth-child(2){animation-delay:.15s}.ska-ty i:nth-child(3){animation-delay:.3s}
+@keyframes ska-d{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+#ska-c{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .9rem 0;background:#f4f6fc}
+#ska-c button{border:1px solid rgba(47,107,255,.4);background:#fff;color:#2150c8;border-radius:999px;padding:.35rem .7rem;font:600 .78rem Inter,system-ui,sans-serif;cursor:pointer}
+#ska-c button:hover{background:#2f6bff;color:#fff}
+#ska-f{display:flex;gap:.5rem;padding:.7rem .9rem;background:#f4f6fc;border-top:1px solid rgba(20,40,120,.08)}
+#ska-f input{flex:1;min-width:0;border:1px solid rgba(20,40,120,.18);border-radius:999px;padding:.6rem .9rem;font:500 .88rem Inter,system-ui,sans-serif;background:#fff;color:#1c2542}
+#ska-f button{border:0;border-radius:999px;padding:.6rem 1rem;background:#2f6bff;color:#fff;font:700 .85rem Inter,system-ui,sans-serif;cursor:pointer}
+#ska-n{padding:.35rem .9rem .6rem;background:#f4f6fc;font-size:.7rem;color:#6b7596;text-align:center}
+:root[data-theme=dark] #ska-w{background:#10172b;color:#e8ecfa;border-color:rgba(148,163,184,.25)}
+:root[data-theme=dark] #ska-m,:root[data-theme=dark] #ska-c,:root[data-theme=dark] #ska-f,:root[data-theme=dark] #ska-n{background:#0c1224}
+:root[data-theme=dark] .ska-r.bot{background:#182138;border-color:rgba(148,163,184,.2);color:#e8ecfa}
+:root[data-theme=dark] .ska-r a{color:#9db8ff}
+:root[data-theme=dark] #ska-c button{background:#182138;color:#b9ccff;border-color:rgba(148,163,184,.35)}
+:root[data-theme=dark] #ska-c button:hover{background:#2f6bff;color:#fff}
+:root[data-theme=dark] #ska-f input{background:#182138;color:#e8ecfa;border-color:rgba(148,163,184,.3)}
+@media(max-width:520px){#ska-b span{display:none}#ska-b{padding:.8rem}#ska-w{right:8px;bottom:8px;width:calc(100vw - 16px);height:calc(100dvh - 16px)}}
+@media(prefers-reduced-motion:reduce){.ska-ty i{animation:none}}

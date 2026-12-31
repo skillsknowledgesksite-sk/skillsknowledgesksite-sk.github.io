@@ -75,7 +75,7 @@
       '<ul class="pt-rules"><li>One code can be used by <b>3 people</b> only (1 code = 3 people = 3 points = '+(window.SKM?SKM.fmt(S.usd_per_point*S.usd_to_pkr*3):'')+').</li>'+
       '<li>A code lasts <b>24 hours</b>, counted from the moment you activate it. When the time is over you can generate a new code, and it follows the same rules.</li>'+
       '<li>Each point you earn can be used for <b>'+(S.life_days||7)+' days</b>. After that it expires, so please use your points before then.</li>'+
-      '<li>Points are added only after the new member presses <b>Approve Reference</b>. Everything is counted and stored securely on our server, and nobody can change it by hand.</li></ul></section>';
+      '<li>Points are added only after the new member presses <b>Approve Reference</b>. All points are calculated and stored securely on our servers, and cannot be altered from your device.</li></ul></section>';
     var K=function(n){return window.SKM?SKM.fmt(n):n},way2='<section class="card pt-way soon"><h2><span>2</span> Another way to earn</h2><p>Every paid order gives you points: <b>'+S.per_k+' points for each '+K(1000)+' you spend</b> (under '+K(1000)+' = '+S.per_k+' points, '+K(2000)+' = '+(S.per_k*2)+', '+K(3000)+' = '+(S.per_k*3)+', and so on). The points arrive after we confirm your payment. Higher levels, reached with more orders, keep your points alive for longer.</p></section>';
     shell(top+'<p class="ac-msg bad" id="pt-msg" role="alert" hidden></p>'+way1+way2);
     var bal=document.getElementById('pt-bal');

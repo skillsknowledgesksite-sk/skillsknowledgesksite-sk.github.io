@@ -135,6 +135,28 @@
         throw er;
       });
     };
+  /* forgot password with a 6-digit code (no link): send the code, check it, set the new password */
+  var RT='';
+  window.skAuth.resetSend=function(em){
+      em=String(em||'').trim().toLowerCase();RT='';
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return Promise.reject(new Error('Please enter the email address of your account.'));
+      return api('/auth/v1/recover',{email:em}).then(function(){return true},function(er){if(/rate limit|too many|security purposes|seconds/i.test((er&&er.message)||''))throw er;return true});
+    };
+  window.skAuth.resetVerify=function(em,code){
+      code=String(code||'').replace(/\s+/g,'');
+      if(!/^\d{6,8}$/.test(code))return Promise.reject(new Error('Type the 6-digit code from your email.'));
+      return api('/auth/v1/verify',{type:'recovery',email:String(em).trim().toLowerCase(),token:code}).then(function(j){
+        if(!j||!j.access_token)throw new Error('That code is wrong or has expired.');RT=j.access_token;return true},function(er){
+        if(/rate limit|too many/i.test((er&&er.message)||''))throw er;throw new Error('That code is wrong or has expired.')});
+    };
+  window.skAuth.resetSave=function(pw){
+      if(!RT)return Promise.reject(new Error('Please enter the code again.'));
+      return fetch(url+'/auth/v1/user',{method:'PUT',headers:{apikey:C.anon,Authorization:'Bearer '+RT,'Content-Type':'application/json'},body:JSON.stringify({password:pw,data:{pw_changed_at:new Date().toISOString()}})}).then(function(r){
+        return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+          if(!r.ok)throw new Error(nice((j&&(j.msg||j.error_description||j.message))||'')||'Could not save the password.');
+          var tok=RT;RT='';fetch(url+'/auth/v1/logout',{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json'}}).catch(function(){});
+          try{localStorage.removeItem('sk_sess');localStorage.removeItem('sk_user')}catch(e){}return true})},function(){throw new Error('Cannot reach the server. Check your connection.')});
+    };
   window.skAuth.resendEmailChange=function(em){
       if(!em)return Promise.reject(new Error('Email address missing.'));
       return api('/auth/v1/resend',{type:'email_change',email:String(em).trim().toLowerCase()}).then(function(){return true});

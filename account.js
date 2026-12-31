@@ -830,7 +830,7 @@
   }
   function warnPhone(go){
     var d=overlay('<div class="un-box" role="alertdialog" aria-modal="true" aria-labelledby="pw-w"><h2 id="pw-w">Change your verified number?</h2><p>Your current number is verified. If you save a new one, this happens:</p>'+
-      '<ul class="ph-warn"><li><b>Up to 24 hours wait.</b> We check every new number by hand, and it takes up to 24 hours.</li><li><b>No Points</b> until the new number is verified.</li><li><b>Order problems.</b> Custom orders (CCO) and edit requests (ECO) need a phone number. It is not optional there, and a number that is not verified can delay your order.</li></ul>'+
+      '<ul class="ph-warn"><li><b>Up to 24 hours wait.</b> Our team reviews every new number, which can take up to 24 hours.</li><li><b>No Points</b> until the new number is verified.</li><li><b>Order problems.</b> Custom orders (CCO) and edit requests (ECO) need a phone number. It is not optional there, and a number that is not verified can delay your order.</li></ul>'+
       '<div class="un-row"><button class="un-link" type="button" id="pw-n">Keep my number</button><button class="btn btn-solid btn-sm" type="button" id="pw-y">Change it anyway</button></div></div>');
     $('#pw-n',d).addEventListener('click',function(){fade(d)});
     $('#pw-y',d).addEventListener('click',function(){fade(d);go()});
@@ -981,7 +981,7 @@
     var rej=!!(u.phone&&!u.phoneOk&&u.phoneNo&&u.phoneNo===u.phone);
     var st=!u.phone?'':u.phoneOk?'<small class="ph-st ok">Verified</small>':rej?'<small class="ph-st bad">Not verified</small>':'<small class="ph-st">Unverified</small>';
     var info='';
-    if(u.phone&&!u.phoneOk)info='<span class="ph-ib"><button type="button" class="ph-i" id="ph-i" aria-label="About phone verification" aria-expanded="false">i</button><span class="ph-tip" id="ph-tip" role="tooltip">'+(rej?'<b>Number not verified</b><span>'+esc(u.phoneNote||'We could not verify this number. Please enter your real, working number.')+'</span>':u.phoneAsked?'<b>Verification requested</b><span>We check numbers by hand. You will get a notification here when yours is verified.</span>':'<b>Verify your number</b><span>To use Points.</span><button type="button" class="ph-black ph-sm" id="ph-open">Verify</button>')+'</span></span>';
+    if(u.phone&&!u.phoneOk)info='<span class="ph-ib"><button type="button" class="ph-i" id="ph-i" aria-label="About phone verification" aria-expanded="false">i</button><span class="ph-tip" id="ph-tip" role="tooltip">'+(rej?'<b>Number not verified</b><span>'+esc(u.phoneNote||'We could not verify this number. Please enter your real, working number.')+'</span>':u.phoneAsked?'<b>Verification requested</b><span>Our team is reviewing your number. You will get a notification here when it is verified.</span>':'<b>Verify your number</b><span>To use Points.</span><button type="button" class="ph-black ph-sm" id="ph-open">Verify</button>')+'</span></span>';
     if(!L.length)return '<label>Phone<input id="p-tel" type="tel" maxlength="20" placeholder="+92 300 0000000" value="'+esc(u.phone)+'" autocomplete="tel"'+dis+'></label>';
     var dialTxt=curObj?'+'+curObj.dial:'+Code';
     return '<div class="ph-field"><div class="ph-top"><span class="ph-lbl">Phone</span>'+st+'</div><div class="ph-row">'+
@@ -1096,7 +1096,7 @@
     var go=$('#ph-open');if(!go)return;
     go.addEventListener('click',function(){
       var d=overlay('<div class="un-box ph-modal" role="dialog" aria-modal="true" aria-labelledby="ph-h"><span class="ph-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5z"/><path d="M10.5 18.5h3"/></svg></span><h2 id="ph-h">Verify your phone number</h2><p class="ph-num">'+esc(u.phone)+'</p>'+
-        '<p class="ph-lead">Verified numbers can use the Points feature. Our team checks each number by hand, so we only check the numbers of people who ask.</p>'+
+        '<p class="ph-lead">Verified numbers can use the Points feature. Our team reviews each number individually, so we only review numbers when you request it.</p>'+
         '<ul class="ph-ul"><li>Share your reference code and earn points.</li><li>Use your points as a discount at checkout.</li><li>Your number is only used to check your account. Other people never see it.</li></ul>'+
         '<p class="ph-res" id="ph-res" hidden></p><button type="button" class="ph-black ph-big" id="ph-send">Send verification request</button><button type="button" class="ph-x" id="ph-no">Not now</button></div>');
       d.classList.add('ph-back');
@@ -1110,7 +1110,7 @@
         token().then(function(t){return t&&api('/rest/v1/rpc/request_phone_verify',{method:'POST',token:t,body:{}})}).then(function(){
           u.phoneAsked=new Date().toISOString();r.hidden=false;r.className='ph-res ok';r.textContent='Request sent. We will check your number and send you a notification when it is verified.';
           send.textContent='Close';send.disabled=false;$('#ph-no').hidden=true;
-          var tp=$('#ph-tip');if(tp)tp.innerHTML='<b>Verification requested</b><span>We check numbers by hand. You will get a notification here when yours is verified.</span>'},
+          var tp=$('#ph-tip');if(tp)tp.innerHTML='<b>Verification requested</b><span>Our team is reviewing your number. You will get a notification here when it is verified.</span>'},
           function(){r.hidden=false;r.className='ph-res bad';r.textContent='Could not send the request. Please try again.';send.disabled=false})})})}
 
   /* ---- sign-in method icons, email verification, Google / Microsoft linking ---- */

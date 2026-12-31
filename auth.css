@@ -120,7 +120,8 @@ body:has(.auth) .bgfx{opacity:.55}
 .su-dup-hint{display:inline-block;margin-top:.25rem;color:var(--s-mute,#5b6486);font:500 .82rem var(--f-body)}
 .auth .social{gap:.6rem}
 .auth .social .btn{background:#fff!important;border:1px solid rgba(47,107,255,.14);color:#1c2542}
-:root[data-theme=dark] .auth .social .btn{background:rgba(148,163,184,.14)!important;border-color:rgba(148,163,184,.2);color:#e8ecfa}
+:root[data-theme=dark] .auth .social .btn{background:#fff!important;border-color:#fff;color:#1f1f1f!important}
+:root[data-theme=dark] .auth .social .btn svg path[fill="#fff"]{fill:#fff}
 
 /* ---- email chip (inside the create-account card) ---- */
 .su-chipw{display:grid;gap:.4rem;margin-top:-.2rem}

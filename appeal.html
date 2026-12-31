@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="theme2.css?v=14">
 <link rel="stylesheet" href="site.css?v=18">
 <script src="maint.js?v=3"></script>
+<link rel="stylesheet" href="assistant.css?v=1">
 </head>
 <body data-pp>
 <div class="bgfx" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
@@ -37,7 +38,7 @@
   <form class="ap-card" id="ap-form" novalidate>
     <label class="ap-f"><span>What is the problem?</span><select id="ap-kind"><option value="account">My account is blocked</option><option value="points">My Points access is blocked</option><option value="orders">My orders are blocked</option><option value="email">My email is not verified</option></select></label>
     <label class="ap-f"><span>Email, username or phone</span><input id="ap-id" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Enter the details for the blocked account"></label>
-    <label class="ap-f"><span>Ticket ID or code <em>(optional)</em></span><input id="ap-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="For example 2XC5T. It is shown on the block message."></label>
+    <label class="ap-f"><span>Ticket ID or code <em>(optional)</em></span><input id="ap-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Optional. Use it if it is shown on your notice."></label>
     <label class="ap-f"><span>What would you like us to review?</span><textarea id="ap-msg" rows="9" maxlength="1000" placeholder="Explain what happened and include any details that may help us review your request."></textarea></label>
     <p class="ap-st" id="ap-st" role="status"></p>
     <button class="btn btn-solid" type="submit" id="ap-go">Submit</button>
@@ -59,5 +60,6 @@
 <script src="bgmove.js?v=1" defer></script>
 <script src="appeal.js?v=4" defer></script>
 <script src="intro.js?v=12" defer></script>
+<script src="assistant.js?v=1" defer></script>
 </body>
 </html>
