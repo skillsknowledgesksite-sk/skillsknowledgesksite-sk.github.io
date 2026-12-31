@@ -103,6 +103,8 @@
   function req(el,msg){err('');if(!el)return;el.classList.add('co-bad');var m=document.createElement('small');m.className='co-req';m.textContent=msg;el.insertAdjacentElement('afterend',m);
     try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{el.focus({preventScroll:true})}catch(e){}},250);
     var clr=function(){el.classList.remove('co-bad');if(m.parentNode)m.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)}
+  var ETA={reel:'2 to 3',long:'4 to 6',promo:'5 to 7',logo:'3 to 5',poster:'3 to 5',brand:'7 to 10',landing:'5 to 7',site:'10 to 14',app:'25 to 35',cart:'5 to 10',cco:'3 to 7'};
+  function eta(p){var d=ETA[p&&p.id]||'3 to 7';return d+' days after your payment is confirmed'+(p&&p.id==='cco'?' (final time is confirmed after we review your request)':'')}
   function flag(list){err('');list.forEach(function(p){var el=p[0];if(!el)return;el.classList.add('co-bad');var m=document.createElement('small');m.className='co-req';m.textContent=p[1];el.insertAdjacentElement('afterend',m);
     var clr=function(){el.classList.remove('co-bad');if(m.parentNode)m.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)});
     var f=list[0]&&list[0][0];if(f){try{f.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},250)}}
@@ -150,17 +152,17 @@
         ds=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
       $('.co-grid').hidden=true;$('#co-steps').hidden=true;$('#co-done').hidden=false;
       $('#co-done').querySelector('h1').textContent='Thank you'+((($('#co-name')||{}).value||'').trim()?', '+($('#co-name').value.trim().split(/\s+/)[0])+'!':'!');var oo=$('#co-done-o');if(oo)oo.textContent=id?'Order #'+id:'Order placed';
-      $('#co-done-t').textContent=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+'Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';
+      $('#co-done-t').textContent=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+'Your payment will be checked within 2 to 3 days'+(id?' and order <b>#'+id+'</b> will be confirmed by email':' and a confirmation will be sent')+' at '+esc2(em)+'.';
       var old=document.getElementById('co-rc');if(old)old.remove();
       var rc=document.createElement('div');rc.id='co-rc';rc.className='co-rc';
       function row(k,v){return '<div class="rc-r"><span>'+k+'</span><b>'+esc2(v)+'</b></div>'}
-      var nm=(($('#co-name')||{}).value||'').trim().split(/\s+/)[0],note=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+'Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';
-      rc.innerHTML='<div class="rc-hd"><svg class="rc-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26"/><path d="M14 27l8 8 16-17"/></svg><h1>Thank you'+(nm?', '+esc2(nm):'')+'!</h1><p>Order placed</p></div>'+
+      var nm=(($('#co-name')||{}).value||'').trim().split(/\s+/)[0],note=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+esc2(res.why)+'] ':''):'')+'Your payment will be checked within 2 to 3 days'+(id?' and order <b>#'+id+'</b> will be confirmed by email':' and a confirmation will be sent')+' at '+esc2(em)+'.';
+      rc.innerHTML='<div class="rc-hd"><svg class="rc-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26"/><path d="M14 27l8 8 16-17"/></svg><h1>Thank you'+(nm?', '+esc2(nm):'')+'!</h1><p>Order placed'+(id?' &middot; <b>Order ID #'+id+'</b>':'')+'</p></div><div class="rc-cut" aria-hidden="true"></div>'+
         '<div class="rc-bd"><div class="rc-top"><span>Amount</span><strong>'+esc2(tot)+'</strong></div>'+
-        row('Item',it.name+' ('+plan.n+')')+row('Recipient','SkillsKnowledge')+(dsc?row('Points discount','- '+pkr(dsc)):'')+row('Payment mode',mn)+(($('#co-ref')||{}).value?row('Transaction ID',$('#co-ref').value.trim()):'')+row('Date & time',ds)+row('Sent to',em)+
-        (id?'<div class="rc-id"><span>Order ID</span><b>#'+id+'</b></div>':'')+
-        (res&&res.key?'<div class="rc-key"><span>Your Order Key (keep it to track your order)</span><b>'+esc2(res.key)+'</b></div>':'')+
-        '<p class="rc-note">'+esc2(note)+'</p>'+
+        row('Item',it.name+' ('+plan.n+')')+row('Recipient','SkillsKnowledge')+(dsc?row('Points discount','- '+pkr(dsc)):'')+row('Payment mode',mn)+(($('#co-ref')||{}).value?row('Transaction ID',$('#co-ref').value.trim()):'')+row('Date & time',ds)+row('Estimated delivery',eta(plan))+row('Sent to',em)+
+        (id?'<div class="rc-id"><span>Order ID</span><b class="rc-pill">#'+id+'</b></div>':'')+
+        (res&&res.key?'<div class="rc-key"><span>Your Order Key. Keep it to track your order.</span><b class="rc-pill">'+esc2(res.key)+'</b></div>':'')+
+        '<p class="rc-note">'+note+'</p>'+
         '<p class="rc-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Your payment details are safe and secure.</p></div>';
       $('#co-done').classList.add('has-rc');$('#co-done-t').after(rc)};
     if(!(C.url&&C.anon)){done('');return}
