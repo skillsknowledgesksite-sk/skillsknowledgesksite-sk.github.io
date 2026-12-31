@@ -30,7 +30,7 @@
 .up-card.still:hover{transform:none}
 .up-empty{grid-column:1/-1;padding:2rem;border:2px dashed rgba(128,128,140,.4);border-radius:16px;text-align:center;color:var(--muted,#566083)}
 @media(max-width:900px){.up-card{grid-column:span min(max(var(--sp,4),6),12)}}
-@media(max-width:600px){.up-grid{--row:120px!important}.up-card{grid-column:span 12}}
+@media(max-width:600px){.up-grid{--row:120px!important;grid-template-columns:minmax(0,1fr)}.up-card{grid-column:1/-1}}
 /* the detail window */
 .up-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:start center;overflow-y:auto;padding:min(5vh,40px) 14px;background:rgba(0,0,0,.72);opacity:0;transition:opacity .22s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .up-ov.on{opacity:1}

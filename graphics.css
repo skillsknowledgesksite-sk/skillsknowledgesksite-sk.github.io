@@ -127,7 +127,10 @@
 .top{background:none!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0;pointer-events:none}
 .top .bar{pointer-events:auto;background:rgba(var(--bg-rgb),.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(60,80,150,.1);border-top:0;border-radius:0 0 28px 28px;padding-inline:1.2rem;box-shadow:0 8px 24px rgba(20,30,80,.08)}
 /* sample designs: pink glass cards like the service cards, never squeezed narrow, picture never cut */
-.works{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))!important;gap:18px}
+.works:not(.up-grid){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))!important;gap:18px}
+/* your project cards (Uploads page of the admin): the 12-column grid and the gap you set there must win */
+.works.up-grid{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:var(--gap,14px)!important}
+@media(max-width:600px){.works.up-grid{grid-template-columns:minmax(0,1fr)!important}}
 .work.card{background:linear-gradient(160deg,rgba(var(--acc),.16),rgba(var(--acc),.05))!important;border:1px solid rgba(var(--acc),.38)!important;border-radius:20px;overflow:hidden;min-width:0;box-shadow:0 12px 30px rgba(8,0,16,.3)!important;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}
 .work.card:hover{transform:translateY(-5px);border-color:rgb(var(--acc));box-shadow:0 18px 38px rgba(8,0,16,.4),0 0 0 1px rgba(var(--acc),.45)!important}
 .work .frame{aspect-ratio:4/3;background:rgba(10,0,20,.35);display:grid;place-items:center}
