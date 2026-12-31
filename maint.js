@@ -39,6 +39,7 @@
   '.sk-mt-sec p{margin:0 0 .85em;color:#222}.sk-mt-sec p:last-child{margin-bottom:0}'+
   '.sk-mt-ft{margin-top:26px;text-align:center;font-size:.9rem;color:#555}.sk-mt-ft b{color:#000}'+
   '.sk-mt-sec h3{margin:1em 0 .3em;font:800 1rem/1.3 "Plus Jakarta Sans","Inter",sans-serif;color:#000}.sk-mt-sec h3:first-child{margin-top:0}.sk-mt-sec ol,.sk-mt-sec ul{margin:0 0 .85em;padding-left:1.4em;color:#222}.sk-mt-sec li{margin:.2em 0}'+
+  '.sk-mt-bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}.sk-mt-bt .sk-mt-login{margin:0}.sk-mt-sup{background:#fff!important;color:#000!important;border:1.5px solid #000!important;text-decoration:none;display:inline-block!important}.sk-mt-a{color:inherit;font-weight:700;text-decoration:underline}'+
   '.sk-mt-login{display:block;margin:20px auto 0;padding:.75rem 2.2rem;border:0;border-radius:999px;background:#000;color:#fff;font:700 .95rem "Inter",system-ui,sans-serif;cursor:pointer}'+
   '@media(max-width:480px){.sk-mt-cd{gap:6px}.sk-mt-cd div{min-width:0;flex:1}.sk-mt-sec{padding:16px}}'+
   '@media(prefers-reduced-motion:reduce){.sk-mt-bg i,.sk-mt-ic svg,.sk-mt-card{animation:none}}'+
@@ -70,9 +71,10 @@
     }
     if(s.reason&&s.reason.trim()){var r=el('section','sk-mt-sec');r.appendChild(el('h2',null,'Why we are doing this'));paras(r,s.reason);c.appendChild(r)}
     if(s.desc&&s.desc.trim()){var d=el('section','sk-mt-sec');d.appendChild(el('h2',null,'What is happening'));list(d,s.desc,s.descStyle||'num');c.appendChild(d)}
-    var f=el('div','sk-mt-ft');f.appendChild(el('b',null,'Thank you for your patience.'));f.appendChild(document.createElement('br'));f.appendChild(document.createTextNode(s.contact&&s.contact.trim()?s.contact.trim():'Your account, points and orders are safe. Nothing is lost.'));
+    var f=el('div','sk-mt-ft');f.appendChild(el('b',null,'Thank you for your patience.'));f.appendChild(document.createElement('br'));var ct=s.contact&&s.contact.trim()?s.contact.trim():'Your account, points and orders are safe. Nothing is lost.';
+    ct.split(/\{here\/link\}|\{here\}|\{link\}/).forEach(function(part,i){if(i){var a=el('a','sk-mt-a','contact support');a.href='support.html';f.appendChild(a)}f.appendChild(document.createTextNode(part))});
     c.appendChild(f);
-    var lb=el('button','sk-mt-login','Log in');lb.type='button';lb.setAttribute('data-maint-login','');lb.onclick=function(){location.href='login.html'};c.appendChild(lb);o.appendChild(c);
+    var bx2=el('div','sk-mt-bt');var lb=el('button','sk-mt-login','Log in');lb.type='button';lb.setAttribute('data-maint-login','');lb.onclick=function(){location.href='login.html'};bx2.appendChild(lb);var sb=el('a','sk-mt-login sk-mt-sup','Contact support');sb.href='support.html';bx2.appendChild(sb);c.appendChild(bx2);o.appendChild(c);
     document.documentElement.classList.add('sk-down');document.documentElement.appendChild(o);
     try{[].forEach.call(document.body.children,function(n){n.setAttribute('inert','');n.setAttribute('aria-hidden','true')})}catch(e){}
     try{o.setAttribute('tabindex','-1');o.focus({preventScroll:true})}catch(e){}
@@ -89,7 +91,7 @@
   var shown=null;
   function apply(s){
     try{if(s!==undefined)localStorage.setItem('sk_sd',JSON.stringify(s||null))}catch(e){}
-    var on=active(s),sig=on?JSON.stringify([s.start,s.end,s.title,s.reason,s.desc,s.contact,s.descStyle]):'';
+    var on=active(s)&&!/\/(login|support|appeal|newpass|terms|connect-soon)(\.html)?\/?$/.test(location.pathname),sig=on?JSON.stringify([s.start,s.end,s.title,s.reason,s.desc,s.contact,s.descStyle]):'';
     if(!on){if(shown!==null)hide();return}
     if(shown===sig)return;
     if(shown!==null)hide();           /* the owner changed the texts or the time: draw it again */
