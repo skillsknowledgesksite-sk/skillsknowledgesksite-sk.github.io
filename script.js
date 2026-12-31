@@ -139,34 +139,34 @@ function waveLayer(w,h,dpr,dark){
   WV.W=WV.W||document.createElement('canvas');WV.W.width=L.width;WV.W.height=L.height;
 }
 if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Plus Jakarta Sans"').then(function(){WV.font='ok'}).catch(function(){});
+/* the cloth: a soft pink, purple and blue flag (Skaiya colours, muted) with the SK name printed on it. It waves from left to right and the folds catch light and shade. */
+var CL={k:'',C:null,W:null};
+function clothLayer(w,h,dpr){
+  var key=[w|0,h|0,dpr,WV.font].join();if(CL.k===key&&CL.C)return;CL.k=key;
+  waveLayer(w,h,dpr,true);
+  var C=CL.C||(CL.C=document.createElement('canvas')),g=C.getContext('2d');C.width=Math.round(w*dpr);C.height=Math.round(h*dpr);
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  var y0=h*.17,ch=h*.66,gr=g.createLinearGradient(0,y0,w,y0+ch);
+  gr.addColorStop(0,'#a95a8a');gr.addColorStop(.5,'#7a62b0');gr.addColorStop(1,'#4d80b8');
+  g.fillStyle=gr;g.fillRect(0,y0,w,ch);
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=.94;g.drawImage(WV.L,0,0);g.globalAlpha=1;
+  CL.W=CL.W||document.createElement('canvas');CL.W.width=C.width;CL.W.height=C.height;
+}
 function drawWave(ctx,w,h,t){
-  var n=34,cy=h*.5,dpr=Math.min(window.devicePixelRatio||1,2),dark=document.documentElement.getAttribute('data-theme')==='dark';
-  /* 1 the printed name, bent by the same wave as the lines */
-  waveLayer(w,h,dpr,dark);
-  var L=WV.L,W=WV.W,g=W.getContext('2d'),st=2;
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  clothLayer(w,h,dpr);
+  var L=CL.C,W=CL.W,g=W.getContext('2d'),st=2;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W.width,W.height);
   for(var x2=0;x2<w;x2+=st){
-    var u2=(x2+st/2)/w,env2=Math.pow(Math.sin(Math.PI*u2),1.4),ph=u2*8+t*.9,dy=Math.sin(ph)*env2*h*.07,sl=Math.cos(ph)*env2,sy=1+sl*.22;
+    var u=(x2+st/2)/w,env=.3+.7*Math.pow(Math.sin(Math.PI*u),1.2),a=u*6.5-t*1.1,b=u*13+t*.7;
+    var dy=(Math.sin(a)*.8+Math.sin(b)*.22)*env*h*.075,sl=(Math.cos(a)*.8+Math.cos(b)*.2)*env,sy=1+sl*.2+env*.1;
     var sx=Math.round(x2*dpr),sw=Math.max(1,Math.round(st*dpr)),dh=L.height*sy;
-    g.drawImage(L,sx,0,sw,L.height,sx,(L.height/2-dh/2)+dy*dpr+sl*h*.035*dpr,sw,dh);
+    g.drawImage(L,sx,0,sw,L.height,sx,(L.height/2-dh/2)+dy*dpr,sw,dh);
     g.globalCompositeOperation='source-atop';
-    g.fillStyle=sl>0?'rgba(255,255,255,'+(sl*.25)+')':'rgba(0,0,0,'+(-sl*.2)+')';
+    g.fillStyle=sl>0?'rgba(255,255,255,'+(sl*.2)+')':'rgba(10,8,30,'+(-sl*.3)+')';
     g.fillRect(sx,0,sw,L.height);g.globalCompositeOperation='source-over';
   }
   ctx.drawImage(W,0,0,w,h);
-  /* 2 the lines run over the print, so it looks printed on the cloth and not standing on it */
-  for(var i=0;i<n;i++){
-    var k=i/(n-1)-.5,edge=Math.max(0,1-Math.abs(k)*1.7);
-    ctx.beginPath();
-    for(var x=0;x<=w;x+=8){
-      var u=x/w,env=Math.pow(Math.sin(Math.PI*u),1.4);
-      var y=cy+k*h*(.25+env*.75)+Math.sin(u*8+t*.9+i*.22)*env*h*.07;
-      if(x)ctx.lineTo(x,y);else ctx.moveTo(x,y);
-    }
-    var warm=i%6===0;
-    ctx.strokeStyle='rgba('+(warm?'233,196,106':THEME.acc.join(','))+','+(.14+.55*edge)+')';
-    ctx.lineWidth=warm?1.5:1;ctx.stroke();
-  }
 }
 var cvOrb=document.getElementById('cv-orb'),cvWave=document.getElementById('cv-wave');
 if(cvOrb)new Scene(cvOrb,dotsA);

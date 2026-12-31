@@ -725,10 +725,7 @@
         say(s1,/rate limit|too many|seconds/i.test(er.message||'')?'Too many tries. Please wait a minute and try again.':'That is not your current password.','bad');
         if(!$('#pwm-fg',d)){var fg=document.createElement('button');fg.type='button';fg.className='un-link';fg.id='pwm-fg';fg.textContent='Forgot password?';fg.style.cssText='justify-self:start;margin:-.2rem 0 .4rem;font-weight:700';
           s1.insertAdjacentElement('afterend',fg);
-          fg.addEventListener('click',function(){fg.disabled=true;say(s1,'Sending…');
-            var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
-            api('/auth/v1/recover?redirect_to='+encodeURIComponent(base),{method:'POST',body:{email:u.email}}).then(function(){say(s1,'A reset link was sent to your email. Open it to choose a new password.','ok')},function(){say(s1,'A reset link was sent to your email. Open it to choose a new password.','ok')});
-            setTimeout(function(){fg.disabled=false},30000)})}
+          fg.addEventListener('click',function(){if(window.skReset)window.skReset.open(u.email||'')})}
       });
     });
     setTimeout(function(){cur.focus()},50);

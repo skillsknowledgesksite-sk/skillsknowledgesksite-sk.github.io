@@ -24,7 +24,7 @@
 :root[data-theme=dark] .ap-f,:root[data-theme=dark] .ap-f input,:root[data-theme=dark] .ap-f textarea,:root[data-theme=dark] .ap-f select{color:var(--s-ink)}
 :root[data-theme=dark] .ap-f ::placeholder,:root[data-theme=dark] .af input::placeholder{color:rgba(232,236,250,.4)}
 :root[data-theme=dark] .gt{background:linear-gradient(100deg,rgb(130,160,255),rgb(190,150,255));-webkit-background-clip:text;background-clip:text}
-:root[data-theme=dark] .auth-side{background:linear-gradient(160deg,rgba(80,110,255,.35),rgba(14,19,34,.95) 70%)}
+:root[data-theme=dark] .auth-side{background:linear-gradient(150deg,rgba(255,79,163,.30),rgba(31,182,255,.32))}
 :root[data-theme=dark] .social .btn{background:#fff;color:#1f1f1f}
 body{background:var(--s-bg);color:var(--fg);font-weight:500}
 body::before{background:var(--s-bg)}
@@ -82,7 +82,7 @@ footer{background:var(--s-nav);border-top:1px solid var(--line);color:var(--fg)}
 .af input,.pwrap input,.co input:not([type=radio]),.co textarea,.un-in{background:rgba(79,110,247,.08)!important;color:var(--fg)}
 .af input:focus,.pwrap input:focus,.co input:focus,.co textarea:focus{background:rgba(79,110,247,.15)!important}
 .af input::placeholder,.pwrap input::placeholder,.co input::placeholder,.co textarea::placeholder{color:rgba(28,37,66,.42)}
-.auth-side{background:linear-gradient(160deg,rgba(150,175,255,.55),rgba(238,243,254,.9) 70%)}
+.auth-side{background:linear-gradient(150deg,rgba(255,79,163,.30),rgba(31,182,255,.32))}
 .as-logo{color:var(--s-ink);filter:none}
 .as-in li{color:var(--fg)}
 .co-card,.co-sum{background:var(--s-surface)}

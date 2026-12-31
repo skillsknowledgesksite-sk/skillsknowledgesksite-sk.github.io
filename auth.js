@@ -53,52 +53,14 @@
     r.done.then(function(){window.skAuth.social(p)})};
     if(window.skAuth.precheck)window.skAuth.precheck().then(go,function(){});else go();
   })});
-  var forgot=document.querySelector('[data-forgot]'),rsEmail='',rsWait=0;
-  function rsStep(n){var s1=document.getElementById('rs-s1'),s2=document.getElementById('rs-s2');s1.hidden=n!==1;s2.hidden=n!==2;
-    [].forEach.call(s1.querySelectorAll('input,button'),function(el){el.disabled=n!==1});[].forEach.call(s2.querySelectorAll('input,button'),function(el){el.disabled=n!==2});
-    document.getElementById('rs-sub').textContent=n===1?'Enter the 6-digit code sent to '+rsEmail+'.':'Identity confirmed. Choose your new password.';
-    var f=(n===1?document.querySelector('#rs-otp input'):document.getElementById('rs-pw'));if(f){f.focus();if(n===1)[].forEach.call(document.querySelectorAll('#rs-otp input'),function(x){x.value=''})}}
-  function rsCode(){return [].map.call(document.querySelectorAll('#rs-otp input'),function(x){return x.value}).join('')}
-  function rsSend(f,again){
-    var fn=window.skAuth&&window.skAuth.resetSend;if(!fn){alertBox(f,'The database is not connected yet, so nothing was sent or saved.');return}
-    if(again&&Date.now()<rsWait){alertBox(forms.reset,'Please wait a few seconds before asking for another code.');return}
-    rsWait=Date.now()+30000;
-    if(!again){show('reset');rsStep(1)}else clear(forms.reset);
-    fn(rsEmail).then(function(){if(again)alertBox(forms.reset,'A new code was sent to '+rsEmail+'.',true)},function(err){rsWait=0;alertBox(forms.reset,(err&&err.message)||'Could not send the code. Please try again.')});
-  }
+  var forgot=document.querySelector('[data-forgot]');
   if(forgot)forgot.addEventListener('click',function(e){
-    e.preventDefault();var f=forms.login;clear(f);var em=document.getElementById('li-email').value.trim();
-    if(!em){fieldErr(f,'li-email','Please enter your email address first.');return}
-    if(!ok(em)){fieldErr(f,'li-email','To reset your password, enter the email address of your account.');return}
-    rsEmail=em.toLowerCase();rsSend(f,false);
+    e.preventDefault();var em=(document.getElementById('li-email').value||'').trim();
+    if(window.skReset)window.skReset.open(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)?em:'',{onDone:function(email){
+      var li=document.getElementById('li-email');if(li)li.value=email||'';var pw=document.getElementById('li-pw');if(pw)pw.value='';
+      alertBox(forms.login,'Your password was changed. Log in with your new password.',true)}});
   });
-  if(forms.reset){
-    var rsr=document.getElementById('rs-resend'),rsb=document.getElementById('rs-back');
-    if(rsr)rsr.addEventListener('click',function(e){e.preventDefault();rsSend(forms.reset,true)});
-    var ins=[].slice.call(document.querySelectorAll('#rs-otp input'));
-    ins.forEach(function(el,i){
-      el.addEventListener('input',function(){el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&ins[i+1])ins[i+1].focus();if(rsCode().length===6)forms.reset.requestSubmit?forms.reset.requestSubmit():0});
-      el.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!el.value&&ins[i-1]){ins[i-1].focus();ins[i-1].value=''}});
-      el.addEventListener('paste',function(e){var d=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();d.split('').forEach(function(ch,k){if(ins[k])ins[k].value=ch});(ins[Math.min(d.length,5)]).focus();if(d.length===6&&forms.reset.requestSubmit)forms.reset.requestSubmit()})});
-    if(rsb)rsb.addEventListener('click',function(e){e.preventDefault();show('login')});
-    forms.reset.addEventListener('submit',function(e){
-      e.preventDefault();var f=forms.reset;clear(f);var s1=!document.getElementById('rs-s1').hidden;
-      if(s1){
-        var code=rsCode();
-        if(code.length<6){fieldErr(f,'rs-code','Type the 6-digit code from your email.');return}
-        alertBox(f,'Checking the code…',true);
-        window.skAuth.resetVerify(rsEmail,code).then(function(){clear(f);rsStep(2)},function(err){clear(f);fieldErr(f,'rs-code',(err&&err.message)||'That code is wrong or has expired.')});
-        return}
-      var p1=document.getElementById('rs-pw').value,p2=document.getElementById('rs-pw2').value,bad=false;
-      if(p1.length<8){fieldErr(f,'rs-pw','Use at least 8 characters.');bad=true}
-      if(p2!==p1){fieldErr(f,'rs-pw2','The two passwords do not match.');bad=true}
-      if(bad)return;
-      alertBox(f,'Saving…',true);
-      window.skAuth.resetSave(p1).then(function(){
-        show('login');var li=document.getElementById('li-email');if(li)li.value=rsEmail;var pw=document.getElementById('li-pw');if(pw)pw.value='';
-        alertBox(forms.login,'Your password was changed. Log in with your new password.',true)},function(err){clear(f);alertBox(f,(err&&err.message)||'Could not save the password. Please try again.')});
-    });
-  }
+  if(/[?&]pwdone=1/.test(location.search)){alertBox(forms.login,'Your password was changed. Log in with your new password.',true)}
   forms.login.addEventListener('submit',function(e){
     e.preventDefault();var f=forms.login;clear(f);
     var em=document.getElementById('li-email').value.trim(),pw=document.getElementById('li-pw').value;
