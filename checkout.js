@@ -68,7 +68,7 @@
   function feeOf(f){return f.pct?Math.round(plan.p*(+f.amount||0)/100):Math.round(+f.amount||0)}
   function feeTot(){return FEES.reduce(function(a,f){return a+feeOf(f)},0)}
   function feeHtml(){var e=document.getElementById('s-fees');if(!e)return;e.innerHTML=FEES.map(function(f){var a=feeOf(f),pr=(f.pct?esc2(f.amount)+'% · ':'')+pkr(a),pi=f.price_in||'big',hb=!!String(f.big||'').trim(),hs=!!String(f.small||'').trim();
-    var onB=hb&&(pi==='big'||pi==='both'||!hs),onS=hs&&(pi==='small'||pi==='both'||!hb),ic=f.info?'<i class="co-i" tabindex="0">i<span class="co-tip"><b>'+esc2(hb||hs||'')+'</b>'+esc2(f.info)+'</span></i>':'';
+    var onB=hb&&(pi==='big'||pi==='both'||!hs),onS=hs&&(pi==='small'||pi==='both'||!hb),ic=f.info?'<i class="co-i" tabindex="0">i<span class="co-tip"><b>'+esc2(String(f.big||'').trim()||String(f.small||'').trim())+'</b>'+esc2(f.info)+'</span></i>':'';
     return (hb?'<div class="co-line co-fee"><span>'+esc2(f.big)+ic+'</span><b>'+(onB?pr:'')+'</b></div>':'')+(hs?'<div class="co-line sm co-fee"><span>'+esc2(f.small)+(hb?'':ic)+'</span><b>'+(onS?pr:'')+'</b></div>':'')}).join('')}
   function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sum(){calc();feeHtml();$('#s-item').textContent=it.name;$('#s-plan').textContent=plan.n;$('#s-amt').textContent=pkr(plan.p);$('#s-tot').textContent=pkr(Math.max(plan.p-P.disc,0)+feeTot());$('#s-dl').hidden=!P.use;$('#s-disc').textContent='- '+pkr(P.disc);if($('#pt-txt'))$('#pt-txt').textContent=P.use?'Using '+P.use+' point'+(P.use>1?'s':''):'Use my points';var m=METHODS.filter(function(x){return x.id===method})[0];$('#s-method').textContent=m?m.n:'Not chosen'}
@@ -103,14 +103,19 @@
   function req(el,msg){err('');if(!el)return;el.classList.add('co-bad');var m=document.createElement('small');m.className='co-req';m.textContent=msg;el.insertAdjacentElement('afterend',m);
     try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{el.focus({preventScroll:true})}catch(e){}},250);
     var clr=function(){el.classList.remove('co-bad');if(m.parentNode)m.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)}
+  function flag(list){err('');list.forEach(function(p){var el=p[0];if(!el)return;el.classList.add('co-bad');var m=document.createElement('small');m.className='co-req';m.textContent=p[1];el.insertAdjacentElement('afterend',m);
+    var clr=function(){el.classList.remove('co-bad');if(m.parentNode)m.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)});
+    var f=list[0]&&list[0][0];if(f){try{f.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},250)}}
   function token(){if(window.SKTok)return window.SKTok();try{var s=JSON.parse(localStorage.getItem('sk_sess')||'null');return s&&s.access||''}catch(e){return ''}}
   $('#co-form').addEventListener('submit',function(e){e.preventDefault();err('');
     var n=$('#co-name').value.trim(),em=$('#co-email').value.trim(),ph=$('#co-phone').value.trim(),note=$('#co-note').value.trim(),ref=($('#co-ref')||{}).value||'';
-    if(!n){req($('#co-name'),'Your name is required.');return}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){req($('#co-email'),$('#co-email').value.trim()?'Please enter a valid email.':'Your email is required.');return}
-    if(window.__ckCco&&ph.replace(/\D/g,'').length<7){req($('#co-phone'),'Your phone number is required for custom orders.');return}
-    if(!method){req($('#co-methods'),'Please choose a payment method.');return}
-    if((method==='jazzcash'||method==='easypaisa'||method==='sadapay'||method==='bank')&&ref.trim().length<4){req($('#co-ref'),'The transaction ID is required.');return}
+    var bad=[];function B(el,m){bad.push([el,m])}
+    if(!n){B($('#co-name'),'Your name is required.')}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){B($('#co-email'),$('#co-email').value.trim()?'Please enter a valid email.':'Your email is required.')}
+    if(window.__ckCco&&ph.replace(/\D/g,'').length<7){B($('#co-phone'),'Your phone number is required for custom orders.')}
+    if(!method){B($('#co-methods'),'Please choose a payment method.')}
+    if((method==='jazzcash'||method==='easypaisa'||method==='sadapay'||method==='bank')&&ref.trim().length<4){B($('#co-ref'),'The transaction ID is required.')}
+    if(bad.length){flag(bad);return}
     var go=$('#co-go');go.disabled=true;go.textContent='Placing order…';
     var pw=null;if(method==='card'||method==='gpay'){try{pw=window.open('','_blank');if(pw){pw.document.title='Safepay';pw.document.body.style.cssText='font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;color:#334155';pw.document.body.textContent='Opening Safepay…'}}catch(e){pw=null}}
     var body={p_item:it.name,p_plan:plan.n,p_amount:plan.p,p_name:n,p_email:em,p_phone:ph,p_note:note,p_method:method==='gpay'?'card':method,p_reference:ref.trim(),p_points:P.use};
@@ -149,11 +154,15 @@
       var old=document.getElementById('co-rc');if(old)old.remove();
       var rc=document.createElement('div');rc.id='co-rc';rc.className='co-rc';
       function row(k,v){return '<div class="rc-r"><span>'+k+'</span><b>'+esc2(v)+'</b></div>'}
-      rc.innerHTML='<div class="rc-top"><span>Amount</span><strong>'+esc2(tot)+'</strong></div>'+
-        row('Item',it.name+' ('+plan.n+')')+row('Recipient','SkillsKnowledge')+(id?row('Order ID','#'+id):'')+(dsc?row('Points discount','- '+pkr(dsc)):'')+row('Payment mode',mn)+(($('#co-ref')||{}).value?row('Transaction ID',$('#co-ref').value.trim()):'')+row('Date & time',ds)+row('Sent to',em)+
-        '<p class="rc-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Your payment details are safe and secure.</p>';
-      $('#co-done-t').after(rc);
-      if(res&&res.key){var kb=document.createElement('b');kb.className='co-key';kb.textContent=res.key;var kp=document.createElement('p');kp.textContent='Your Order Key (keep it to track your order):';rc.after(kp,kb)}};
+      var nm=(($('#co-name')||{}).value||'').trim().split(/\s+/)[0],note=(res&&res.noPay?'Online card payment could not open right now, so we will contact you with another way to pay. '+(res.why?'[Reason: '+res.why+'] ':''):'')+'Your payment will be checked within 2-3 days and a confirmation will be sent to '+em+'.';
+      rc.innerHTML='<div class="rc-hd"><svg class="rc-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26"/><path d="M14 27l8 8 16-17"/></svg><h1>Thank you'+(nm?', '+esc2(nm):'')+'!</h1><p>Order placed</p></div>'+
+        '<div class="rc-bd"><div class="rc-top"><span>Amount</span><strong>'+esc2(tot)+'</strong></div>'+
+        row('Item',it.name+' ('+plan.n+')')+row('Recipient','SkillsKnowledge')+(dsc?row('Points discount','- '+pkr(dsc)):'')+row('Payment mode',mn)+(($('#co-ref')||{}).value?row('Transaction ID',$('#co-ref').value.trim()):'')+row('Date & time',ds)+row('Sent to',em)+
+        (id?'<div class="rc-id"><span>Order ID</span><b>#'+id+'</b></div>':'')+
+        (res&&res.key?'<div class="rc-key"><span>Your Order Key (keep it to track your order)</span><b>'+esc2(res.key)+'</b></div>':'')+
+        '<p class="rc-note">'+esc2(note)+'</p>'+
+        '<p class="rc-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Your payment details are safe and secure.</p></div>';
+      $('#co-done').classList.add('has-rc');$('#co-done-t').after(rc)};
     if(!(C.url&&C.anon)){done('');return}
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})

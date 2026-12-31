@@ -148,10 +148,14 @@
     var clr=function(){el.classList.remove('rq-bad');if(x.parentNode)x.remove();el.removeEventListener('input',clr)};el.addEventListener('input',clr)}
   function go(){
     err('');[].forEach.call(ov.querySelectorAll('.rq-msg'),function(x){x.remove()});[].forEach.call(ov.querySelectorAll('.rq-bad'),function(x){x.classList.remove('rq-bad')});var t=ov.querySelector('#cco-title').value.trim(),d=ov.querySelector('#cco-desc').value;
-    if(!t){req(ov.querySelector('#cco-title'),'The title is required.');return}
-    if(!st.cat&&!st.edit){req(ov.querySelector('#cco-cats'),'Please choose what you need.');return}
-    var sh=ov.querySelector('#cco-short').value.trim();if(!sh){req(ov.querySelector('#cco-short'),'The short detail is required.');return}
-    if(!d.trim()){req(ov.querySelector('#cco-desc'),'The big detail is required.');return}
+    var sh=ov.querySelector('#cco-short').value.trim(),bad=[];
+    if(!t)bad.push([ov.querySelector('#cco-title'),'The title is required.']);
+    if(!st.cat&&!st.edit)bad.push([ov.querySelector('#cco-cats'),'Please choose what you need.']);
+    if(!sh)bad.push([ov.querySelector('#cco-short'),'The short detail is required.']);
+    if(!d.trim())bad.push([ov.querySelector('#cco-desc'),'The big detail is required.']);
+    if(bad.length){bad.forEach(function(p,i){if(!p[0])return;p[0].classList.add('rq-bad');var x=document.createElement('small');x.className='rq-msg';x.textContent=p[1];p[0].insertAdjacentElement('afterend',x);
+        var clr=function(){p[0].classList.remove('rq-bad');if(x.parentNode)x.remove();p[0].removeEventListener('input',clr)};p[0].addEventListener('input',clr)});
+      var f=bad[0][0];if(f){try{f.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},250)}return}
     d=sh+'\n\n'+d;
     if(words(d)>MAXW){err('The description is longer than 5000 words.');return}
     var C=window.SK_CFG||{};if(st.files.length&&!(C.url&&C.anon)){err('File upload is not available right now.');return}
