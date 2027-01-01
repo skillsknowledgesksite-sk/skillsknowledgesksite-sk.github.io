@@ -65,7 +65,7 @@
     var hold=state().then(function(st){res.st=st},function(e){res.err=e});
     /* the website shows first, then the ticks screen comes over it */
     Promise.resolve().then(need).then(function(){
-      var ctl=window.skSx.run({name:NAME,icon:ICON,steps:['Account selected','Checking your SK account','Verified and trusted'],hold:hold,label:'Signing in with '+NAME});
+      var ctl=window.skSx.run({name:NAME,icon:ICON,steps:[],hold:hold,label:'Signing in with '+NAME});
       ov=ctl.ov;
       return ctl.done.then(function(){
         if(res.err){

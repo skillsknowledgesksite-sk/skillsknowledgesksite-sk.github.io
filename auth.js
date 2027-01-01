@@ -49,7 +49,7 @@
     if(!(window.skAuth&&window.skAuth.social)){call('social',[b.dataset.provider],f,'Signed in.');return}
     if(!window.skSx){call('social',[b.dataset.provider],f,'Signed in.');return}
     var p=b.dataset.provider,nm=p==='azure'?'Microsoft':'Google',ic=b.querySelector('svg');
-    var go=function(){var r=window.skSx.run({name:nm,icon:ic?ic.outerHTML:'',from:b,steps:['Authenticating','Establishing a secure connection','Trusted connection','Connecting to '+nm],trustAt:2});
+    var go=function(){var r=window.skSx.run({name:nm,icon:ic?ic.outerHTML:'',from:b,steps:[]});
     r.done.then(function(){window.skAuth.social(p)})};
     if(window.skAuth.precheck)window.skAuth.precheck().then(go,function(){});else go();
   })});

@@ -33,9 +33,12 @@ window.SK_DEFAULTS={
   {title:'Hand off',text:'Clean files, a short README and a walkthrough with your team.'}
 ],
 'home:posts':[
-  {when:'Oct 2026 · 6 min',title:'I deleted the CSS framework and the file got smaller',text:'A rebuild of one client site, line by line, and what I kept.'},
-  {when:'Sep 2026 · 5 min',title:'Keeping a homepage under 100 KB',text:'Fonts, images and one script, budgeted before the design starts.'},
-  {when:'Aug 2026 · 4 min',title:'Keyboard focus is part of the design',text:'Five small changes that made a site usable without a mouse.'}
+  {title:'How do I place an order?',text:'Pick a skill, choose Basic or Advance, describe what you need and pay. After that you can follow your order from your account, from the first draft to the finished work.'},
+  {title:'How long does an order take?',text:'It depends on the service. Once your payment is confirmed, your receipt shows an estimated delivery time for your order.'},
+  {title:'Can I ask for changes?',text:'Yes. Every service includes revision rounds, and you can send an edit request from your order if something needs to change.'},
+  {title:'How do I pay?',text:'You pay at checkout with the payment options shown there. Card details are never stored on this website.'},
+  {title:'What is the difference between Basic and Advance?',text:'Basic is for quick, simple jobs. Advance is for bigger, more detailed work with more options and more care.'},
+  {title:'What if something goes wrong with my order?',text:'Open the chat inside your order or use Contact support in the footer, and the problem will be looked at.'}
 ],
 'graphics:tools-grid':[
   {name:'Figma',level:'Often',v:70,text:'Layouts, mock-ups and shared design files.'},

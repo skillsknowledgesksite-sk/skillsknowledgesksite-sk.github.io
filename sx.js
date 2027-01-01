@@ -41,6 +41,7 @@
       await wait(650);ov.classList.add('b2');
       await wait(from?650:350);
       var steps=o.steps||[];
+      if(!steps.length){if(o.hold)await o.hold;orb.classList.add('ok');badge.classList.add('on');await wait(350);return}
       for(var i=0;i<steps.length;i++){
         var li=document.createElement('li'),last=i===steps.length-1,tr=(o.trustAt==null?steps.length-1:o.trustAt)===i;
         li.className=tr?'trust':'';

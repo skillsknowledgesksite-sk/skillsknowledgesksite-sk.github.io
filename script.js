@@ -43,7 +43,7 @@ class StepCard extends Card{
   html(){var d=this.d;return '<article class="card spot rise step"><b>'+d.n+'</b><h3>'+d.title+'</h3><p>'+d.text+'</p></article>'}
 }
 class PostCard extends Card{
-  html(){var d=this.d;return '<article class="card spot rise post"><p class="when">'+d.when+'</p><h3>'+d.title+'</h3><p>'+d.text+'</p></article>'}
+  html(){var d=this.d;return '<details class="card rise faq"><summary><span class="faq-q">'+d.title+'</span><i class="faq-i" aria-hidden="true"></i></summary><p class="faq-a">'+d.text+'</p></details>'}
 }
 function mount(id,Klass,data){
   var host=document.getElementById(id);if(!host)return;

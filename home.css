@@ -267,3 +267,17 @@ dialog.fbx{border-radius:24px;background:var(--s-surface)}
 
 /* the skills animation has no card behind it and may travel across the whole hero */
 .tile.t-shape{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}.tile.t-shape::before,.tile.t-shape::after{display:none!important}.mark.sm{overflow:visible!important}.hero{overflow:hidden}
+
+/* Users Common Questions: a clean two-column question list */
+.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.faq{padding:0!important;overflow:hidden}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.3rem;cursor:pointer;font-weight:700;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq .faq-q{flex:1}
+.faq .faq-i{position:relative;flex:none;width:28px;height:28px;border-radius:50%;background:rgba(47,107,255,.1);transition:background .2s,transform .25s}
+.faq .faq-i::before,.faq .faq-i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:#2f6bff;transition:transform .25s}
+.faq .faq-i::after{transform:rotate(90deg)}
+.faq[open] .faq-i{background:#2f6bff}.faq[open] .faq-i::before,.faq[open] .faq-i::after{background:#fff}.faq[open] .faq-i::after{transform:rotate(0)}
+.faq .faq-a{margin:0;padding:0 1.3rem 1.2rem;color:var(--muted);line-height:1.6}
+.faq summary:focus-visible{outline:3px solid rgba(47,107,255,.5);outline-offset:-3px}
+@media(max-width:720px){.posts{grid-template-columns:minmax(0,1fr)}}
