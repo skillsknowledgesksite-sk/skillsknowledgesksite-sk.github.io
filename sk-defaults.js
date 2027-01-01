@@ -138,12 +138,12 @@ window.SK_DEFAULTS={
     {title:'Ads and promotion',text:'Short ad creatives built around one message and one action.',href:''}
   ],
 'about:a-habits':[
-    {title:'Light by default',text:'Small files, few scripts and nothing on the page that does not earn its place.'},
-    {title:'Easy to use',text:'Keyboard focus, readable text and layouts that hold up on a cheap phone.'},
-    {title:'Shown early',text:'Working builds arrive early, so changes are still cheap and you stay in control.'},
-    {title:'Fast replies',text:'Messages are answered within one working day, so projects never sit waiting.'},
-    {title:'Files you own',text:'You get editable source files and clean code, with nothing locked away.'},
-    {title:'Fair, clear pricing',text:'You see the package and the price before anything starts, with no surprises.'}
+    {title:'You see the price first',text:'Every package shows its price before you pay. No quotes to chase and no surprise extras at the end.'},
+    {title:'Watch it being made',text:'Each order gets its own page with live steps, so you always know what stage your work is at.'},
+    {title:'Talk to a real person',text:'Chat about your order any time. Replies come within one working day, usually much faster.'},
+    {title:'Change it until you love it',text:'Ask for edits while the order is open. You only receive it when you are happy with it.'},
+    {title:'Your files are yours',text:'You download the finished files and the editable sources. Nothing is locked away or held back.'},
+    {title:'One place, four skills',text:'Graphics, video, code and ads from one team, so your brand looks and sounds the same everywhere.'}
   ],
 'about:a-steps':[
     {n:'01',title:'7 Nov 2026',text:'SkillsKnowledge opens, founded by Skaiya, as a place to order skills instead of hunting for freelancers.'},

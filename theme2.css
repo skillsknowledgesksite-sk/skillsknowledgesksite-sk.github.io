@@ -24,7 +24,7 @@
 :root[data-theme=dark] .ap-f,:root[data-theme=dark] .ap-f input,:root[data-theme=dark] .ap-f textarea,:root[data-theme=dark] .ap-f select{color:var(--s-ink)}
 :root[data-theme=dark] .ap-f ::placeholder,:root[data-theme=dark] .af input::placeholder{color:rgba(232,236,250,.4)}
 :root[data-theme=dark] .gt{background:linear-gradient(100deg,rgb(130,160,255),rgb(190,150,255));-webkit-background-clip:text;background-clip:text}
-:root[data-theme=dark] .auth-side{background:linear-gradient(150deg,rgba(255,79,163,.30),rgba(31,182,255,.32))}
+:root[data-theme=dark] .auth-side{background:linear-gradient(155deg,#ff4fa3 0%,#ff5f6d 20%,#9b5cff 48%,#3f8cff 74%,#7fe0ff 100%)}
 :root[data-theme=dark] .social .btn{background:#fff;color:#1f1f1f}
 body{background:var(--s-bg);color:var(--fg);font-weight:500}
 body::before{background:var(--s-bg)}
@@ -82,7 +82,7 @@ footer{background:var(--s-nav);border-top:1px solid var(--line);color:var(--fg)}
 .af input,.pwrap input,.co input:not([type=radio]),.co textarea,.un-in{background:rgba(79,110,247,.08)!important;color:var(--fg)}
 .af input:focus,.pwrap input:focus,.co input:focus,.co textarea:focus{background:rgba(79,110,247,.15)!important}
 .af input::placeholder,.pwrap input::placeholder,.co input::placeholder,.co textarea::placeholder{color:rgba(28,37,66,.42)}
-.auth-side{background:linear-gradient(150deg,rgba(255,79,163,.30),rgba(31,182,255,.32))}
+.auth-side{background:linear-gradient(155deg,#ff4fa3 0%,#ff5f6d 20%,#9b5cff 48%,#3f8cff 74%,#7fe0ff 100%)}
 .as-logo{color:var(--s-ink);filter:none}
 .as-in li{color:var(--fg)}
 .co-card,.co-sum{background:var(--s-surface)}
@@ -185,3 +185,10 @@ dialog.fbx{scrollbar-width:none;-ms-overflow-style:none}dialog.fbx::-webkit-scro
 .founded img{height:34px;width:auto;display:block}
 
 .pw-logo{display:flex;justify-content:center;margin:.2rem 0 .9rem}.pw-logo img{height:44px;width:auto}
+
+/* Top bar: solid, never see-through */
+html body header.top .wrap.bar,html body header.top .bar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body header.top nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:860px){html body header.top nav{background:#fff!important}}
+:root[data-theme=dark] body header.top .wrap.bar,:root[data-theme=dark] body header.top .bar{background:rgb(var(--bg-rgb))!important}
+@media(max-width:860px){:root[data-theme=dark] body header.top nav{background:rgb(var(--bg-rgb))!important}}

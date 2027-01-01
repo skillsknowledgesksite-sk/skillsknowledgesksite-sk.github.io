@@ -161,3 +161,20 @@
 .co-rc .rc-key{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-top:.6rem;flex-wrap:wrap}
 .co-rc .rc-key .rc-pill{letter-spacing:.06em}
 .co-rc .rc-note b,.co-rc .rc-hd p b{font-weight:800}
+
+/* update 54: payment tiles */
+.co-pair .co-c span{min-height:84px}
+.co-c .co-sp{width:auto!important;height:30px!important;max-width:120px}
+.co-pknote{margin-top:1rem;color:var(--muted);font:600 .9rem var(--f-body)}
+.co-staff{margin-top:1rem}
+
+/* update 54: receipt tick + order key */
+.co-rc .rc-tick circle{fill:#16a34a;transform-origin:center;animation:rcPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.co-rc .rc-tick path{stroke:#fff;stroke-dasharray:40;stroke-dashoffset:40;animation:rcDraw .45s .35s ease-out forwards}
+@keyframes rcPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes rcDraw{to{stroke-dashoffset:0}}
+.co-rc .rc-keypill{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;box-sizing:border-box;background:rgba(22,163,74,.14)!important;border:1.5px solid rgba(22,163,74,.45);color:#15803d!important;padding:.45rem .5rem .45rem .9rem;border-radius:12px;font-size:1.05rem}
+.co-rc .rc-keypill code{font:800 1.05rem ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#15803d}
+.co-rc .rc-copy{border:0;cursor:pointer;background:#16a34a;color:#fff;font:700 .8rem var(--f-body,inherit);padding:.4rem .85rem;border-radius:9px}
+.co-rc .rc-key{display:block}.co-rc .rc-key>span{display:block;margin-bottom:.4rem}
+@media (prefers-reduced-motion:reduce){.co-rc .rc-tick circle,.co-rc .rc-tick path{animation:none;stroke-dashoffset:0}}

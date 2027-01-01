@@ -7,7 +7,7 @@
     return PAGES[p]?p:null;
   }
   function tcs(s){return /^#[0-9a-f]{6}$/i.test(s.tagCol||'')?' style="--tc:'+s.tagCol+'"':''}
-  function dot(s){return s.labelDot&&/^(green|red|grey|yellow)$/.test(s.labelDot)?'<i class="up-dot up-dot-'+s.labelDot+(s.labelPulse===true||(s.labelPulse!==false&&!(cfgG&&cfgG.labelPulse===false))?' up-pulse':'')+'"></i>':''}
+  function dot(s){return s.labelDot&&/^(green|red|grey|yellow|orange|blue|purple)$/.test(s.labelDot)?'<i class="up-dot up-dot-'+s.labelDot+(s.labelPulse===true||(s.labelPulse!==false&&!(cfgG&&cfgG.labelPulse===false))?' up-pulse':'')+'"></i>':''}
   /* pictures inside text: {img:ID} or {img:ID|1.6} (1.6 = size in letters). The library is cfg.emo = [{id,url}] */
   function emoMap(){var m={};((cfgG&&cfgG.emo)||[]).forEach(function(e){if(e&&e.id&&e.url)m[e.id]=e.url});return m}
   function rt(x){var m=emoMap();return esc(x).replace(/\{img:([A-Za-z0-9_-]+)(?:\|([0-9.]+))?\}/g,function(a,id,z){var u=m[id];if(!u)return '';z=Math.max(.6,Math.min(6,+z||1.25));return '<img class="up-emo" src="'+esc(u)+'" alt="" style="height:'+z+'em" loading="lazy" decoding="async">'})}
@@ -93,7 +93,7 @@
     d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.up-lgn'))shut()});
   }
   function open(id){
-    if(!loggedIn()){needLogin();return}
+    
     var s=find(id);if(!s)return;
     var img=safeUrl(s.img),t=tags(s.tags),pr=priceTxt(s.price);
     var more=(s.gallery||[]).map(safeUrl).filter(Boolean);
@@ -169,7 +169,7 @@
     var box=document.getElementById(PAGES[pk]);if(!box)return;
     box.className=(box.className.replace(/\bup-grid\b/,'')+' up-grid').trim();
     box.style.setProperty('--row',cfgG.rowH+'px');box.style.setProperty('--gap',cfgG.gap+'px');
-    box.innerHTML=slots.map(function(s){try{return card(s)}catch(e){return ''}}).join('');box.classList.toggle('up-locked',!loggedIn());
+    box.innerHTML=slots.map(function(s){try{return card(s)}catch(e){return ''}}).join('');box.classList.remove('up-locked');
     [].forEach.call(box.querySelectorAll('.up-card'),function(el){var q=find(el.getAttribute('data-id'));if(q){el.setAttribute('data-cat',q.cat||'');el.setAttribute('data-sub',q.sub||'');if(el.classList.contains('pop'))el.setAttribute('data-pop','1');slider(el,q)}});
     bar(box,pk);hov(box);
     if(pk!=='home'){var sec=box.closest('section')||document;[].forEach.call(sec.querySelectorAll('.tabs,.note'),function(n){n.style.display='none'})}

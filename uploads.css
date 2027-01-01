@@ -175,3 +175,5 @@ h1.up-h.up-h{font-size:1.7rem}h2.up-h.up-h{font-size:1.4rem}h3.up-h.up-h{font-si
 .up-pv,.up-dt,.up-card,.work{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 .up-emo{display:inline-block;width:auto;vertical-align:-.22em;margin:0 .12em;border-radius:0;object-fit:contain}
+
+.up-dot-orange{background:#ff8a1f;color:#ff8a1f}.up-dot-blue{background:#3b82f6;color:#3b82f6}.up-dot-purple{background:#8b5cf6;color:#8b5cf6}

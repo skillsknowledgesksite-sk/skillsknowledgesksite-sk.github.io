@@ -145,3 +145,10 @@
 .up-info{background:#24101f!important;color:#fff!important;border:1px solid rgba(var(--acc,255,79,163),.45);border-top:0}
 .up-info h3,.up-info p,.up-info li{color:#fff!important}.up-info .up-ic{color:rgb(var(--acc,255,79,163))}
 .work.card,.work.card:hover{background:#24101f!important}
+
+/* Top bar: solid, never see-through */
+html body header.top .wrap.bar,html body header.top .bar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body header.top nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:860px){html body header.top nav{background:#fff!important}}
+:root[data-theme=dark] body header.top .wrap.bar,:root[data-theme=dark] body header.top .bar{background:rgb(var(--bg-rgb))!important}
+@media(max-width:860px){:root[data-theme=dark] body header.top nav{background:rgb(var(--bg-rgb))!important}}

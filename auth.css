@@ -1,6 +1,6 @@
 /* Login page and the create-account window */
 .auth{min-height:calc(100vh - 53px);min-height:calc(100dvh - 53px);display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr)}
-.auth-side{display:grid;place-items:center;padding:clamp(20px,3vw,48px);background:linear-gradient(160deg,rgba(255,79,163,.32),rgba(31,182,255,.32));border-right:1px solid var(--line)}
+.auth-side{display:grid;place-items:center;padding:clamp(20px,3vw,48px);background:linear-gradient(155deg,#ff4fa3 0%,#ff5f6d 20%,#9b5cff 48%,#3f8cff 74%,#7fe0ff 100%);border-right:1px solid var(--line)}
 .as-in{max-width:340px;display:grid;gap:clamp(.5rem,1.6vh,1rem)}
 .as-logo{width:84px;height:auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(var(--hi),.55))}
 .as-logo polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:skdraw 5.5s ease-in-out infinite}
@@ -145,3 +145,7 @@ body:has(.auth) .bgfx{opacity:.55}
 .sk-by:hover .sk-by-t span,.sk-by:focus-visible .sk-by-t span{opacity:1;transform:none}
 @media(hover:none){.sk-by .sk-by-t{max-width:150px}.sk-by .sk-by-t span{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.sk-by svg,.sk-by .sk-by-t,.sk-by .sk-by-t span{transition:none}}
+
+/* the side panel is bright: white words and ticks */
+html body .auth-side .as-in h2,html body .auth-side .as-in p,html body .auth-side .as-in li{color:#fff!important;text-shadow:0 1px 10px rgba(60,20,120,.25)}
+html body .auth-side .as-in li::before,html body .auth-side .as-in li::after{border-color:#fff!important}

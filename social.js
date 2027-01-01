@@ -88,12 +88,14 @@
   function gate(st){
     var src=st.email_source==='google'?G:st.email_source==='azure'?M:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>';
     ov.classList.add('gate');
-    ov.innerHTML='<div class="so-box so-gate"><div class="so-brand">'+SKLOGO+'<span>SkillsKnowledge</span></div><h2>Enter your SK password</h2>'+
+    ov.innerHTML='<div class="so-box so-gate"><div class="so-l"><div class="so-brand"><svg class="so-logo" viewBox="0 0 134 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg><span>SkillsKnowledge</span></div><h2>Welcome back</h2>'+
       '<div class="su-chip"><span class="su-chip-ic">'+src+'</span><span class="su-chip-em">'+esc(st.email)+'</span></div>'+
-      '<p>This is the password you made on SkillsKnowledge, not your '+NAME+' password.</p>'+
+      '<p class="so-lead">You already have an account with us. One last step and you are in.</p>'+
+      '<ul class="so-ul"><li><b>Use your SK password</b><span>The one you created on SkillsKnowledge.</span></li><li><b>Not your '+NAME+' password</b><span>We never see it and never ask for it.</span></li><li><b>Straight to your account</b><span>Your orders, files and account settings are waiting.</span></li></ul></div>'+
+      '<div class="so-r"><h3>Enter your SK password</h3>'+
       '<form id="so-f" novalidate><div class="af"><label for="so-pw">SK password</label><div class="pwrap"><input id="so-pw" type="password" placeholder=" " autocomplete="current-password"></div></div>'+
       '<p class="su-msg" id="so-m" role="alert"></p><button class="btn btn-solid so-go" type="submit">Log in</button></form>'+
-      '<div class="so-more"><a href="#" id="so-forgot">Forgot password?</a> · <a href="#" id="so-cancel">Use another account</a></div><div id="so-rec"></div></div>';
+      '<div class="so-more"><a href="#" id="so-forgot">Forgot password?</a><a href="#" id="so-cancel">Use another account</a></div><div id="so-rec"></div></div></div>';
     var pw=ov.querySelector('#so-pw');pw.focus();
     function m(t,c){var e=ov.querySelector('#so-m');e.textContent=t||'';e.className='su-msg'+(c?' '+c:'')}
     ov.querySelector('#so-cancel').onclick=function(e){e.preventDefault();drop();ov.remove();document.body.style.overflow=''};
@@ -110,10 +112,9 @@
     ov.querySelector('#so-forgot').onclick=function(e){
       e.preventDefault();var rec=ov.querySelector('#so-rec');
       if(st.email_verified){
-        rec.innerHTML='<p class="so-note">Sending a reset link to <b>'+esc(st.email)+'</b>…</p>';
-        api('/auth/v1/recover',{email:st.email},C.anon).then(function(){rec.innerHTML='<p class="so-note ok">A reset link is on its way to <b>'+esc(st.email)+'</b>. Open it, choose a new password, then log in here again.</p>'},function(er){rec.innerHTML='<p class="so-note bad">'+esc(er.message)+'</p>'});
+        if(window.skReset)window.skReset.open(st.email,{onDone:function(){ov.querySelector('#so-pw').value='';m('Your password was changed. Log in with your new password.','ok')}});
       }else{
-        rec.innerHTML='<div class="so-warn"><b>Your email is not verified, so this password cannot be recovered.</b><p>You can only download your account data or delete the account. If you delete it, your points are lost for good.</p><div class="so-acts"><button type="button" class="btn btn-ghost btn-sm" id="so-dl">Download my data</button><button type="button" class="btn btn-ghost btn-sm so-danger" id="so-del">Delete my account</button></div><p class="so-note" id="so-rm"></p></div>';
+        rec.innerHTML='<div class="so-warn"><b>Your email is not verified, so this password cannot be recovered.</b><p>You can only download your account data or delete the account. If you delete it, your orders and account data are lost for good.</p><div class="so-acts"><button type="button" class="btn btn-ghost btn-sm" id="so-dl">Download my data</button><button type="button" class="btn btn-ghost btn-sm so-danger" id="so-del">Delete my account</button></div><p class="so-note" id="so-rm"></p></div>';
         var rm=rec.querySelector('#so-rm');
         rec.querySelector('#so-dl').onclick=function(){
           Promise.all([api('/auth/v1/user',null,null,'GET'),api('/rest/v1/profiles?id=eq.'+encodeURIComponent(st.id)+'&select=username,display_name,bio,website,location,created_at',null,null,'GET')]).then(function(r){
@@ -122,7 +123,7 @@
           },function(er){rm.textContent=er.message});
         };
         rec.querySelector('#so-del').onclick=function(){
-          rm.innerHTML='Type <b>DELETE</b> to confirm. Your points will be lost. <input id="so-di" type="text" autocomplete="off" aria-label="Type DELETE"> <button type="button" class="btn btn-solid btn-sm so-danger" id="so-dg" disabled>Delete forever</button>';
+          rm.innerHTML='Type <b>DELETE</b> to confirm. Your orders and account data will be lost. <input id="so-di" type="text" autocomplete="off" aria-label="Type DELETE"> <button type="button" class="btn btn-solid btn-sm so-danger" id="so-dg" disabled>Delete forever</button>';
           var i=rm.querySelector('#so-di'),g=rm.querySelector('#so-dg');i.focus();
           i.oninput=function(){g.disabled=i.value.trim()!=='DELETE'};
           g.onclick=function(){g.disabled=true;api('/rest/v1/rpc/delete_my_account',{}).then(function(){drop();rm.textContent='Your account was deleted.';setTimeout(function(){ov.remove();document.body.style.overflow=''},1200)},function(er){rm.textContent=er.message;g.disabled=false})};

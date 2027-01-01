@@ -549,7 +549,7 @@ var yrEl=document.getElementById('yr');if(yrEl)yrEl.textContent=new Date().getFu
 
 /* back arrow: a small pill under the top bar (every page except the home page), so the bar itself keeps logo, links and account in place */
 (function(){
-  var hd=document.querySelector('header.top');if(!hd||document.querySelector('.nav-back'))return;
+  var hd=document.querySelector('header.top');if(!hd||document.querySelector('.nav-back')||document.querySelector('main.auth'))return;
   var p=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');if(p===''||p==='index')return;
   if(!document.getElementById('nav-back-css')){var st=document.createElement('style');st.id='nav-back-css';
     st.textContent='.nav-back{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;width:34px;height:30px;margin:8px 0 0 clamp(12px,2.6vw,48px);padding:0;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;transition:transform .2s}:root[data-theme=dark] .nav-back,.nav-back.lt{color:#f1f4ff}.nav-back:hover{transform:translateX(-3px)}.nav-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';

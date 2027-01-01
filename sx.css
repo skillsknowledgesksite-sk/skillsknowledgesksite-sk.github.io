@@ -12,7 +12,7 @@
 .so.gate .so-box{background:var(--s-surface,#fff);padding:clamp(1.6rem,4vw,2.4rem);border-radius:28px;box-shadow:0 20px 60px rgba(40,60,130,.16);text-align:left;justify-items:stretch;width:min(94vw,460px)}
 .so-gate h2,.so-gate p{text-align:center}
 .so-brand{display:flex;align-items:center;justify-content:center;gap:.7rem;color:var(--s-head,#141c38);font:800 1.35rem var(--f-display)}.so-brand .sx-logo{width:46px;stroke-dashoffset:0}.so-brand .sx-logo polyline{stroke-dashoffset:0}
-.so-gate .su-chip{justify-self:center;padding-right:.9rem}
+.so-gate .su-chip{justify-self:start;padding-right:.9rem}
 .so-gate .af input{background:var(--s-soft,#eef3fe);color:var(--s-ink,#1c2542)}
 .so-go{width:100%;border-radius:99px;margin-top:.3rem}
 .so-more{text-align:center;font:700 .9rem var(--f-body);color:var(--muted)}
@@ -64,3 +64,28 @@
 .sx-err{display:grid;gap:.8rem;justify-items:center;text-align:center;margin-top:.6rem}
 .sx-err b{font:800 1.2rem var(--f-display)}.sx-err p{margin:0;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.sx-orb,.sx-orb .sx-lb,.sx-orb .sx-ic svg,.sx-steps li,.sx-name{transition:none}.sx-orb.pop{animation:none}.sx-logo polyline{stroke-dashoffset:0!important;animation:none!important}.sx-steps li.done .sx-tk path{animation:none;stroke-dashoffset:0}}
+
+/* password window after Google / Microsoft: wide, two columns, roomy */
+.so.gate .so-box{width:min(94vw,860px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0;padding:0;overflow:hidden;text-align:left;justify-items:stretch}
+.so-gate .so-l{display:grid;align-content:center;justify-items:start;gap:1.25rem;padding:clamp(1.6rem,4vw,2.8rem);background:linear-gradient(160deg,rgba(255,79,163,.12),rgba(31,182,255,.14));}
+.so-gate .so-l h2{font-size:2rem;text-align:left}
+.so-gate .so-lead{text-align:left;font-size:1rem}
+.so-gate .so-ul{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:1rem}
+.so-gate .so-ul li{display:grid;gap:.15rem;padding-left:1.7rem;position:relative}
+.so-gate .so-ul li::before{content:"";position:absolute;left:0;top:.3em;width:.95rem;height:.95rem;border-radius:50%;background:linear-gradient(135deg,#ff4fa3,#3f8cff)}
+.so-gate .so-ul b{font-size:.98rem;color:var(--s-head,#141c38)}.so-gate .so-ul span{color:var(--muted);font-size:.9rem;line-height:1.45}
+.so-gate .so-r{display:grid;align-content:center;gap:1.2rem;padding:clamp(1.6rem,4vw,2.8rem)}
+.so-gate .so-r h3{margin:0;font:800 1.35rem var(--f-display);color:var(--s-head,#141c38)}
+.so-gate .so-more{display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:space-between;font-size:.92rem}
+.so-gate .so-go{width:100%}
+@media(max-width:720px){.so.gate .so-box{grid-template-columns:minmax(0,1fr);max-height:92vh;overflow:auto}.so-gate .so-l{gap:.9rem}.so-gate .so-l h2{font-size:1.6rem}}
+.so-gate .so-l .su-chip{justify-self:start!important}
+
+/* update 54b: gate = one plain white card, no panels */
+.so-gate{background:#fff!important;box-shadow:none}
+.so-gate .so-l,.so-gate .so-r{background:#fff!important;border:0!important}
+.so-gate .so-r{border-left:0!important}
+.so-gate .so-brand{display:flex;align-items:center;gap:.7rem;font:800 1.05rem var(--f-display);color:#141c38}
+.so-gate .so-logo{width:42px;height:32px;color:#141c38;overflow:visible;flex:none}
+.so-gate .so-ul li::before{background:#141c38!important}
+.so-gate .su-chip{background:#f1f4fb!important}

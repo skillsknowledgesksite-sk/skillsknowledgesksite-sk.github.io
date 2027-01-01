@@ -12,10 +12,11 @@
 <link rel="stylesheet" href="style.css?v=4">
 
 <link rel="stylesheet" href="auth.css?v=23">
-<link rel="stylesheet" href="sx.css?v=2">
-<link rel="stylesheet" href="theme2.css?v=14">
+<link rel="stylesheet" href="sx.css?v=4">
+<link rel="stylesheet" href="theme2.css?v=18">
 <link rel="stylesheet" href="site.css?v=18">
 <script src="maint.js?v=4"></script>
+<style>a.su-link{text-decoration:none}a.su-link:hover{text-decoration:none;opacity:.8}</style>
 </head>
 <style>
 .dl-wrap{margin:1rem 0 .4rem;display:grid;gap:.9rem;max-height:46vh;overflow:auto;scrollbar-width:none}.dl-wrap::-webkit-scrollbar{display:none}
@@ -44,7 +45,7 @@
 <div class="bgfx" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
 <div class="su" role="main" style="opacity:1;pointer-events:auto">
   <div class="su-card">
-    <div class="su-top"><span class="su-logo"><svg viewBox="1.1 1.5 131.8 97.0" width="46" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg><b>SK &middot; Skills Knowledge</b></span></div>
+    <div class="su-top"><span class="su-logo"><svg viewBox="1.1 1.5 131.8 97.0" width="46" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="60.4,8 24.4,8 16.6,47 52.6,47 43.6,92 7.6,92"/><polyline points="84.4,8 67.6,92"/><polyline points="126.4,8 87.8,41"/><polyline points="76.8,51 107.6,92"/></g></svg><b>Skills Knowledge</b></span></div>
     <div id="dl-root"><h2>Checking your order…</h2><p class="su-sub">One moment.</p></div>
   </div>
 </div>
@@ -80,7 +81,7 @@
         if(!d.files.length){say('No files yet','Your order is delivered but no files are attached to it yet. Please contact us and we will sort it out.',BACK);return}
         var g={},tot=0;d.files.forEach(function(f){(g[f.group||'']=g[f.group||'']||[]).push(f);tot+=+f.size||0});
         var list=Object.keys(g).map(function(k){return '<div class="dl-g">'+(k?'<h3>'+esc(k)+'</h3>':'')+'<ul class="dl-l">'+g[k].map(function(f){return '<li><span>'+esc(f.name)+'</span><small>'+sz(f.size)+'</small></li>'}).join('')+'</ul></div>'}).join('');
-        var exp=d.expires_at?new Date(d.expires_at).getTime():0;
+        var exp=d.expires_at?new Date(d.expires_at).getTime():(d.delivered_at?new Date(d.delivered_at).getTime()+10*864e5:0);if(!(exp>0))exp=0;
         root.parentNode.classList.add('dl-big');
         root.innerHTML='<div class="dl-top"><div><h2>Your files are ready</h2><p class="su-sub">'+esc(d.plan||'')+'</p></div></div>'+
           '<div class="dl-cols"><div class="dl-box"><div class="dl-bh"><h3>Files in this download</h3><span class="dl-cd"><small>Closes in</small><b id="dl-t">-</b></span></div><div class="dl-wrap">'+list+'</div><p class="dl-tot">'+d.files.length+' file'+(d.files.length>1?'s':'')+' · '+sz(tot)+' · packed in one ZIP, original quality</p></div>'+
@@ -94,7 +95,7 @@
           act.insertAdjacentHTML('beforeend','<span class="dl-off"><button class="btn btn-solid" type="button" disabled>Download closed</button><span class="dl-i" tabindex="0" aria-label="Why is it closed">i<span class="dl-tip">The 10 days for this order ended on '+esc(dt(d.expires_at))+'. Files are only kept for downloading during those 10 days. If you still need them, please contact us.</span></span></span>');
         }
         function tick(){var l=exp-Date.now();if(l<=0){lockIt();return}var dd=Math.floor(l/864e5),hh=Math.floor(l%864e5/36e5),mi=Math.floor(l%36e5/6e4),ss=Math.floor(l%6e4/1e3);tm.textContent=(dd?dd+'d ':'')+hh+'h '+String(mi).padStart(2,'0')+'m '+String(ss).padStart(2,'0')+'s'}
-        var iv=exp?setInterval(tick,1000):0;if(exp)tick();
+        var iv=exp?setInterval(tick,1000):0;if(exp)tick();else{var cd=tm.closest('.dl-cd');if(cd)cd.style.display='none'}
         go.addEventListener('click',function(){
           go.disabled=true;go.textContent='Preparing…';msg.textContent='';bar.hidden=false;
           U.token().then(function(t2){return call('zip',t2)}).then(function(r){

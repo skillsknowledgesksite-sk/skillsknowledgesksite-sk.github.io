@@ -87,10 +87,11 @@
     return '<label class="co-opt '+cls+(cls==='co-w'?' co-'+m.id:'')+'"><input type="radio" name="method" value="'+m.id+'"><span>'+logo+((logo&&cls==='co-w')||m.id==='gpay'?'':'<b>'+m.n+'</b>')+text+'</span></label>'}
   function logoFallback(){[].forEach.call(document.querySelectorAll('#co-methods img.co-logo'),function(i){i.addEventListener('error',function(){var s=document.createElement('b');s.textContent=i.dataset.n;i.replaceWith(s)})})}
   function get(id){return METHODS.filter(function(m){return m.id===id})[0]}
-  function renderMethods(){method=null;$('#co-pay').innerHTML='';var pk=!window.SKM||SKM.pk(),h='';
-    if(pk)h+='<p class="co-lbl">Pay with a wallet</p><div class="co-wallets">'+['jazzcash','easypaisa','sadapay'].map(function(i){return tile(get(i),'co-w')}).join('')+'</div><p class="co-lbl">Or pay with a card</p>';
-    h+='<div class="co-pair">'+tile(get('gpay'),'co-c')+tile(get('card'),'co-c')+'</div><div class="co-three" aria-label="What you will enter"><span>1 Card number</span><span>2 Expiry date</span><span>3 Security code (CVC)</span></div>';
-    if(pk)h+='<details class="co-more"><summary>More ways to pay</summary><div class="co-methods">'+['bank','cod'].map(function(i){return tile(get(i),'')}).join('')+'</div></details>';
+  function staffCheck(){try{if(window.SK_STAFF!==undefined||!window.skUser)return;window.SK_STAFF=false;Promise.resolve(skUser.get()).then(function(u){if(u&&/^(admin|owner)$/i.test(u.role||'')){window.SK_STAFF=true;methods()}}).catch(function(){})}catch(e){}}
+  function renderMethods(){staffCheck();method=null;$('#co-pay').innerHTML='';var pk=!window.SKM||SKM.pk(),h='';
+    h+='<div class="co-pair">'+tile(get('gpay'),'co-c')+tile(get('card'),'co-c')+'</div>';
+    if(pk)h+='<p class="co-lbl co-pknote">We detect you are from Pakistan, so you can also pay with these wallets.</p><div class="co-wallets">'+['jazzcash','easypaisa','sadapay'].map(function(i){return tile(get(i),'co-w')}).join('')+'</div>';
+    if(window.SK_STAFF)h+='<div class="co-methods co-staff">'+tile(get('cod'),'')+'</div>';
     $('#co-methods').innerHTML=h;logoFallback();
     [].forEach.call(document.querySelectorAll('input[name=method]'),function(r){r.addEventListener('change',function(){method=r.value;var m=METHODS.filter(function(x){return x.id===method})[0];
       $('#co-pay').innerHTML=(ACCOUNT[method]?'<p class="co-acc">'+ACCOUNT[method]+'</p>':'')+((method==='card'||method==='gpay')?'<p class="co-acc">After you press the button you are taken to the payment company\'s own secure page to enter your card or use Google Pay. Card details are never typed on this website and we never see them.</p>':'')+m.f.map(function(f){return '<label>'+f+'<input id="co-ref" maxlength="80" autocomplete="off"></label>'}).join('');sum()})})}
@@ -164,7 +165,8 @@
         (res&&res.key?'<div class="rc-key"><span>Your Order Key. Keep it to track your order.</span><b class="rc-pill">'+esc2(res.key)+'</b></div>':'')+
         '<p class="rc-note">'+note+'</p>'+
         '<p class="rc-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Your payment details are safe and secure.</p></div>';
-      $('#co-done').classList.add('has-rc');$('#co-done-t').after(rc)};
+      $('#co-done').classList.add('has-rc');$('#co-done-t').after(rc);
+      var cb=rc.querySelector('.rc-copy');if(cb)cb.addEventListener('click',function(){var k=cb.dataset.k,ok=function(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy'},1600)};try{navigator.clipboard.writeText(k).then(ok,function(){var t=document.createElement('textarea');t.value=k;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();ok()})}catch(e){ok()}})};
     if(!(C.url&&C.anon)){done('');return}
     fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:C.anon,Authorization:'Bearer '+(token()||C.anon),'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'failed');return j})})
