@@ -2,17 +2,17 @@
    the pages read from it, and the admin panel starts from it. Edit here or in the admin. */
 window.SK_DEFAULTS={
 'home:svc-list':[
-  {key:'video',icon:'video',title:'Video editing',text:'Cuts, pacing, captions and colour for reels, ads and long videos.',link:'video.html',label:'Take a Look'},
-  {key:'graphics',icon:'palette',title:'Graphics design',text:'Logos, posters, social posts and thumbnails, with editable files.',link:'graphics.html',label:'Take a Look'},
-  {key:'coding',icon:'code',title:'Coding',text:'Websites and apps, with the front-end and some backend.',link:'code.html',label:'Take a Look'},
-  {key:'ads',icon:'ads',title:'Ads and promotion',text:'Banner and social ad creatives built around one clear message.',link:'ads.html',label:'Take a Look'},
+  {key:'video',icon:'video',title:'Video editing',text:'Reels, YouTube videos, ads and promos with clean cuts, captions, colour and sound. Basic mode for quick edits, Advance mode for full polish.',tags:['Reels','YouTube','Captions','Colour'],link:'video.html',label:'Take a Look'},
+  {key:'graphics',icon:'palette',title:'Graphics design',text:'Logos, posters, social posts and thumbnails with a consistent look, delivered with editable source files.',tags:['Logos','Posters','Social','Thumbnails'],link:'graphics.html',label:'Take a Look'},
+  {key:'coding',icon:'code',title:'Coding',text:'Websites and apps, front-end and some backend: landing pages, business sites, web apps, sign-in and saved data.',tags:['Websites','Apps','Front-end','Backend'],link:'code.html',label:'Take a Look'},
+  {key:'ads',icon:'ads',title:'Ads and promotion',text:'Banner and social ad creatives for Google and Meta, built around one clear message and one action.',tags:['Google Ads','Meta Ads','Banners','Promos'],link:'ads.html',label:'Take a Look'},
   {key:'soon',icon:'dot',title:'Coming Soon',text:'A new skill is on its way.',link:'#services',label:'Soon',placeholder:true}
 ],
 'home:skills-grid':[
-  {title:'Interface',note:'Daily',items:['HTML','CSS','JavaScript','TypeScript','React','Tailwind']},
-  {title:'Server',note:'Often',items:['Node.js','Express','PostgreSQL','REST','Auth']},
-  {title:'Craft',note:'Always on',items:['Git','Figma','Accessibility','Lighthouse','Testing']},
-  {title:'Learning now',note:'In progress',items:['Web components','Astro','View transitions'],learning:true}
+  {title:'Websites',note:'Daily',items:['Landing pages','Business sites','Portfolios','Shops']},
+  {title:'Apps and backend',note:'Often',items:['Web apps','Sign-in','Saved data','Forms']},
+  {title:'Design and video',note:'Always on',items:['Logos','Posters','Reels','Captions','Colour']},
+  {title:'Learning now',note:'In progress',items:['Motion graphics','Mobile apps'],learning:true}
 ],
 'home:proj-grid':[
   {wide:true,title:'Harvest Ledger',text:'Bookkeeping for small farms: sales, inputs and seasons in one calm dashboard that works on a phone in the field.',tags:['React','Node','PostgreSQL'],year:'2026',label:'ledger.app',
@@ -134,7 +134,7 @@ window.SK_DEFAULTS={
 'about:a-skills':[
     {title:'Video editing',text:'Reels, YouTube videos and promos with clean pacing, captions and sound.',href:'video.html'},
     {title:'Graphics design',text:'Logos, posters, social posts and thumbnails, with editable source files.',href:'graphics.html'},
-    {title:'Coding',text:'Websites and apps, with a solid front-end and basic backend.',href:'code.html'},
+    {title:'Coding',text:'Websites and apps: landing pages, business sites, web apps, sign-in and saved data.',href:'code.html'},
     {title:'Ads and promotion',text:'Short ad creatives built around one message and one action.',href:''}
   ],
 'about:a-habits':[

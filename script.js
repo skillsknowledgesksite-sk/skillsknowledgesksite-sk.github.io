@@ -31,7 +31,7 @@ class Card{
   render(){var t=document.createElement('template');t.innerHTML=this.html().trim();return t.content.firstElementChild}
 }
 class ServiceCard extends Card{
-  html(){var d=this.d;if(d.placeholder||/^\s*\.?\s*$/.test(d.title||'')){return '<article class="card rise svc soon" data-key="soon"><span class="ico">'+svg('dot')+'</span><div><h3>Coming Soon</h3><p>A new skill is on its way.</p></div><a class="btn btn-ghost btn-sm" href="#services" tabindex="-1" aria-disabled="true">Soon</a></article>'}if(/^ads\b|ads and promo/i.test((d.key||'')+' '+(d.title||''))&&(!d.link||/^#/.test(d.link)))d=Object.assign({},d,{link:'ads.html'});return '<article class="card rise svc" data-key="'+d.key+'"><span class="ico">'+svg(d.icon)+'</span><div><h3>'+d.title+'</h3><p>'+d.text+'</p></div><a class="btn btn-solid btn-sm" href="'+d.link+'">'+d.label+'</a></article>'}
+  html(){var d=this.d;if(d.placeholder||/^\s*\.?\s*$/.test(d.title||'')){return '<article class="card rise svc soon" data-key="soon"><span class="ico">'+svg('dot')+'</span><div><h3>Coming Soon</h3><p>A new skill is on its way.</p></div><a class="btn btn-ghost btn-sm" href="#services" tabindex="-1" aria-disabled="true">Soon</a></article>'}if(/^ads\b|ads and promo/i.test((d.key||'')+' '+(d.title||''))&&(!d.link||/^#/.test(d.link)))d=Object.assign({},d,{link:'ads.html'});return '<article class="card rise svc" data-key="'+d.key+'"><span class="ico">'+svg(d.icon)+'</span><div><h3>'+d.title+'</h3><p>'+d.text+'</p>'+(d.tags&&d.tags.length?'<div class="svc-tags">'+d.tags.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>':'')+'</div><a class="btn btn-solid btn-sm" href="'+d.link+'">'+d.label+'</a></article>'}
 }
 class SkillCard extends Card{
   html(){var d=this.d;return '<article class="card spot rise sk'+(d.learning?' learning':'')+'"><h3>'+d.title+'</h3><p class="note">'+d.note+'</p>'+chips(d.items)+'</article>'}
@@ -202,7 +202,7 @@ window.SK_ORB=function(c,o){
   }
   return sc};
 (function(){var st=document.getElementById('stats');if(!st)return;if(!('IntersectionObserver' in window)){st.classList.add('st-on');return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){st.classList.add('st-on');o.disconnect()}},{threshold:.3});o.observe(st)})();
-if(cvWave)new Scene(cvWave,drawWave);
+
 
 /* ---------- counters ---------- */
 var cio=new IntersectionObserver(function(es){
@@ -571,3 +571,15 @@ window.SKTok=function(){try{
   if(x.status>=200&&x.status<300){var j=JSON.parse(x.responseText);s.access=j.access_token;s.refresh=j.refresh_token||s.refresh;s.exp=Date.now()+(j.expires_in||3600)*1000;try{localStorage.setItem('sk_sess',JSON.stringify(s))}catch(e){}return s.access}
   return s.access||'';
 }catch(e){return ''}};
+
+/* cloth card: a pre-made looping video (light or dark), paused when off screen or when motion is reduced */
+(function(){var vs=[].slice.call(document.querySelectorAll('.waves video.cloth'));if(!vs.length)return;
+  function cur(){return document.documentElement.getAttribute('data-theme')==='dark'?'cloth-d':'cloth-l'}
+  function sync(){var c=cur();vs.forEach(function(v){var on=v.classList.contains(c);v.style.display=on?'block':'none';if(!on)v.pause()})}
+  var vis=true,red=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function play(){var c=cur();vs.forEach(function(v){if(v.classList.contains(c)){if(vis&&!red&&!document.hidden)v.play().catch(function(){});else v.pause()}})}
+  sync();play();
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;play()}).observe(vs[0].parentNode);
+  document.addEventListener('visibilitychange',play);
+  new MutationObserver(function(){sync();play()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
