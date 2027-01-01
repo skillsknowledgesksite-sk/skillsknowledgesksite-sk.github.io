@@ -24,29 +24,29 @@
 @keyframes clipin{0%,6%{transform:scaleX(.4);opacity:.5}20%,92%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.4);opacity:.5}}
 @keyframes fpulse{50%{transform:scale(1.12)}}
 
-/* Video hero: a classic film camera. Reels turn, film runs through the gate, the light beam flickers */
-.cam{overflow:visible}
-.cam .brk path{fill:none;stroke:rgba(var(--hi),.7);stroke-width:2.5;stroke-linecap:round}
-.cam .rc{fill:rgb(var(--card-rgb));stroke:rgb(var(--hi));stroke-width:3}
-.cam .rh{fill:rgba(var(--bg-rgb),.95);stroke:rgb(var(--acc));stroke-width:1.5}
-.cam .rd{fill:rgb(var(--hi))}
-.cam .reel{transform-box:fill-box;transform-origin:center}
-.cam .body{fill:rgb(var(--card-rgb));stroke:rgb(var(--hi));stroke-width:3}
-.cam .lens{fill:rgb(var(--acc));stroke:rgb(var(--hi));stroke-width:3;stroke-linejoin:round}
-.cam .vf{fill:rgba(var(--bg-rgb),.95);stroke:rgba(var(--hi),.7);stroke-width:1.5}
-.cam .rec{fill:#fff}
-.cam .rect-t{font:700 10px var(--f-body);fill:rgb(var(--hi));letter-spacing:.14em}
-.cam .film{fill:none;stroke:#fff;stroke-width:7;stroke-dasharray:3 4;opacity:.85}
-.cam .film2{fill:none;stroke:rgb(var(--acc2));stroke-width:5;stroke-dasharray:3 4}
-.cam .beam path{fill:none;stroke:rgb(var(--hi));stroke-width:3;stroke-linecap:round}
-.cam .stand{fill:none;stroke:rgb(var(--hi));stroke-width:3;stroke-linecap:round}
+/* Video hero: a modern editing timeline. Clips slide in, the playhead sweeps, the sound wave moves. */
+.nle{overflow:visible;width:100%;height:auto}
+.nle .nl1{stop-color:rgb(var(--acc))}.nle .nl2{stop-color:rgb(var(--acc2))}
+.nle .np{fill:url(#nlg);opacity:.9}.nle .npl{fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:2}.nle .npt{fill:#fff}
+.nle .nb{fill:rgba(255,255,255,.35)}.nle .nbf{fill:#fff;transform-box:fill-box;transform-origin:left}
+.nle .nc{transform-box:fill-box;transform-origin:left}
+.nle .nc-a{fill:rgb(var(--acc))}.nle .nc-b{fill:rgb(var(--acc2))}.nle .nc-c{fill:rgb(var(--hi))}
+.nle .nw{fill:rgb(var(--hi));opacity:.8;transform-box:fill-box;transform-origin:center}
+.nle .nph rect,.nle .nph circle{fill:rgb(var(--ink-rgb))}
+.nle .nph{transform:translateX(36px)}
 @media (prefers-reduced-motion:no-preference){
-  .cam .r1{animation:reel 5s linear infinite}.cam .r2{animation:reel 5s linear infinite}
-  .cam .film,.cam .film2{animation:filmrun .5s linear infinite}
-  .cam .rec{animation:blink 1.2s steps(1) infinite}
-  .cam .beam path{animation:flick .9s steps(1) infinite}.cam .beam path:nth-child(2){animation-delay:-.3s}.cam .beam path:nth-child(3){animation-delay:-.6s}
+  .nle .nc{animation:nlin 7s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:var(--d)}
+  .nle .nw{animation:nlw 1.1s ease-in-out infinite;animation-delay:var(--d)}
+  .nle .nph{animation:nlph 7s linear infinite}
+  .nle .nbf{animation:nlbf 7s linear infinite}
+  .nle .npl{transform-box:fill-box;transform-origin:center;animation:nlpl 3.5s ease-in-out infinite}
 }
-@keyframes reel{to{transform:rotate(360deg)}}
-@keyframes filmrun{to{stroke-dashoffset:-7}}
-@keyframes flick{0%{opacity:1}30%{opacity:.25}55%{opacity:.9}80%{opacity:.4}}
-@keyframes blink{50%{opacity:0}}
+@keyframes nlin{0%{transform:scaleX(0);opacity:0}18%,88%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes nlw{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.7)}}
+@keyframes nlph{from{transform:translateX(36px)}to{transform:translateX(264px)}}
+@keyframes nlbf{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes nlpl{50%{transform:scale(1.12)}}
+
+/* Hero animation stands free on the page: no card, no border, no moving border line (Graphics keeps its card) */
+.tile.t-shape{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;backdrop-filter:none!important}
+.tile.t-shape::before,.tile.t-shape::after{display:none!important}

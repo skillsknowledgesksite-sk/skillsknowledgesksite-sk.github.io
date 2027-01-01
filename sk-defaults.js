@@ -4,7 +4,7 @@ window.SK_DEFAULTS={
 'home:svc-list':[
   {key:'video',icon:'video',title:'Video editing',text:'Cuts, pacing, captions and colour for reels, ads and long videos.',link:'video.html',label:'Take a Look'},
   {key:'graphics',icon:'palette',title:'Graphics design',text:'Logos, posters, social posts and thumbnails, with editable files.',link:'graphics.html',label:'Take a Look'},
-  {key:'coding',icon:'code',title:'Coding',text:'Fast, tidy sites and web apps in HTML, CSS, JavaScript and React.',link:'code.html',label:'Take a Look'},
+  {key:'coding',icon:'code',title:'Coding',text:'Websites and apps, with the front-end and some backend.',link:'code.html',label:'Take a Look'},
   {key:'ads',icon:'ads',title:'Ads and promotion',text:'Banner and social ad creatives built around one clear message.',link:'ads.html',label:'Take a Look'},
   {key:'soon',icon:'dot',title:'Coming Soon',text:'A new skill is on its way.',link:'#services',label:'Soon',placeholder:true}
 ],
@@ -109,42 +109,29 @@ window.SK_DEFAULTS={
   {title:'Delivery',text:'MP4 files in every size you need, plus the project file if you want it.'}
 ],
 'code:tools-grid':[
-  {name:'HTML',level:'Daily',v:90,text:'Clean structure, forms and accessible markup.'},
-  {name:'CSS',level:'Daily',v:85,text:'Flexbox, Grid, animation and responsive layouts.'},
-  {name:'JavaScript',level:'Basics',v:45,text:'Menus, tabs, form checks and small page interactions.'}
+  {name:'Websites',level:'Daily',v:90,text:'Landing pages, business sites and portfolios that work on every screen.'},
+  {name:'Apps',level:'Often',v:65,text:'Web apps and simple mobile-friendly apps with working screens and forms.'},
+  {name:'Front-end',level:'Daily',v:85,text:'HTML, CSS and JavaScript for the part people see and touch.'},
+  {name:'Backend',level:'Basics',v:45,text:'Logins, databases and simple server code to make an app work end to end.'}
 ],
 'code:svc-grid':[
   {icon:'page',title:'Landing pages',text:'One clear page that explains your offer and gets people to act.'},
-  {icon:'grid',title:'Portfolio and small sites',text:'Multi-page sites for people and small businesses, written by hand.'},
-  {icon:'phone',title:'Responsive layouts',text:'Pages that hold up from a small phone to a wide desktop screen.'},
-  {icon:'click',title:'Simple interactions',text:'Menus, tabs, accordions and form checks with basic JavaScript.'},
-  {icon:'bug',title:'Layout fixes',text:'Spacing, alignment and mobile bugs fixed in your existing pages.'},
-  {icon:'bolt',title:'Page speed tidy-ups',text:'Lighter pages through smaller files and cleaner markup.'}
-],
-'code:works':[
-  {type:'css',title:'Landing page',kind:'HTML and CSS',art:
-   '<rect class="a-bg" width="200" height="150"/><rect class="a-bg2" x="14" y="12" width="172" height="126" rx="8"/><rect class="a-acc" x="24" y="22" width="22" height="7" rx="3"/><rect class="a-hi" x="116" y="23" width="14" height="5" rx="2.500" opacity=".7"/><rect class="a-hi" x="136" y="23" width="14" height="5" rx="2.500" opacity=".7"/><rect class="a-hi" x="156" y="23" width="20" height="5" rx="2.500" opacity=".7"/><rect class="a-w" x="24" y="52" width="104" height="10" rx="5"/><rect class="a-w" x="24" y="68" width="76" height="10" rx="5"/><rect class="a-hi" x="24" y="88" width="90" height="5" rx="2.500" opacity=".7"/><rect class="a-acc" x="24" y="106" width="50" height="18" rx="6"/><rect class="a-deep" x="130" y="52" width="46" height="72" rx="6"/>'},
-  {type:'css',title:'Portfolio grid',kind:'HTML and CSS Grid',art:
-   '<rect class="a-bg2" width="200" height="150"/><rect class="a-acc" x="16" y="16" width="52" height="52" rx="7"/><rect class="a-acc2" x="74" y="16" width="52" height="52" rx="7"/><rect class="a-hi" x="132" y="16" width="52" height="52" rx="7"/><rect class="a-deep" x="16" y="74" width="52" height="52" rx="7"/><rect class="a-acc" x="74" y="74" width="52" height="52" rx="7" opacity=".6"/><rect class="a-acc2" x="132" y="74" width="52" height="52" rx="7" opacity=".6"/><rect class="a-w" x="16" y="134" width="40" height="5" rx="2.500" opacity=".7"/>'},
-  {type:'css',title:'Responsive layout',kind:'Desktop and phone',art:
-   '<rect class="a-bg" width="200" height="150"/><rect class="a-deep" x="12" y="22" width="120" height="86" rx="7"/><rect class="a-acc" x="20" y="30" width="104" height="8" rx="3"/><rect class="a-acc2" x="20" y="46" width="48" height="52" rx="4"/><rect class="a-hi" x="74" y="46" width="50" height="24" rx="4"/><rect class="a-hi" x="74" y="76" width="50" height="22" rx="4" opacity=".6"/><rect class="a-bg2" x="146" y="40" width="42" height="84" rx="8"/><rect class="a-acc" x="152" y="50" width="30" height="6" rx="3"/><rect class="a-acc2" x="152" y="62" width="30" height="26" rx="4"/><rect class="a-hi" x="152" y="94" width="30" height="22" rx="4" opacity=".6"/>'},
-  {type:'js',title:'Tabs',kind:'Basic JavaScript',art:
-   '<rect class="a-bg2" width="200" height="150"/><rect class="a-acc" x="18" y="22" width="50" height="20" rx="6"/><rect class="a-deep" x="74" y="22" width="50" height="20" rx="6"/><rect class="a-deep" x="130" y="22" width="50" height="20" rx="6"/><rect class="a-deep" x="18" y="50" width="162" height="78" rx="8"/><rect class="a-w" x="30" y="64" width="80" height="8" rx="4"/><rect class="a-hi" x="30" y="82" width="124" height="6" rx="3" opacity=".7"/><rect class="a-hi" x="30" y="95" width="104" height="6" rx="3" opacity=".7"/><rect class="a-hi" x="30" y="108" width="60" height="6" rx="3" opacity=".7"/>'},
-  {type:'js',title:'Form check',kind:'Basic JavaScript',art:
-   '<rect class="a-bg" width="200" height="150"/><rect class="a-deep" x="22" y="18" width="156" height="114" rx="9"/><rect class="a-bg2" x="34" y="30" width="108" height="20" rx="5"/><path class="as-hi" d="M154 40l5 5 10-11" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><rect class="a-bg2" x="34" y="58" width="108" height="20" rx="5"/><rect class="a-acc2" x="34" y="88" width="132" height="4" rx="2" opacity=".5"/><rect class="a-acc" x="34" y="102" width="62" height="20" rx="6"/>'},
-  {type:'js',title:'Menu toggle',kind:'Basic JavaScript',art:
-   '<rect class="a-bg2" width="200" height="150"/><rect class="a-deep" x="22" y="18" width="156" height="26" rx="7"/><rect class="a-w" x="34" y="26" width="24" height="4" rx="2"/><rect class="a-w" x="34" y="32" width="24" height="4" rx="2" opacity=".7"/><rect class="a-acc" x="150" y="26" width="16" height="10" rx="3"/><rect class="a-deep" x="22" y="52" width="156" height="78" rx="7"/><rect class="a-acc" x="34" y="62" width="70" height="8" rx="4"/><rect class="a-hi" x="34" y="80" width="100" height="6" rx="3" opacity=".7"/><rect class="a-hi" x="34" y="94" width="84" height="6" rx="3" opacity=".7"/><rect class="a-hi" x="34" y="108" width="92" height="6" rx="3" opacity=".7"/>'}
+  {icon:'grid',title:'Websites for people and businesses',text:'Multi-page sites, portfolios and shops that are fast and easy to update.'},
+  {icon:'phone',title:'Apps',text:'Web apps and phone-friendly apps built around what your users need to do.'},
+  {icon:'click',title:'Backend basics',text:'Sign-in, saving data and simple server logic so your app can store and load information.'},
+  {icon:'bug',title:'Fixes and improvements',text:'Bugs, layout problems and mobile issues fixed in your existing website or app.'},
+  {icon:'bolt',title:'Speed tidy-ups',text:'Lighter pages and smoother apps through smaller files and cleaner code.'}
 ],
 'code:steps':[
-  {title:'Brief',text:'You tell me what the page is for, who will use it, and send any text, images and colours.'},
-  {title:'Wireframe',text:'A quick sketch of the layout on small and large screens, agreed before I write code.'},
-  {title:'Build',text:'Hand-written HTML, CSS and a little JavaScript, checked on a real phone.'},
+  {title:'Brief',text:'You tell me what the website or app is for, who will use it, and send any text, images and colours.'},
+  {title:'Plan',text:'A quick sketch of the screens and what happens on each, agreed before I write code.'},
+  {title:'Build',text:'The front-end and the basic backend built and checked on a real phone.'},
   {title:'Hand-off',text:'Clean, commented files you can open, edit and host anywhere.'}
 ],
 'about:a-skills':[
     {title:'Video editing',text:'Reels, YouTube videos and promos with clean pacing, captions and sound.',href:'video.html'},
     {title:'Graphics design',text:'Logos, posters, social posts and thumbnails, with editable source files.',href:'graphics.html'},
-    {title:'Coding',text:'Hand-written HTML, CSS and basic JavaScript for fast, responsive pages.',href:'code.html'},
+    {title:'Coding',text:'Websites and apps, with a solid front-end and basic backend.',href:'code.html'},
     {title:'Ads and promotion',text:'Short ad creatives built around one message and one action.',href:''}
   ],
 'about:a-habits':[

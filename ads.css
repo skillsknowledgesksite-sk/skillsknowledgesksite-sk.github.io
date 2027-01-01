@@ -15,3 +15,7 @@
 @keyframes admw{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 .t-studio.ads .stat b{background:none;color:rgb(var(--hi));-webkit-text-fill-color:rgb(var(--hi))}
 .t-studio.ads .stat span{color:var(--muted)}
+
+/* Hero animation stands free on the page: no card, no border, no moving border line (Graphics keeps its card) */
+.tile.t-shape{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;backdrop-filter:none!important}
+.tile.t-shape::before,.tile.t-shape::after{display:none!important}

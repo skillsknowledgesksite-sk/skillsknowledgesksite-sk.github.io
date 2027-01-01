@@ -72,3 +72,5 @@ body.cco-lock{overflow:hidden}
 .rq-bad{border:2px solid #d93025!important;box-shadow:none!important;outline:0!important}
 .rq-msg{display:flex;align-items:center;gap:.4rem;color:#d93025;font:500 .8rem/1.3 Roboto,Inter,system-ui,sans-serif;margin:.35rem 0 0 .1rem}
 .rq-msg::before{content:"!";flex:none;width:16px;height:16px;border-radius:50%;background:#d93025;color:#fff;font:700 11px/16px Arial;text-align:center}
+
+.cco-plats{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.cco-pl{display:grid;justify-items:start;gap:.35rem;padding:1.1rem 1.2rem;border:1.5px solid var(--cc-line);border-radius:16px;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,box-shadow .2s,transform .2s}.cco-pl svg{width:44px;height:44px}.cco-pl b{font:800 1.05rem inherit}.cco-pl small{color:var(--cc-mut);font-size:.82rem}.cco-pl:hover{transform:translateY(-2px)}.cco-pl[aria-selected=true]{border-color:#2f6bff;box-shadow:0 0 0 3px rgba(47,107,255,.22)}@media(max-width:520px){.cco-plats{grid-template-columns:1fr}}

@@ -91,7 +91,7 @@
   var shown=null;
   function apply(s){
     try{if(s!==undefined)localStorage.setItem('sk_sd',JSON.stringify(s||null))}catch(e){}
-    var on=active(s)&&!/\/(login|support|appeal|newpass|terms|connect-soon)(\.html)?\/?$/.test(location.pathname),sig=on?JSON.stringify([s.start,s.end,s.title,s.reason,s.desc,s.contact,s.descStyle]):'';
+    var on=active(s)&&!/\/(login|support|appeal|newpass|terms|skaiya)(\.html)?\/?$/.test(location.pathname),sig=on?JSON.stringify([s.start,s.end,s.title,s.reason,s.desc,s.contact,s.descStyle]):'';
     if(!on){if(shown!==null)hide();return}
     if(shown===sig)return;
     if(shown!==null)hide();           /* the owner changed the texts or the time: draw it again */
